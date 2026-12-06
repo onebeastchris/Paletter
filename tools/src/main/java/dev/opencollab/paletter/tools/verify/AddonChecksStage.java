@@ -12,8 +12,10 @@ import java.util.List;
 
 /** The creative inventory of the creative order probe against Paletter's ordering and, in a history check, the committed one. */
 public final class AddonChecksStage {
+    /** Where a build keeps the creative order probe. */
+    private static final String PROBE = "creative-probe";
     /** Where a build keeps the creative inventory of the creative order probe. */
-    private static final String PROBE_INVENTORY = "creative-probe/creative_items.json.gz";
+    private static final String PROBE_INVENTORY = PROBE + "/creative_items.json.gz";
 
     private final UpdateContext ctx;
 
@@ -27,6 +29,9 @@ public final class AddonChecksStage {
      * add-on is checked with the spec capture ({@link SpecStage}).
      */
     public void creativeOrder(Runs runs) throws IOException {
+        if (runs.creative != null && !ctx.verifyOnly) {
+            stageProbe(runs);
+        }
         if (ctx.against != null && runs.creative != null) {
             probeCreative(runs);
         }
@@ -57,10 +62,26 @@ public final class AddonChecksStage {
         }
     }
 
+    /**
+     * The creative order probe with the build's captures ({@value #PROBE}): its summary, its creative inventory and the custom
+     * item registry and block properties, which {@code CreativeOrderCheckTest} reads.
+     */
+    private void stageProbe(Runs runs) throws IOException {
+        Path probe = ctx.buildDirectory.resolve(PROBE);
+        ctx.stage(ctx.buildDirectory.resolve(PROBE_INVENTORY), creative(runs), "creative order probe inventory");
+        ctx.stageCopy(probe.resolve("capture.json"), runs.creative.resolve("capture.json"), "creative order probe capture");
+        for (String file : List.of("custom_item_registry.nbt", "custom_block_properties.nbt")) {
+            ctx.stageCopy(probe.resolve(file), runs.creative.resolve("custom").resolve(file), "creative order probe " + file);
+        }
+    }
+
+    private static byte[] creative(Runs runs) throws IOException {
+        return UpdateContext.gzip(JsonParser.parseString(Files.readString(runs.creative.resolve("creative_items.json"))).toString());
+    }
+
     /** History check: the creative inventory of the creative order probe against the earlier build's, kept as {@value #PROBE_INVENTORY}. */
     private void probeCreative(Runs runs) throws IOException {
-        byte[] creative = UpdateContext.gzip(JsonParser.parseString(Files.readString(runs.creative.resolve("creative_items.json"))).toString());
-        ctx.stage(ctx.buildDirectory.resolve(PROBE_INVENTORY), creative, "creative order probe inventory");
+        byte[] creative = creative(runs);
         Path earlier = ctx.bdsData.resolve(ctx.against).resolve(PROBE_INVENTORY);
         if (!Files.exists(earlier)) {
             ctx.report.check(Report.Status.INFO, "Creative order probe inventory", "not compared: " + ctx.against + " has no `" + PROBE_INVENTORY + "`");

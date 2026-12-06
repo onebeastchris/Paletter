@@ -81,12 +81,15 @@ public final class RecipeStage {
             return;
         }
         Path committed = ctx.bdsData.resolve(distribution.version()).resolve("vanilla");
-        if (!recipesChanged(committed, runs.vanilla)) {
-            return;
-        }
+        boolean changed = recipesChanged(committed, runs.vanilla);
         for (String file : List.of(RecipeCapture.CRAFTING, RecipeCapture.TRIM)) {
-            if (Files.exists(runs.vanilla.resolve(file))) {
+            if (!Files.exists(runs.vanilla.resolve(file))) {
+                continue;
+            }
+            if (changed) {
                 ctx.stageCopy(committed.resolve(file), runs.vanilla.resolve(file), "recipe capture " + file);
+            } else {
+                ctx.stageUnchanged(committed.resolve(file), "recipe capture " + file);
             }
         }
     }
@@ -107,6 +110,8 @@ public final class RecipeStage {
         Path committed = ctx.bdsData.resolve(distribution.version()).resolve("recipe-probe");
         if (recipesChanged(committed, probe)) {
             ctx.stageCopy(committed.resolve(RecipeCapture.CRAFTING), probe.resolve(RecipeCapture.CRAFTING), "unlock probe recipes");
+        } else {
+            ctx.stageUnchanged(committed.resolve(RecipeCapture.CRAFTING), "unlock probe recipes");
         }
     }
 

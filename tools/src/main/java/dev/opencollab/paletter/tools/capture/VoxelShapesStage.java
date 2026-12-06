@@ -52,7 +52,8 @@ public final class VoxelShapesStage {
             // Only a changed vanilla shape is a change; the add-on's own captures differing is no news
             ctx.compared(differing.isEmpty() || vanillaUnchanged(captured, committed), "Voxel shapes",
                 differing.isEmpty() ? "same" : change(captured, committed, distribution.version()));
-            if (ctx.against != null) {
+            if (ctx.against != null || ctx.captureOnly != null) {
+                // Every file: a kept build's directory and a recapture leg's are written whole
                 for (Path file : files) {
                     ctx.stageCopy(target.resolve(file.getFileName()), file, "voxel shape capture " + file.getFileName());
                 }

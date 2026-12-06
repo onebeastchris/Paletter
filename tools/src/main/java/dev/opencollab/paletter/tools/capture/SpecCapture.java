@@ -217,7 +217,9 @@ public final class SpecCapture {
                 Map<String, List<String>> log = logByVariant(contentLog, generator, new ArrayList<>());
                 if (probeKeys) {
                     JsonObject keys = KeyDiscovery.results(generator, evidence, distribution.version(), leaves, log, fixtures.keys);
-                    Files.writeString(modelDir.resolve(Fixtures.KEYS_FILE), Model.GSON.toJson(keys) + "\n", StandardCharsets.UTF_8);
+                    // Into the model; a capture into a directory of its own (a recapture leg) keeps the answers beside it
+                    Path keysFile = options.out() == null ? modelDir.resolve(Fixtures.KEYS_FILE) : out.resolve(Fixtures.KEYS_FILE);
+                    Files.writeString(keysFile, Model.GSON.toJson(keys) + "\n", StandardCharsets.UTF_8);
                 } else {
                     Files.writeString(out.resolve("format-sweep.json"), Model.GSON.toJson(
                         FormatSweep.report(generator, distribution.version(), formatVersion, leaves, log)) + "\n", StandardCharsets.UTF_8);

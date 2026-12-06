@@ -432,8 +432,8 @@ public final class CaptureWriter {
         result.packetCounts.forEach(counts::addProperty);
         json.add("packets", counts);
         // What BDS sent, in order, with the client's own sends; not what a client requires (unverified). Captures made
-        // before this field was added do not have it. TODO(recapture): no committed vanilla/capture.json has it yet, as a
-        // recapture does not rewrite a build's vanilla/capture.json (only the import does).
+        // before this field was added do not have it. TODO(recapture): no committed vanilla/capture.json has it yet; the next
+        // recapture writes it (update stages vanilla/capture.json).
         addPacketOrder(json, result);
         return json;
     }

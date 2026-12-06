@@ -50,6 +50,7 @@ public final class AddonRecord {
         SPEC_EXPERIMENTS(ExperimentOverlay.DIRECTORY),
         SPEC_FORMAT("spec-format"),
         SPEC_GATING("spec-gating"),
+        SPEC_KEYS(SpecCaptureOptions.Mode.KEYS.directory()),
         SCRIPT_DUMP("dump.json.gz"),
         EXPERIMENTS("experiments.json"),
         BEHAVIOUR_DUMP("behaviour-dump.json.gz"),
@@ -57,7 +58,10 @@ public final class AddonRecord {
         PALETTE_PROBE("vanilla/" + PaletteIds.FILE),
         VOXEL_SHAPES(ShapeProbe.DIRECTORY),
         CREATIVE_PROBE("creative-probe"),
-        CREATIVE_LARGE("creative-large");
+        CREATIVE_LARGE("creative-large"),
+        CREATIVE_FILE_ORDER("creative-probe-file-order"),
+        OVERRIDE("override"),
+        PERMUTATION_TAGS("permutation-tags");
 
         /** The output of the capture, relative to the build's directory; also its key in {@link #FILE}. */
         public final String path;
@@ -71,7 +75,8 @@ public final class AddonRecord {
             Path model = root.resolve(Layout.MODEL);
             return switch (this) {
                 case SPEC, SPEC_EXPERIMENTS -> written(out -> spec(model, build).write(out));
-                case SPEC_FORMAT -> written(out -> specBase(model, build).write(out));
+                // The format sweep and the key probe add their variants from the BDS install: the base is what the tools give
+                case SPEC_FORMAT, SPEC_KEYS -> written(out -> specBase(model, build).write(out));
                 case SPEC_GATING -> written(out -> {
                     AddonGenerator generator = specBase(model, build);
                     GatingCapture.plan(generator, specFormat(model, build));
@@ -89,8 +94,11 @@ public final class AddonRecord {
                     String format = AddonGenerator.formatVersionFor(FixedAddons.FORMAT_VERSION, build);
                     ShapeAddon.write(out, format, "[" + format.replace(".", ", ") + "]");
                 });
-                case CREATIVE_PROBE -> written(FixedAddons::writeCreative);
+                case CREATIVE_PROBE -> written(out -> FixedAddons.writeCreative(out, AddonGenerator.formatVersionFor(FixedAddons.FORMAT_VERSION, build)));
                 case CREATIVE_LARGE -> written(FixedAddons::writeCreativeLarge);
+                case CREATIVE_FILE_ORDER -> written(FixedAddons::writeCreativeFileOrder);
+                case OVERRIDE -> packs(root.resolve(Layout.OVERRIDE_ADDON));
+                case PERMUTATION_TAGS -> packs(root.resolve(Layout.PERMUTATION_TAGS_ADDON));
             };
         }
     }
@@ -174,7 +182,7 @@ public final class AddonRecord {
      */
     public static void record(Path root, Path directory, Kind kind, Path addon) throws IOException {
         Map<String, Entry> entries = read(directory);
-        entries.put(kind.path, new Entry(sha256(files(addon)), commit(root)));
+        entries.put(kind.path, new Entry(sha256(packs(addon)), commit(root)));
         write(directory, entries);
     }
 
@@ -292,6 +300,13 @@ public final class AddonRecord {
         } catch (NoSuchAlgorithmException e) {
             throw new IllegalStateException(e);
         }
+    }
+
+    /** The packs of a hand-written add-on ({@code behavior_pack}, {@code resource_pack}), without its README. */
+    static Map<String, byte[]> packs(Path addon) throws IOException {
+        Map<String, byte[]> files = files(addon);
+        files.keySet().removeIf(path -> !path.startsWith("behavior_pack/") && !path.startsWith("resource_pack/"));
+        return files;
     }
 
     /** The files of a directory by their path in it (forward slashes). */

@@ -8,6 +8,7 @@ import dev.opencollab.paletter.tools.importer.Importer;
 import dev.opencollab.paletter.tools.acquire.BuildNumber;
 import dev.opencollab.paletter.tools.Layout;
 import dev.opencollab.paletter.tools.Versions;
+import dev.opencollab.paletter.tools.capture.SpecCaptureOptions;
 import dev.opencollab.paletter.tools.capture.client.Capture;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -59,10 +60,11 @@ public final class UpdateContext {
     public String hotfixOf;
     /**
      * {@code --capture-only <dir>}: the capture half of a full recapture (see docs/data-pipeline.md, "Full recapture"). The
-     * run captures and compares as usual, but writes nothing into the repository: the files that would go to
-     * {@code data/bds/<build>} (and the spec capture) go to this directory, with the same relative paths, and the rest of
-     * the update (bundled data, constants, the model, white-box, the build table) is left to the job that gathers the
-     * captures of every build. Works for releases and previews, with or without {@code --against}.
+     * run captures and compares as usual, but writes nothing into the repository: every file of {@code data/bds/<build>} (the
+     * captures, the white-box facts and the probes pinned to the build, {@code PinnedProbes}) goes to this directory, with the
+     * same relative paths, unchanged captures included; the rest of the update (bundled data, constants, the model, the build
+     * table) is left to the job that gathers the captures of every build. Works for releases and previews, with or without
+     * {@code --against}.
      */
     public final Path captureOnly;
     /**
@@ -177,6 +179,17 @@ public final class UpdateContext {
     }
 
     /**
+     * A capture that came out the same as the committed one of the build ({@code target}): a recapture leg hands over the
+     * committed bytes, as its captures replace the build's directory (a random UUID or a timestamp is no change); other runs
+     * leave the file as it is.
+     */
+    public void stageUnchanged(Path target, String what) throws IOException {
+        if (captureOnly != null && Files.isRegularFile(target)) {
+            stageCopy(target, target, what);
+        }
+    }
+
+    /**
      * Runs {@code action}, which writes into the repository itself, and adds a repository change for every file under
      * {@code paths} (files or directories) that it added, updated or removed. A file rewritten with the same bytes is no change.
      */
@@ -256,7 +269,8 @@ public final class UpdateContext {
 
     /** Writes the captures of a kept build (history check) into {@code data/bds/<build>}. */
     public void keep(Path work) throws IOException {
-        // A recapture writes into its own directory and deletes nothing; a history check replaces the build's directory
+        // A recapture leg writes into its own directory (the gathering job replaces the build's directory with it); a history
+        // check replaces the build's directory
         Path base = captureOnly != null ? captureOnly : buildDirectory;
         if (captureOnly == null) {
             BdsDistribution.deleteRecursively(buildDirectory);
@@ -266,7 +280,7 @@ public final class UpdateContext {
             Files.createDirectories(target.getParent());
             Files.write(target, file.getValue());
         }
-        for (String capture : List.of("spec", "spec-format", "spec-gating")) {
+        for (String capture : List.of("spec", "spec-format", "spec-gating", SpecCaptureOptions.Mode.KEYS.directory())) {
             Path spec = work.resolve(capture);
             if (Files.isDirectory(spec)) {
                 Path target = base.resolve(capture);

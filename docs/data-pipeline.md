@@ -109,13 +109,17 @@ The spec add-on is generated from the model, so when an add-on input changes (`c
 `bds-feedback.json`, `bds-keys.json`) every kept build has to be captured again. `recapture.yml` does that, started by
 hand (Actions > Recapture, `builds` and `dry-run` to rehearse one leg) or by the `recapture` label on a pull request:
 
-1. `plan`: every kept release build and the newest preview with captures; frozen builds are skipped.
-2. `capture`: one Windows job per build, `update --capture-only <dir>` (captures and comparison, nothing written to the
-   repository).
-3. `assemble`: validates every artifact, lays them over `data/bds/<build>/`, fetches the third-party behaviour dumps at
-   their pins and runs the steps `update` runs after its captures (`RecaptureAssemble.STEPS`). If a step changed an
-   add-on input it exits with 3 (`recapture-guard-diff`): commit that change and run again until a pass changes nothing.
-4. `publish`: one pull request, `recapture/<base>`.
+1. `plan`: every kept release build and the newest preview with captures; frozen builds are skipped. A preview is
+   captured like a release, every stage.
+2. `capture`: one Windows job per build, `update --capture-only <dir>`: every file of `data/bds/<build>` (unchanged
+   captures as committed, white-box facts, `addons.json`) and the probes pinned to the build (`PinnedProbes`: probes
+   whose evidence needs one build, with add-ons from the tools or `data/addons`), nothing written to the repository.
+3. `assemble`: validates every artifact, replaces `data/bds/<build>/` with it (a file the tools no longer write goes; the
+   leg's report is `update-report.md`; the key probe's answers go to `data/model/bds-keys.json`), fetches the third-party
+   behaviour dumps at their pins and runs the steps `update` runs after its captures (`RecaptureAssemble.STEPS`). If that
+   changed an add-on input it exits with 3 (`recapture-guard-diff`): commit that change and run again until a pass
+   changes nothing.
+4. `publish`: one pull request, `recapture/<base>`, by github-actions[bot]. Builds outside the plan stay as they are.
 
 Merge the recapture into the branch that changed the add-on first, then that branch into its base (for a data pull
 request, on the same day: the daily run force-pushes `bds-data/<channel>`). Local equivalent: `ci recapture plan`,
@@ -123,8 +127,7 @@ request, on the same day: the daily run force-pushes `bds-data/<channel>`). Loca
 That GitHub's Windows runners capture what a local Windows machine captures is an assumption; check a recapture against
 a local `update --capture-only` of one build.
 
-Open until the next recapture or check: `vanilla/capture.json` lacks `packetOrder` (only an import rewrites it); 1.26.66.1
-is not in `builds.json` (`builds check --from 1.26.66.1`). Code that waits for a recapture is marked `TODO(recapture)`.
+Open until the next check: 1.26.66.1 is not in `builds.json` (`builds check --from 1.26.66.1`). Code that waits for a recapture is marked `TODO(recapture)`.
 
 ### Experiments
 

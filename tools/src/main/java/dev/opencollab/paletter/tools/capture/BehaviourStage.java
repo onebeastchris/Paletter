@@ -33,15 +33,9 @@ import java.util.Set;
  * other captures, only when they differ from the committed ones of the build.
  * <p>
  * Their output is the input of {@code behaviour import} and of the constants generator, which the job that gathers a recapture
- * runs, so a step that fails is a FAIL. Only the {@link #OPTIONAL} probes are a skipped row with a TODO (the committed file
- * stays); the report header lists them.
+ * runs, so a step that fails is a FAIL, on a release and a preview alike.
  */
 public final class BehaviourStage {
-    /**
-     * The steps whose failure is a SKIP: the behaviour probe, whose measurements {@code behaviour import} reads from one reference
-     * build ({@code data/bds/1.26.63.1/behaviour-probe}); a build without its own probe loses nothing the import needs.
-     */
-    static final Set<String> OPTIONAL = Set.of("Behaviour probe");
     static final String DUMP = BehaviourDump.FILE;
     static final String PROBE_DIRECTORY = "behaviour-probe";
     static final String PROBE_CAPTURE = PROBE_DIRECTORY + "/capture.json";
@@ -65,8 +59,6 @@ public final class BehaviourStage {
      */
     public void behaviour(BdsDistribution distribution, Path server, Path work, Runs runs) {
         String build = distribution.version();
-        ctx.report.header.put("Optional probes", String.join(", ", new java.util.TreeSet<>(OPTIONAL))
-            + " (a failure is a skipped row, the committed file stays)");
         try {
             step("Behaviour dump", () -> dump(build, server, work, runs));
             step("Behaviour probe", () -> probe(build, server, work));
@@ -95,28 +87,14 @@ public final class BehaviourStage {
             });
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-            skipped(name, e);
+            failed(name, e);
         } catch (Exception e) {
-            skipped(name, e);
+            failed(name, e);
         }
     }
 
-    /** The start of an error message: what went wrong, without the progress line and the log path that follow it. */
-    private static String reason(Exception error) {
-        String message = String.valueOf(error.getMessage());
-        for (String cut : List.of(", after ", "; see ")) {
-            int at = message.indexOf(cut);
-            message = at < 0 ? message : message.substring(0, at);
-        }
-        return message;
-    }
-
-    private void skipped(String name, Exception error) {
-        if (OPTIONAL.contains(name)) {
-            ctx.report.check(Report.Status.SKIP, name, "failed (optional), the committed data stays: " + reason(error));
-        } else {
-            ctx.report.fail(name, error);
-        }
+    private void failed(String name, Exception error) {
+        ctx.report.fail(name, error);
         ctx.report.action("run `capture " + name.toLowerCase(Locale.ROOT).replace(" ", "-") + "` by hand for this build");
     }
 
@@ -155,6 +133,8 @@ public final class BehaviourStage {
         // The log carries timestamps: it follows the capture, so an unchanged measurement is no change
         if (changed) {
             ctx.stage(ctx.buildDirectory.resolve(PROBE_LOG), measured.log().getBytes(StandardCharsets.UTF_8), "behaviour probe log " + build);
+        } else {
+            ctx.stageUnchanged(ctx.buildDirectory.resolve(PROBE_LOG), "behaviour probe log " + build);
         }
     }
 
@@ -216,6 +196,8 @@ public final class BehaviourStage {
         }
         if (!unchanged) {
             ctx.stage(own, content, name.toLowerCase(Locale.ROOT) + " " + build);
+        } else {
+            ctx.stageUnchanged(own, name.toLowerCase(Locale.ROOT) + " " + build);
         }
         return !unchanged;
     }

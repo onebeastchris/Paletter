@@ -82,6 +82,11 @@ public final class InventoryStage {
             // The Linux zip is only read for the inventory: without the network (or with a server error or rate limit that
             // outlasted the retries) there is nothing to inventory, nothing failed
             ctx.report.check(Report.Status.SKIP, "BDS inventory", "the Linux build could not be downloaded: " + e.getMessage());
+            try {
+                ctx.stageUnchanged(ctx.bdsData.resolve(distribution.version()).resolve(BdsInventory.FILE), "BDS inventory " + distribution.version());
+            } catch (java.io.IOException io) {
+                ctx.report.fail("BDS inventory", io);
+            }
         } catch (Exception e) {
             ctx.report.fail("BDS inventory", e);
         }

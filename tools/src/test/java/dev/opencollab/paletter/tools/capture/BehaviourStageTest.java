@@ -73,19 +73,8 @@ class BehaviourStageTest {
     }
 
     @Test
-    void aFailedOptionalProbeIsASkippedRowWithATodoNotAFailure() {
-        Update update = update(BUILD);
-        BehaviourStage stage = new BehaviourStage(update.context());
-        stage.step("Behaviour probe", () -> {
-            throw new IOException("BDS exited without PROBE-DONE");
-        });
-        assertFalse(update.report().failed());
-        assertTrue(update.report().hasDecisions());
-    }
-
-    @Test
-    void aFailedEssentialStepIsAFailure() {
-        for (String name : java.util.List.of("Behaviour dump", "Education capture")) {
+    void aFailedStepIsAFailure() {
+        for (String name : java.util.List.of("Behaviour dump", "Behaviour probe", "Education capture")) {
             Update update = update(BUILD);
             new BehaviourStage(update.context()).step(name, () -> {
                 throw new IOException("BDS exited");

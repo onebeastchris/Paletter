@@ -101,6 +101,10 @@ class UpdateHistoryTest {
         Runs runs = new Runs();
         runs.creative = Files.createDirectories(work.resolve("creative"));
         Files.writeString(runs.creative.resolve("creative_items.json"), "{\"items\": [\"a\", \"c\"]}");
+        Files.writeString(runs.creative.resolve("capture.json"), "{}");
+        Path custom = Files.createDirectories(runs.creative.resolve("custom"));
+        Files.write(custom.resolve("custom_item_registry.nbt"), new byte[1]);
+        Files.write(custom.resolve("custom_block_properties.nbt"), new byte[1]);
         new AddonChecksStage(update.context()).creativeOrder(runs);
         new ExperimentReportStage(update.context()).experimentsReport(new BdsDistribution("1.26.31.1", false, "win", "u"), runs, null);
         String report = update.report().render();
@@ -109,6 +113,7 @@ class UpdateHistoryTest {
         assertTrue(update.changed());
         update.context().keep(work);
         assertTrue(Files.exists(root.resolve("data/bds/1.26.31.1/creative-probe/creative_items.json.gz")));
+        assertTrue(Files.exists(root.resolve("data/bds/1.26.31.1/creative-probe/custom_block_properties.nbt")), "the whole probe");
     }
 
     @Test
@@ -154,6 +159,9 @@ class UpdateHistoryTest {
         update.begin(new BdsDistribution("1.26.36.1", false, "win", "https://example.invalid/bedrock-server-1.26.36.1.zip"));
         update.context().stage(root.resolve("data/bds/1.26.36.1/experiments.json"), "new".getBytes(StandardCharsets.UTF_8), "experiment record");
         update.context().stage(root.resolve("data/bds/1.26.36.1/creative-probe/creative_items.json.gz"), "x".getBytes(StandardCharsets.UTF_8), "creative order probe inventory");
+        // A capture that came out the same goes over as committed: the leg's directory replaces the build's
+        Files.writeString(root.resolve("data/bds/1.26.36.1/education.json"), "same");
+        update.context().stageUnchanged(root.resolve("data/bds/1.26.36.1/education.json"), "education capture");
         // Derived data is the gathering job's: dropped, never written into the checkout or the directory
         update.context().stage(root.resolve("paletter/src/main/resources/paletter/26.30.nbt"), new byte[1], "bundled data");
         update.context().stage(root.resolve("data/model/variant_names.txt"), new byte[1], "item variant names");
@@ -162,6 +170,7 @@ class UpdateHistoryTest {
         update.context().keep(work);
         assertEquals("new", Files.readString(out.resolve("experiments.json")));
         assertEquals("x", Files.readString(out.resolve("creative-probe/creative_items.json.gz")));
+        assertEquals("same", Files.readString(out.resolve("education.json")));
         assertTrue(Files.exists(out.resolve("spec/capture.json")));
         assertFalse(Files.exists(out.resolve("paletter")));
         assertFalse(Files.exists(out.resolve("data")));

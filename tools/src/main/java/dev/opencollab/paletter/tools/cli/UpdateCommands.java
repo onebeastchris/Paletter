@@ -102,7 +102,7 @@ final class UpdateCommands {
         /** Instead of the spec, at most one of: */
         static final class Capture {
             @Option(names = "--probe-keys", description = "Ask BDS about keys the docs do not list (from the BDS binary, wiki.bedrock.dev and vanilla packs); "
-                + "writes data/bds/VERSION/spec-keys and data/model/bds-keys.json") boolean probeKeys;
+                + "writes data/bds/VERSION/spec-keys and data/model/bds-keys.json (with --out: bds-keys.json into that directory)") boolean probeKeys;
             @Option(names = "--format-sweep", description = "Capture the components at the format versions around their Versioned boundaries; "
                 + "writes data/bds/VERSION/spec-format with format-sweep.json") boolean formatSweep;
             @Option(names = "--gating", description = "Load only the experiment-gated components in a world without experiments, to verify what the creator docs "

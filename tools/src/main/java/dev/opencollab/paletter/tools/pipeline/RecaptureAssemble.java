@@ -2,6 +2,10 @@ package dev.opencollab.paletter.tools.pipeline;
 
 import dev.opencollab.paletter.tools.DataPaths;
 import dev.opencollab.paletter.tools.Layout;
+import dev.opencollab.paletter.tools.acquire.BdsDistribution;
+import dev.opencollab.paletter.tools.capture.AddonRecord;
+import dev.opencollab.paletter.tools.capture.SpecCaptureOptions;
+import dev.opencollab.paletter.tools.model.Fixtures;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -26,10 +30,12 @@ import java.util.stream.Stream;
 
 /**
  * {@code recapture assemble}: the sequential half of a full recapture (docs/data-pipeline.md, "Full recapture"), after the
- * capture legs. The artifacts of the legs are data: every one is validated before anything is copied, then each is laid
- * over {@code data/bds/<build>} (deleting nothing), the {@link #STEPS} run in their order, {@code verify mappings --strict}
- * gives its verdict for the report, and the report is written. When a step changed an input of the spec add-on
- * ({@link DataPaths#ADDON_INPUTS}, compared byte for byte), the captures answer for an add-on that is not the final one:
+ * capture legs. The artifacts of the legs are data: every one is validated before anything is copied, then each replaces
+ * {@code data/bds/<build>} (a file the tools no longer write goes; the leg's report becomes {@value #REPORT}; the answers of the
+ * key probe go to {@code data/model}), the {@link #STEPS} run in their order, {@code verify mappings --strict} gives its verdict
+ * for the report, and the report is written. Builds outside the plan stay as they are. When the key probe or a step changed an
+ * input of the spec add-on ({@link DataPaths#ADDON_INPUTS}, compared byte for byte), the captures answer for an add-on that is
+ * not the final one:
  * the run ends with {@link #EXIT_ADDON_CHANGED}, the changed inputs in {@code addon-inputs/} and {@code model.diff} in the
  * output directory, for the change to be committed and the recapture run again.
  */
@@ -45,6 +51,10 @@ public final class RecaptureAssemble {
     /** A relative path of a capture: plain names, no segment starting with a dot (so no {@code ..} either). */
     private static final Pattern PATH = Pattern.compile("[A-Za-z0-9_-][A-Za-z0-9._-]*(/[A-Za-z0-9_-][A-Za-z0-9._-]*)*");
     private static final Pattern VERDICT = Pattern.compile("(?m)^(?:OK|Changed|Failed): .*$");
+    /** The leg's report, in the build's directory. */
+    static final String REPORT = "update-report.md";
+    /** The answers of the key probe a leg hands over in {@code spec-keys}, which belong to the model. */
+    private static final String KEYS = SpecCaptureOptions.Mode.KEYS.directory() + "/" + Fixtures.KEYS_FILE;
     /** The placeholders of the behaviour import's checkouts in {@link #STEPS}. */
     static final String CLOUDBURST_DATA = "{cloudburst-data}";
 
@@ -108,11 +118,23 @@ public final class RecaptureAssemble {
             return 1;
         }
         for (RecapturePlan.Leg leg : options.plan()) {
-            int files = stage(captures(options.in(), leg.build()), root.resolve(Layout.BDS).resolve(leg.build()));
-            System.out.println("Staged " + files + " files into " + Layout.BDS + "/" + leg.build());
+            Path build = root.resolve(Layout.BDS).resolve(leg.build());
+            int files = stage(captures(options.in(), leg.build()), build);
+            Path report = options.in().resolve("captures-" + leg.build()).resolve("report.md");
+            if (Files.isRegularFile(report, LinkOption.NOFOLLOW_LINKS)) {
+                Files.copy(report, build.resolve(REPORT), StandardCopyOption.REPLACE_EXISTING);
+            }
+            System.out.println("Replaced " + Layout.BDS + "/" + leg.build() + " with the " + files + " files of its leg");
         }
         Map<String, Path> sources = options.sources().fetch();
         Map<String, byte[]> inputs = inputs(root);
+        for (RecapturePlan.Leg leg : options.plan()) {
+            Path keys = root.resolve(Layout.BDS).resolve(leg.build()).resolve(KEYS);
+            if (Files.isRegularFile(keys)) {
+                // After the inputs were read: new answers are an add-on change like one of a step
+                Files.move(keys, root.resolve(Layout.MODEL).resolve(Fixtures.KEYS_FILE), StandardCopyOption.REPLACE_EXISTING);
+            }
+        }
         for (Step step : STEPS) {
             List<String> arguments = new ArrayList<>();
             for (String argument : step.arguments()) {
@@ -136,7 +158,7 @@ public final class RecaptureAssemble {
         List<String> changed = changedInputs(root, inputs);
         if (!changed.isEmpty()) {
             evidence(root, options.out(), changed);
-            System.out.println("::error::The inference changed the add-on inputs (" + String.join(", ", changed) + "), so these captures were made "
+            System.out.println("::error::The key probe or a step changed the add-on inputs (" + String.join(", ", changed) + "), so these captures were made "
                 + "with an add-on that is not the final one. Commit that change (addon-inputs/ and model.diff in " + options.out() + ") and run again.");
             return EXIT_ADDON_CHANGED;
         }
@@ -238,6 +260,9 @@ public final class RecaptureAssemble {
             if (!Files.isRegularFile(captures.resolve("spec/capture.json"), LinkOption.NOFOLLOW_LINKS)) {
                 problems.add(build + ": no spec capture");
             }
+            if (!Files.isRegularFile(captures.resolve(AddonRecord.FILE), LinkOption.NOFOLLOW_LINKS)) {
+                problems.add(build + ": no add-on record (" + AddonRecord.FILE + ")");
+            }
             if (bytes[0] > options.maxBytes()) {
                 problems.add(build + ": the captures are larger than " + (options.maxBytes() >> 20) + " MB");
             }
@@ -248,8 +273,9 @@ public final class RecaptureAssemble {
         return problems;
     }
 
-    /** Copies every file of the captures over the build's directory, replacing files and deleting nothing. */
+    /** Replaces the build's directory with the captures: a file of the committed directory that the leg did not write goes. */
     static int stage(Path captures, Path target) throws IOException {
+        BdsDistribution.deleteRecursively(target);
         int count = 0;
         try (Stream<Path> files = Files.walk(captures)) {
             for (Path file : files.filter(path -> Files.isRegularFile(path, LinkOption.NOFOLLOW_LINKS)).toList()) {

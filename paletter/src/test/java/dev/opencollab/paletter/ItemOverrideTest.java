@@ -19,9 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A vanilla item override against what BDS 1.26.63.1 sent for an add-on that overrides {@code minecraft:apple}
- * (data/bds/1.26.63.1/override). Experimental: the client's reaction to Paletter's overrides is unverified.
+ * (data/addons/override, captured in data/bds/1.26.63.1/override). Experimental: the client's reaction to Paletter's overrides is unverified.
  * <p>
- * What the probe showed (one capture, by hand): the data driven {@code minecraft:apple} at format 1.26.60 gets the pack's
+ * What the probe showed: the data driven {@code minecraft:apple} at format 1.26.60 gets the pack's
  * components <i>instead of</i> the vanilla ones, only {@code item_properties.creative_category} keeps the vanilla value (2); its
  * runtime id moves from 883 to 853, the front of the data driven range. With the probe's control item also present 32 vanilla
  * ids changed: the apple, 30 items +2 ({@code red_shrub} to {@code wind_charge}) and {@code glow_berries} +1 (the override

@@ -1,5 +1,6 @@
 package dev.opencollab.paletter.tools.cli;
 
+import dev.opencollab.paletter.tools.capture.PinnedProbes;
 import dev.opencollab.paletter.tools.importer.behaviour.BehaviourSources;
 import dev.opencollab.paletter.tools.pipeline.RecaptureAssemble;
 import dev.opencollab.paletter.tools.pipeline.RecapturePlan;
@@ -22,7 +23,8 @@ final class RecaptureCommands {
     static final class Recapture {
 
         @Command(name = "plan", description = "The builds a full recapture captures (every kept release build and the preview with captures in "
-            + "data/bds, read from the checkout without the network), as a GitHub Actions matrix; frozen builds are listed as skipped.")
+            + "data/bds, read from the checkout without the network), as a GitHub Actions matrix, with the probes pinned to each; frozen "
+            + "builds are listed as skipped.")
         static final class Plan extends Rooted implements Callable<Integer> {
             @Option(names = "--build", description = "Only this build of the plan (repeatable; a rehearsal); a build the plan lacks fails")
             List<String> builds;
@@ -32,7 +34,8 @@ final class RecaptureCommands {
 
             @Override
             public Integer call() throws Exception {
-                List<RecapturePlan.Leg> legs = RecapturePlan.only(RecapturePlan.of(root()), builds);
+                List<RecapturePlan.Leg> all = RecapturePlan.of(root());
+                List<RecapturePlan.Leg> legs = RecapturePlan.only(all, builds);
                 String matrix = RecapturePlan.matrix(legs);
                 if (output != null) {
                     Files.writeString(output, matrix + "\n");
@@ -42,8 +45,17 @@ final class RecaptureCommands {
                 }
                 StringBuilder list = new StringBuilder();
                 for (RecapturePlan.Leg leg : legs) {
+                    List<String> pinned = PinnedProbes.of(leg.build()).stream().map(PinnedProbes.Probe::directory).toList();
                     list.append("- ").append(leg.build()).append(" (").append(leg.channel())
-                        .append(RecapturePlan.historyCheck(root(), leg.build()) ? ", kept by a history check" : "").append(")\n");
+                        .append(RecapturePlan.historyCheck(root(), leg.build()) ? ", kept by a history check" : "").append(")")
+                        .append(pinned.isEmpty() ? "" : "; pinned probes: " + String.join(", ", pinned)).append('\n');
+                }
+                // A probe pinned to a build the recapture does not capture would go with that build's directory
+                for (PinnedProbes.Probe probe : PinnedProbes.ALL) {
+                    if (all.stream().noneMatch(leg -> leg.build().equals(probe.build()))) {
+                        list.append("- WARNING the probe ").append(probe.directory()).append(" is pinned to ").append(probe.build())
+                            .append(", which is no build of the plan: pin it to another one (PinnedProbes)\n");
+                    }
                 }
                 RecapturePlan.frozen(root()).forEach(line -> list.append("- SKIPPED ").append(line).append('\n'));
                 System.out.print(list);
@@ -54,7 +66,7 @@ final class RecaptureCommands {
             }
         }
 
-        @Command(name = "assemble", description = "Validates the artifacts of the capture legs (all or nothing), lays them over data/bds/<build>, "
+        @Command(name = "assemble", description = "Validates the artifacts of the capture legs (all or nothing), replaces data/bds/<build> with them, "
             + "runs the steps after the captures in their order, verify mappings --strict for the report, and writes --out/report.md. Exit 3: a step "
             + "changed an input of the spec add-on (addon-inputs/ and model.diff in --out): commit it and recapture again.")
         static final class Assemble extends Rooted implements Callable<Integer> {

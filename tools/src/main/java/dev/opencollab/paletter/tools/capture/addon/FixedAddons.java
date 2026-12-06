@@ -61,6 +61,19 @@ public final class FixedAddons {
      *                      packs of a newer engine, so a run on an older build passes {@link AddonGenerator#formatVersionFor}
      */
     public static void writeCreative(Path out, String formatVersion) throws IOException {
+        writeCreative(out, formatVersion, false);
+    }
+
+    /**
+     * Writes the file order probe ({@code creative-probe-file-order}): the creative order probe with its block files named in
+     * reverse identifier order, so the block ids BDS gives show whether it numbers custom blocks by file name or by identifier.
+     * TODO(recapture): a test that the block ids of its capture follow descending file name order ({@code BlockIdOrder}).
+     */
+    public static void writeCreativeFileOrder(Path out) throws IOException {
+        writeCreative(out, FORMAT_VERSION, true);
+    }
+
+    private static void writeCreative(Path out, String formatVersion, boolean reversedFiles) throws IOException {
         Path bp = out.resolve("behavior_pack");
         delete(bp);
         JsonObject definitions = resource("creative.json");
@@ -94,7 +107,8 @@ public final class FixedAddons {
             JsonObject body = new JsonObject();
             body.add("description", description);
             body.add("components", new JsonObject());
-            write(bp.resolve("blocks/" + String.format(Locale.ROOT, "b%02d", rank + 1) + ".json"), versioned(formatVersion, "minecraft:block", body));
+            int file = reversedFiles ? blocks.size() - rank : rank + 1;
+            write(bp.resolve("blocks/" + String.format(Locale.ROOT, "b%02d", file) + ".json"), versioned(formatVersion, "minecraft:block", body));
         }
         UnlockProbe.write(bp);
         write(bp.resolve("manifest.json"), manifest("Paletter creative order probe", "Custom items and blocks with every menu_category placement, and recipes with every unlock form",

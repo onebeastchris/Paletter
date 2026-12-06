@@ -19,7 +19,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Block tags in a permutation against what BDS 1.26.70.26 sent for the probe add-on of data/bds/1.26.70.26/permutation-tags:
+ * Block tags in a permutation against what BDS 1.26.70.26 sent (data/bds/1.26.70.26/permutation-tags) for the probe add-on data/addons/permutation-tags:
  * the permutation's own {@code blockTags}, no {@code components} when it has only tags; a tag with a '.' as any other.
  */
 class PermutationTagsTest {

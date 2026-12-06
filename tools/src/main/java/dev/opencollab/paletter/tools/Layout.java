@@ -19,6 +19,9 @@ public final class Layout {
     public static final String BEHAVIOUR_DUMP_ADDON = ADDONS + "/behaviour-dump";
     /** Places every block state next to the capture client, which records the sequential id of each ({@code PaletteIds}). */
     public static final String PALETTE_PROBE_ADDON = ADDONS + "/palette-probe";
+    /** Hand-written probe add-ons ({@code PinnedProbes}), each with a README of what it showed. */
+    public static final String OVERRIDE_ADDON = ADDONS + "/override";
+    public static final String PERMUTATION_TAGS_ADDON = ADDONS + "/permutation-tags";
 
     private Layout() {
     }

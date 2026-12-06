@@ -33,6 +33,8 @@ import java.util.stream.Stream;
  * they miss items, defaults or the order.
  */
 public final class NetworkDataStage {
+    /** The files of the vanilla capture that {@link #stageVanillaCapture} commits. */
+    static final List<String> VANILLA_CAPTURE = List.of("capture.json", "item_components.nbt", "raw_start_game_block_properties.nbt");
     private final UpdateContext ctx;
     private final RecipeStage recipes;
 
@@ -47,9 +49,11 @@ public final class NetworkDataStage {
      */
     private void stageBlockItems(BdsDistribution distribution, Runs runs) {
         Path file = runs.give == null ? null : runs.give.resolve(GiveCapture.FILE);
+        Path committed = ctx.bdsData.resolve(distribution.version()).resolve("vanilla").resolve(GiveCapture.FILE);
         try {
             if (file == null || !Files.exists(file)) {
-                ctx.report.check(Report.Status.INFO, "Block items (/give)", "no " + GiveCapture.FILE + " captured");
+                ctx.report.check(Report.Status.INFO, "Block items (/give)", "no " + GiveCapture.FILE + " captured; the committed one stays");
+                ctx.stageUnchanged(committed, "block items " + GiveCapture.FILE);
                 return;
             }
             List<GiveCapture.Entry> entries = GiveCapture.read(file);
@@ -60,11 +64,11 @@ public final class NetworkDataStage {
             if (!check.mismatches().isEmpty()) {
                 ctx.report.evidence("Blocks that gave another item than the data says", check.mismatches().stream().map(line -> "- " + line).toList());
             }
-            Path committed = ctx.bdsData.resolve(distribution.version()).resolve("vanilla").resolve(GiveCapture.FILE);
             GiveCapture.Staging staging = GiveCapture.staging(file, committed);
             if (!staging.stage()) {
                 ctx.report.check(Report.Status.INFO, "Block items (/give) staging", "the gives were cut short (too many without an answer, or the deadline); "
                     + GiveCapture.FILE + " is not staged and the committed one stays");
+                ctx.stageUnchanged(committed, "block items " + GiveCapture.FILE);
                 return;
             }
             if (staging.drop() != null) {
@@ -76,14 +80,33 @@ public final class NetworkDataStage {
         }
     }
 
-    /** Commits the sequential ids of the palette probe ({@link PaletteIds}) with the build's vanilla captures; nothing without them. */
-    private void stagePaletteIds(BdsDistribution distribution, Runs runs) {
-        if (runs.paletteIds == null) {
+    /**
+     * Commits the summary of the vanilla capture ({@code capture.json}: the build, protocol, platform and the packets BDS sent) and
+     * the vanilla components BDS sent at the start of the game, which {@code whitebox-coverage} counts as captured. A verification
+     * writes none of them: the packet counts of two starts differ.
+     */
+    private void stageVanillaCapture(BdsDistribution distribution, Runs runs) throws IOException {
+        if (ctx.verifyOnly) {
             return;
         }
+        Path committed = ctx.bdsData.resolve(distribution.version()).resolve("vanilla");
+        for (String file : VANILLA_CAPTURE) {
+            if (Files.exists(runs.vanilla.resolve(file))) {
+                ctx.stageCopy(committed.resolve(file), runs.vanilla.resolve(file), "vanilla capture " + file);
+            }
+        }
+    }
+
+    /** Commits the sequential ids of the palette probe ({@link PaletteIds}) with the build's vanilla captures. */
+    private void stagePaletteIds(BdsDistribution distribution, Runs runs) {
+        Path committed = ctx.bdsData.resolve(distribution.version()).resolve("vanilla").resolve(PaletteIds.FILE);
         try {
-            ctx.stageCopy(ctx.bdsData.resolve(distribution.version()).resolve("vanilla").resolve(PaletteIds.FILE), runs.paletteIds,
-                "sequential ids " + PaletteIds.FILE);
+            if (runs.paletteIds == null) {
+                // Not captured (an INFO row of the palette probe): the committed ids stay
+                ctx.stageUnchanged(committed, "sequential ids " + PaletteIds.FILE);
+                return;
+            }
+            ctx.stageCopy(committed, runs.paletteIds, "sequential ids " + PaletteIds.FILE);
         } catch (Exception e) {
             ctx.report.check(Report.Status.INFO, "Sequential ids (palette probe)", "not recorded: " + e);
         }
@@ -109,6 +132,7 @@ public final class NetworkDataStage {
         }
         stageBlockItems(distribution, runs);
         stagePaletteIds(distribution, runs);
+        stageVanillaCapture(distribution, runs);
 
         if (runs.existing != null) {
             VanillaData bundled = BundledFiles.read(ctx.resources.resolve(name + ".nbt"));

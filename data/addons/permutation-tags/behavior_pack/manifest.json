@@ -1,0 +1,2 @@
+{"format_version":2,"header":{"name":"permutation tags probe","description":"block tags in permutations","uuid":"0bd0e0e0-0000-4000-8000-0000000b0001","version":[1,0,0],"min_engine_version":[1,26,60]},
+"modules":[{"type":"data","uuid":"0bd0e0e0-0000-4000-8000-0000000b0002","version":[1,0,0]}]}

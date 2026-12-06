@@ -1,0 +1,26 @@
+{
+  "format_version": "1.26.60",
+  "minecraft:block": {
+    "description": {
+      "identifier": "paletter:pt_tag_key",
+      "menu_category": {
+        "category": "construction"
+      },
+      "states": {
+        "paletter:flag": [
+          false,
+          true
+        ]
+      }
+    },
+    "components": {},
+    "permutations": [
+      {
+        "condition": "query.block_state('paletter:flag') == true",
+        "components": {
+          "tag:paletter:tag_a": {}
+        }
+      }
+    ]
+  }
+}

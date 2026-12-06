@@ -9,9 +9,10 @@
 #   capture   read-only, one Windows job per build. Runs the downloaded BDS binary and Gradle: untrusted code, so it has
 #             `contents: read`, no credentials in the checkout and no secrets. It can only hand over files as an artifact.
 #   assemble  read-only. `recapture assemble` treats the artifacts as data (the builds of the plan, only plain files and
-#             directories, every path on an allow-list, a size cap; all valid or nothing staged), lays them over
-#             data/bds/<build> and runs the sequential half. It runs Gradle over data from the capture jobs, so it has no
-#             write permission and no secret either; it hands over a patch of the data paths and a report.
+#             directories, every path on an allow-list, a size cap; all valid or nothing staged), replaces
+#             data/bds/<build> with them (deletions included) and runs the sequential half. It runs Gradle over data from
+#             the capture jobs, so it has no write permission and no secret either; it hands over a patch of the data paths
+#             and a report.
 #   publish   the only job with write permissions. Runs no Gradle or BDS and no repository code but
 #             .github/actions/data-pr from the pinned checkout of the branch, and applies only a patch confined to the
 #             data paths. Skipped with `dry-run`.
@@ -154,8 +155,9 @@ jobs:
           build: ${{ matrix.build }}
           channel: ${{ matrix.channel }}
 
-      # The capture half of `update`: the captures of this build into a directory of their own, nothing into the
-      # checkout; a build kept by a history check is captured as one, and a run without a spec capture fails
+      # The capture half of `update`: every file of data/bds/<build> (with the probes pinned to it) into a directory of
+      # their own, nothing into the checkout; a build kept by a history check is captured as one, and a run without a spec
+      # capture fails
       - name: Capture the build
         id: run
         run: '"$TOOLS" update --channel "$CHANNEL" --version "$BUILD" --capture-only "$CI_TEMP/out/captures" --report "$CI_TEMP/out/report.md"'

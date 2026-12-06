@@ -6,6 +6,7 @@ import dev.opencollab.paletter.tools.Versions;
 import dev.opencollab.paletter.tools.capture.AddonRecord;
 import dev.opencollab.paletter.tools.capture.BehaviourStage;
 import dev.opencollab.paletter.tools.capture.CaptureStage;
+import dev.opencollab.paletter.tools.capture.PinnedProbes;
 import dev.opencollab.paletter.tools.capture.ProtocolProbe;
 import dev.opencollab.paletter.tools.capture.Runs;
 import dev.opencollab.paletter.tools.capture.SpecStage;
@@ -408,6 +409,13 @@ public final class Update {
             // A history check (and the capture half of a recapture) leaves the repository's bundled data, constants and model alone
             if (runs.protocol != null) {
                 spec.specCapture(distribution, work, runs);
+            }
+            if (ctx.captureOnly != null) {
+                // A recapture leg writes the whole directory of its build: the white-box facts and the probes pinned to it too
+                new WhiteboxStage(ctx).whitebox(cache, distribution);
+                if (runs.protocol != null) {
+                    new PinnedProbes(ctx).run(distribution, work, runs);
+                }
             }
             return;
         }

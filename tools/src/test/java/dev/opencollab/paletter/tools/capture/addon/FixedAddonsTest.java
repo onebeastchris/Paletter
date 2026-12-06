@@ -77,6 +77,23 @@ class FixedAddonsTest {
         }
     }
 
+    /** The file order probe is the creative order probe with its block files in reverse identifier order: a file per block, each moved. */
+    @Test
+    void theFileOrderProbeNamesTheBlockFilesInReverse(@TempDir Path out) throws IOException {
+        FixedAddons.writeCreative(out.resolve("creative"));
+        FixedAddons.writeCreativeFileOrder(out.resolve("order"));
+        Path blocks = out.resolve("creative/behavior_pack/blocks");
+        List<String> files;
+        try (Stream<Path> list = Files.list(blocks)) {
+            files = list.map(file -> file.getFileName().toString()).sorted().toList();
+        }
+        for (int i = 0; i < files.size(); i++) {
+            assertEquals(Files.readString(blocks.resolve(files.get(i))),
+                Files.readString(out.resolve("order/behavior_pack/blocks").resolve(files.get(files.size() - 1 - i))), files.get(i));
+        }
+        assertSame(out.resolve("order/behavior_pack/items"), out.resolve("creative/behavior_pack/items"));
+    }
+
     @Test
     void largeProbeHasTheCapturedIdentifiers(@TempDir Path out) throws IOException {
         FixedAddons.writeCreativeLarge(out);

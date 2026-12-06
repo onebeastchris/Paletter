@@ -75,6 +75,18 @@ class AddonRecordTest {
         assertEquals(hashes.get(AddonRecord.Kind.BEHAVIOUR_PROBE), AddonRecord.sha256(AddonRecord.Kind.BEHAVIOUR_PROBE.addon(ROOT, "1.26.63.1")));
         // The format version of the build is part of the add-on
         assertNotEquals(hashes.get(AddonRecord.Kind.VOXEL_SHAPES), AddonRecord.sha256(AddonRecord.Kind.VOXEL_SHAPES.addon(ROOT, "1.26.36.1")));
+        assertNotEquals(hashes.get(AddonRecord.Kind.CREATIVE_PROBE), AddonRecord.sha256(AddonRecord.Kind.CREATIVE_PROBE.addon(ROOT, "1.26.36.1")));
+        // A hand-written probe is its packs, without the README beside them
+        assertFalse(AddonRecord.Kind.OVERRIDE.addon(ROOT, "1.26.63.1").keySet().stream().anyMatch(path -> !path.startsWith("behavior_pack/")));
+    }
+
+    /** A probe pinned to a build that left data/bds would go unnoticed: the recapture captures only committed builds. */
+    @Test
+    void everyPinnedProbeIsOfACommittedBuild() {
+        for (PinnedProbes.Probe probe : PinnedProbes.ALL) {
+            assertTrue(Files.isRegularFile(ROOT.resolve(Layout.BDS).resolve(probe.build()).resolve("spec/capture.json")),
+                probe.directory() + " is pinned to " + probe.build() + ", which has no captures: pin it to another build (PinnedProbes)");
+        }
     }
 
     @Test

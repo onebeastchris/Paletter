@@ -97,7 +97,7 @@ After a change to the model, fixtures, `bds-feedback.json` or the add-on generat
 2. The first protocol is that of the first build that spoke it. If that was a preview, it keeps the preview protocol until
    `builds check`/`update` verify a build; `builds table` flags a data version whose first protocol no verified build has.
 3. Only the newest preview is bundled. Importing a newer preview or its release drops the old one and its
-   `data/bds/<build>` captures.
+   `data/bds/<build>` captures; pin its `PinnedProbes` (`permutation-tags`) to the new build first.
 4. When the preview becomes a release: `update --channel release`. `@SincePreview` marks go away on regeneration;
    `First in Bedrock` and `@BedrockSince` are derived from the captures, never typed. Commit `constants-history.json` with
    the classes.
@@ -162,10 +162,10 @@ When Paletter stops bundling a data version:
    joins neighbouring windows whose wire shape is now the same.
 2. It prints what else belongs to the protocol: the `versions.txt` row and bundled data (`<version>.nbt`, the recipes
    bundle), its `data/bds/<build>` directories, its CloudburstMC/Data test data and `SOURCE.md` row, its block id order
-   file. Delete or edit those by hand. A build directory can hold one-off evidence that tests pin: for `1.26.63.1` that
-   is `creative-large`, `creative-probe-file-order`, `override`, `spec-keys` and `capture behaviour-probe`
-   (`BlockHashesTest`, `CreativeOrderCheckTest`, `FixedAddonsTest`, `AbsentComponentTest`, `ItemOverrideTest`). Keep them,
-   or move the evidence and its tests first.
+   file. Delete or edit those by hand. A build directory can hold one-off evidence that tests pin: the probes of
+   `PinnedProbes` (for `1.26.63.1` `creative-large`, `creative-probe-file-order`, `override`, `spec-keys`) and its
+   `behaviour-probe` (`BlockHashesTest`, `CreativeOrderCheckTest`, `FixedAddonsTest`, `AbsentComponentTest`,
+   `ItemOverrideTest`). Keep them, or pin the probes to another build (with their tests) and recapture first.
 3. Then `builds table`, `inferMappings` (must change nothing), `generateComponentApi`, `generateConstants`,
    `generateBehaviour` and `generateBlocks`, each in its own Gradle run; the build must be green. `generateBlocks` and
    `generateBehaviour` make the next version the base with what it inherited folded in (`retire` marked the version
