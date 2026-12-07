@@ -57,7 +57,7 @@ class AddonRecordTest {
         Instant later = Instant.now().plusSeconds(60);
         assertEquals(List.of(), AddonRecord.written(build, later, List.of()));
         assertEquals(List.of(AddonRecord.Kind.SPEC), AddonRecord.written(build, later, List.of(build.resolve("spec/capture.json"))));
-        assertEquals(AddonRecord.Kind.SPEC_GATING, AddonRecord.ofOutput(build, build.resolve("spec-gating")));
+        assertEquals(AddonRecord.Kind.SPEC_FORMAT, AddonRecord.ofOutput(build, build.resolve("spec-format")));
         assertNull(AddonRecord.ofOutput(build, build.resolve("other")));
     }
 

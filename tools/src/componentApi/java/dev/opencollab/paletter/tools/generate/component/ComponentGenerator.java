@@ -86,12 +86,9 @@ public final class ComponentGenerator {
      *
      * @param reserved the simple names of the public types that are not generated here (hand-written ones, the constants):
      *                 a generated type with such a name gets a {@code Block}/{@code Item} prefix, so that simple names stay unique
-     * @param toggles experiment name as the creator docs write it ({@code Upcoming Creator Features}) to toggle id
-     *                ({@code upcoming_creator_features}), as the captured servers name them
-     * @param gating what the captured servers do with each gated component without experiments ({@link Gating}), by component id
      */
-    public record Context(Set<String> reserved, Map<String, String> toggles, Map<String, List<Gating.Result>> gating) {
-        public static final Context NONE = new Context(Set.of(), Map.of(), Map.of());
+    public record Context(Set<String> reserved) {
+        public static final Context NONE = new Context(Set.of());
     }
 
     public static final String API_FILE = "api.json";
@@ -254,21 +251,18 @@ public final class ComponentGenerator {
     }
 
     /**
-     * The toggle a component's class is annotated with: the docs' experiment, unless the captures show the component taken
-     * without it in some build and gated in none, or {@code released} (api.json, the docs say when the experiment ended).
-     * Only the evidence of a gated build keeps it then. The annotation marks what Bedrock gates, not every page that names an
-     * experiment for some form or format version.
+     * The toggle a component's class is annotated with: the one whose experiment run sends the component in a window where the
+     * capture without experiments does not ({@link ApiModel.Window#gatedBy}), from the runs alone. The creator docs' experiment
+     * notes are Javadoc text, never the gating: they name toggles BDS does not need, and miss ones it does (BDS 1.26.70.26
+     * rejects {@code jukebox_playlist_source} "To use minecraft:jukebox_playlist_source, experimental creator features are
+     * required" and sends it with {@code upcoming_creator_features}; its docs name no experiment).
      */
-    static String experiment(Comp c, boolean released) {
-        if (c.toggles.isEmpty()) {
-            return null;
+    static String experiment(Comp c) {
+        List<String> toggles = c.wireWindows.stream().map(ApiModel.Window::gatedBy).filter(java.util.Objects::nonNull).distinct().sorted().toList();
+        if (toggles.size() > 1) {
+            throw new GenerationException(c.id + " is gated by several experiment toggles " + toggles + ": @BedrockExperiment takes one; make it repeatable");
         }
-        boolean serverOnly = c.serverOnly != null;
-        if (c.gating.stream().anyMatch(r -> r.gated(serverOnly))) {
-            return c.toggles.getFirst();
-        }
-        boolean takenWithout = c.gating.stream().anyMatch(r -> Gating.ACCEPTED.equals(r.without()));
-        return takenWithout || released ? null : c.toggles.getFirst();
+        return toggles.isEmpty() ? null : toggles.getFirst();
     }
 
     private Comp component(JsonObject doc, JsonObject mapping, String standalone) {
@@ -284,12 +278,6 @@ public final class ComponentGenerator {
         List<String> experiments = new ArrayList<>();
         doc.getAsJsonArray("experiments").forEach(e -> experiments.add(e.getAsString()));
         c.experiments = experiments;
-        c.toggles = experiments.stream().map(e -> in.context().toggles().get(e)).filter(java.util.Objects::nonNull).distinct().sorted().toList();
-        c.unmappedExperiments = experiments.stream().filter(e -> !in.context().toggles().containsKey(e)).toList();
-        c.gating = in.context().gating().getOrDefault(c.id, List.of());
-        if (c.toggles.size() > 1) {
-            throw new GenerationException(c.id + " needs several experiment toggles " + c.toggles + ": @BedrockExperiment takes one; make it repeatable");
-        }
         String className = hand.apiString("classes", c.id);
         // The name before NameCollisions; a recorded name (api-history.json) replaces it there
         c.className = className != null ? className : standalone != null ? standalone : JavaNames.pascal(c.name.replaceFirst("^[a-z_]+:", ""));
@@ -301,7 +289,7 @@ public final class ComponentGenerator {
         }
         Windows.gaps(c).forEach(gap -> System.out.println("warning: " + gap));
         c.serverOnly = Windows.serverOnly(c);
-        c.experiment = experiment(c, hand.api("released").has(c.id));
+        c.experiment = experiment(c);
         c.rejected = Windows.rejected(c);
         c.sincePreview = Windows.sincePreview(model, c, Window::status);
         c.bedrockSince = c.sincePreview != null ? null : Windows.bedrockSince(model, c);

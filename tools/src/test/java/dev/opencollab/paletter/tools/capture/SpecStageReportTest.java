@@ -46,10 +46,4 @@ class SpecStageReportTest {
         assertNull(SpecStage.transformChanged(MAPPINGS, "item:minecraft:dyeable",
             List.of(change("item:minecraft:dyeable", "d1", "minecraft:dyeable.other_field"))));
     }
-
-    @Test
-    void rejectedComponentsAreReportedAsDifferencesOnly() {
-        assertEquals(List.of(), SpecStage.rejectedChanges(List.of("a", "b"), List.of("a", "b")));
-        assertEquals(List.of("- BDS now rejects `c`", "- BDS accepts `b` again"), SpecStage.rejectedChanges(List.of("a", "b"), List.of("a", "c")));
-    }
 }

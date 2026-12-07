@@ -57,8 +57,6 @@ public final class Main {
         ComponentGenerator.Inputs inputs = ComponentGenerator.read(model, version(root), context(root));
         ComponentGenerator.Output output = ComponentGenerator.generateAll(inputs);
         Map<String, String> files = new java.util.TreeMap<>(output.sources());
-        // Reported, not removed: BDS rejects these with the experiments on, in every build with a gating capture
-        Gating.rejectedEverywhere(inputs.context().gating()).forEach(id -> System.out.println("rejected by BDS even with experiments on: " + id));
         Path probe = newestProbe(root);
         files.putAll(BehaviourSource.generate(BehaviourKeys.KEYS, inputs.mappings(), probe == null ? null
             : JsonParser.parseString(Files.readString(probe, StandardCharsets.UTF_8)).getAsJsonObject(),
@@ -76,15 +74,14 @@ public final class Main {
     private static final Pattern PUBLIC_TYPE = Pattern.compile("^public\\s+(?:[\\w-]+\\s+)*?(?:class|interface|enum|record|@interface)\\s+(\\w+)", Pattern.MULTILINE);
 
     /**
-     * The names the generated API must keep unique and the experiment toggles of the captured servers.
+     * The names the generated API must keep unique.
      * <p>
      * Order of the generators: {@code :tools:generateConstants} before {@code :tools:generateComponentApi}. The reserved
      * names include the types the constants generator writes (a new constant class must exist before a component may not
-     * take its name), and the toggles come from the same captures as {@code BedrockExperiments}.
+     * take its name).
      *
      * @return the public top level types next to the generated ones (every source file outside {@code internal} that this
-     *         generator does not write itself: hand-written ones and the constants), and the toggle ids by the experiment
-     *         name the creator docs use
+     *         generator does not write itself: hand-written ones and the constants)
      */
     static ComponentGenerator.Context context(Path root) throws IOException {
         Set<String> reserved = new TreeSet<>();
@@ -107,8 +104,7 @@ public final class Main {
                 }
             }
         }
-        List<ExperimentToggles.Toggle> toggles = ExperimentToggles.read(root.resolve("paletter/src/main/resources/paletter"), root.resolve("data/bds"));
-        return new ComponentGenerator.Context(reserved, ExperimentToggles.names(toggles), Gating.read(root.resolve("data/bds")));
+        return new ComponentGenerator.Context(reserved);
     }
 
     /** @return the {@code behaviour-probe/capture.json} of the newest BDS build under {@code data/bds}, or null if none has one */

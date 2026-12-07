@@ -73,7 +73,7 @@ Options: `--version`, `--channel preview`, `--keep-server`, `--cache DIR` (defau
    against the computed state hash.
 3. Discovers the experiment toggles and captures with each ([Experiments](#experiments)).
 4. Captures the creative order probe and the palette probe (the id of every block state, so BDS's state order).
-5. Captures the spec add-on, its experiment runs and gating, the behaviour dump and probe, recipes and voxel shapes.
+5. Captures the spec add-on and its experiment runs, the behaviour dump and probe, recipes and voxel shapes.
 6. Checks the library's assumptions (block id order, block item ids, the creative order) and compares everything with
    the committed data: a build with captures against its own, a new one against the newest older build.
 7. Unless `--verify-only`: imports a new protocol as a new data version (or refreshes an existing one), writes the
@@ -135,8 +135,9 @@ Bedrock has no list of its toggles, so `update` discovers them (`ExperimentDisco
 `data/bds/<build>/experiments.json`: per toggle what it adds (items, blocks, creative stacks, recipes) and changes. Each
 current toggle is captured on its own. The bundle is captured without experiments and gets experiment marks; the statuses
 (`always-on`, `current`, `retired`) are bundled as `experiments.txt`. The spec capture runs once per current toggle too
-(`spec-experiments/<toggle>/`); `infer` turns what differs into per-window overlays in `mappings.json`, and
-`capture spec --gating` checks the creator docs' experiment notes (`spec-gating/gating.json`).
+(`spec-experiments/<toggle>/`); `infer` turns what differs into per-window overlays in `mappings.json`. A component the
+capture without experiments does not send and a toggle's run does is gated by that toggle (`@BedrockExperiment`,
+`ComponentIndex.GATED`); the creator docs' experiment notes are only Javadoc text.
 
 ### Previews and recipes
 

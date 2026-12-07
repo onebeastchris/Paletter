@@ -13,7 +13,7 @@ import java.util.Set;
 
 /**
  * Reports custom content that uses a component a palette's Bedrock version takes only with an experiment toggle the palette
- * does not enable ({@link ComponentIndex#GATED}, from the {@code spec-gating} captures). The component is still sent: what a
+ * does not enable ({@link ComponentIndex#GATED}, from the experiment runs of the spec captures). The component is still sent: what a
  * client does with it without the toggle is not captured. Not API.
  */
 public final class ExperimentChecks {

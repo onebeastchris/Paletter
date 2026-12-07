@@ -98,7 +98,7 @@ public final class PinnedProbes {
         Path out = work.resolve(SpecCaptureOptions.Mode.KEYS.directory());
         BdsDistribution.deleteRecursively(out);
         SpecCaptureOptions options = new SpecCaptureOptions(ctx.options.bds().withVersion(distribution.version()).withPort(ctx.port + 30)
-            .withTimeout(Math.max(ctx.timeout, SPEC_TIMEOUT)), SpecCaptureOptions.Mode.KEYS, out, null, null, runs.protocol, false, false, false);
+            .withTimeout(Math.max(ctx.timeout, SPEC_TIMEOUT)), SpecCaptureOptions.Mode.KEYS, out, null, null, runs.protocol, false, false);
         if (new SpecCapture(ctx.root, options, runs.schema).run() != 0) {
             throw new IllegalStateException("the key probe failed");
         }

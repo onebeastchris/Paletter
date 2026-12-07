@@ -117,7 +117,7 @@ final class VanillaContent {
             marks.get(toggle).blocks().forEach(block -> enabledBlocks.putIfAbsent(block, toggle));
         });
 
-        // A toggle that gates a component in this version (spec-gating), changes what the components write (an experiment
+        // A toggle that gates a component in this version (an experiment run of the spec capture), changes what the components write (an experiment
         // overlay of mappings.json) or a hand codec's output, is enabled too, though no vanilla content needs it. The
         // version's capture window is the one the encoders use for its protocol
         int protocol = data.version().protocolVersion();

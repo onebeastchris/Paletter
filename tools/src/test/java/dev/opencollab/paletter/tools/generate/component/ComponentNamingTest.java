@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Simple names are unique across the public API (the collision set is computed, never listed) and experiment toggles come
- * from what the captured servers call them.
+ * from the experiment runs of the captures, never from the creator docs.
  */
 class ComponentNamingTest {
     private static final String ITEM_PKG = "dev/opencollab/paletter/item/component/";
@@ -45,8 +45,8 @@ class ComponentNamingTest {
         return new Inputs(components, base.fixtures(), base.feedback(), mappings, base.transforms(), base.api(), base.since()).withContext(context);
     }
 
-    private static Inputs withExperiments(Context context, String... names) {
-        Inputs base = ComponentGeneratorTest.inputs();
+    /** The synthetic model with the docs naming {@code names} for the gadget. */
+    private static Inputs withExperiments(Inputs base, String... names) {
         for (var component : base.components().getAsJsonArray("components")) {
             if (component.getAsJsonObject().get("id").getAsString().equals("item:test:gadget")) {
                 var experiments = component.getAsJsonObject().getAsJsonArray("experiments");
@@ -58,8 +58,29 @@ class ComponentNamingTest {
                 }
             }
         }
-        return new Inputs(base.components(), base.fixtures(), base.feedback(), base.mappings(), base.transforms(), base.api(), base.since())
-            .withContext(context);
+        return base;
+    }
+
+    /**
+     * The synthetic model with the gadget's windows gated by the toggles (null: as captured): BDS rejects it without
+     * experiments and the window's experiment run with the toggle sends it as the window did.
+     */
+    private static Inputs gated(String toggle100, String toggle200) {
+        Inputs base = ComponentGeneratorTest.inputs();
+        var windows = base.mappings().getAsJsonObject("components").getAsJsonObject("item:test:gadget").getAsJsonArray("windows");
+        String[] toggles = {toggle100, toggle200};
+        for (int i = 0; i < toggles.length; i++) {
+            if (toggles[i] != null) {
+                JsonObject window = windows.get(i).getAsJsonObject();
+                JsonObject overlay = window.deepCopy();
+                overlay.remove("protocols");
+                JsonObject experiments = new JsonObject();
+                experiments.add(toggles[i], overlay);
+                window.addProperty("status", "rejected");
+                window.add("experiments", experiments);
+            }
+        }
+        return base;
     }
 
     @Test
@@ -87,7 +108,7 @@ class ComponentNamingTest {
 
     @Test
     void aNameOfAPublicTypeThatIsNotGeneratedHereGetsAPrefixToo() {
-        Map<String, String> files = ComponentGenerator.generate(ComponentGeneratorTest.inputs().withContext(new Context(Set.of("Gadget"), Map.of(), Map.of())));
+        Map<String, String> files = ComponentGenerator.generate(ComponentGeneratorTest.inputs().withContext(new Context(Set.of("Gadget"))));
         assertTrue(files.containsKey(ITEM_PKG + "ItemGadget.java"), files.keySet().toString());
         assertFalse(files.containsKey(ITEM_PKG + "Gadget.java"));
         assertTrue(files.containsKey(ITEM_PKG + "Widget.java"));
@@ -96,7 +117,7 @@ class ComponentNamingTest {
     @Test
     void aNestedTypeThatShadowsAPublicTypeIsAnError() {
         // Widget has a nested Entry record
-        Inputs in = ComponentGeneratorTest.inputs().withContext(new Context(Set.of("Entry"), Map.of(), Map.of()));
+        Inputs in = ComponentGeneratorTest.inputs().withContext(new Context(Set.of("Entry")));
         GenerationException e = assertThrows(GenerationException.class, () -> ComponentGenerator.generate(in));
         assertTrue(e.getMessage().contains("nested type Entry") && e.getMessage().contains("typeNames"), e.getMessage());
     }
@@ -122,59 +143,37 @@ class ComponentNamingTest {
     }
 
     @Test
-    void anExperimentThatTheCapturesNameBecomesBedrockExperimentNotExperimental() {
-        Inputs in = withExperiments(new Context(Set.of(), Map.of("Test Toggle", "test_toggle"), Map.of()), "Test Toggle");
-        String gadget = ComponentGenerator.generate(in).get(ITEM_PKG + "Gadget.java");
+    void aToggleWhoseRunAloneSendsTheComponentBecomesBedrockExperimentNotExperimental() {
+        // The docs name no experiment (as for jukebox_playlist_source): the runs decide
+        Map<String, String> files = ComponentGenerator.generate(withExperiments(gated("test_toggle", null)));
+        String gadget = files.get(ITEM_PKG + "Gadget.java");
         assertTrue(gadget.contains("@BedrockExperiment(\"test_toggle\")"), gadget);
         assertFalse(gadget.contains("@Experimental"), "Experimental means the API is unstable, nothing else");
-        assertFalse(gadget.contains("Unverified: the creator docs name experiment"), "a named toggle needs no note about the name");
+        assertTrue(gadget.contains("BDS sends it only with the experiment toggle {@code test_toggle} on in Bedrock 8.8."), gadget);
+        assertFalse(gadget.contains("creator docs name the experiment"), gadget);
+        assertTrue(files.get("dev/opencollab/paletter/internal/component/ComponentIndex.java")
+            .contains("GATED.put(Gadget.class, Map.of(100, \"test_toggle\"));"));
     }
 
     @Test
-    void anExperimentTheCapturesDoNotNameIsOnlyInTheJavadoc() {
-        // "Holiday Creator Features" is in no capture: nothing is guessed
-        Inputs in = withExperiments(new Context(Set.of(), Map.of("Test Toggle", "test_toggle"), Map.of()), "Holiday Creator Features");
-        String gadget = ComponentGenerator.generate(in).get(ITEM_PKG + "Gadget.java");
+    void anExperimentOnlyTheDocsNameIsJavadocText() {
+        String gadget = ComponentGenerator.generate(withExperiments(ComponentGeneratorTest.inputs(), "Holiday Creator Features")).get(ITEM_PKG + "Gadget.java");
         assertFalse(gadget.contains("@BedrockExperiment"), gadget);
-        assertTrue(gadget.contains("The creator docs name the experiment Holiday Creator Features for it (in some format versions); unverified against BDS."), gadget);
-        assertTrue(gadget.contains("Unverified: the creator docs name experiment \"Holiday Creator Features\", which is in no capture."), gadget);
+        assertTrue(gadget.contains("The creator docs name the experiment Holiday Creator Features for it (in some format versions)."), gadget);
         assertFalse(gadget.contains("requires"), "the docs are not claimed to be enforced");
     }
 
     @Test
-    void aGatingCaptureMakesTheJavadocBdsVerifiedForTheBuildsItCovers() {
-        Context context = new Context(Set.of(), Map.of("Test Toggle", "test_toggle"), Map.of("item:test:gadget", List.of(
-            new Gating.Result("1.26.36.1", Gating.REJECTED, Gating.ACCEPTED), new Gating.Result("1.26.45.1", Gating.IGNORED, Gating.ACCEPTED),
-            new Gating.Result("1.26.52.3", Gating.ACCEPTED, Gating.ACCEPTED), new Gating.Result("1.26.63.1", Gating.REJECTED, Gating.REJECTED))));
-        String gadget = ComponentGenerator.generate(withExperiments(context, "Test Toggle")).get(ITEM_PKG + "Gadget.java");
-        assertTrue(gadget.contains("BDS-verified: in a world without experiments BDS rejects or ignores it in 1.26.36.1 to 1.26.45.1."), gadget);
-        assertTrue(gadget.contains("BDS takes it without any experiment in 1.26.52.3: the docs' gating does not hold there."), gadget);
-        assertTrue(gadget.contains("BDS rejects it even with the experiments on since 1.26.63.1."), gadget);
-        assertFalse(gadget.contains("unverified against BDS"), gadget);
+    void theRunsDecideWhenTheDocsNameAnotherExperiment() {
+        String gadget = ComponentGenerator.generate(withExperiments(gated(null, "test_toggle"), "Holiday Creator Features")).get(ITEM_PKG + "Gadget.java");
         assertTrue(gadget.contains("@BedrockExperiment(\"test_toggle\")"), gadget);
+        assertTrue(gadget.contains("The creator docs name the experiment Holiday Creator Features"), gadget);
+        assertTrue(gadget.contains("on in Bedrock 9.9."), gadget);
     }
 
     @Test
-    void aComponentEveryCaptureTakesWithoutTheExperimentIsNotAnnotated() {
-        Context context = new Context(Set.of(), Map.of("Test Toggle", "test_toggle"), Map.of("item:test:gadget", List.of(
-            new Gating.Result("1.26.52.3", Gating.ACCEPTED, Gating.ACCEPTED), new Gating.Result("1.26.63.1", Gating.REJECTED, Gating.REJECTED))));
-        String gadget = ComponentGenerator.generate(withExperiments(context, "Test Toggle")).get(ITEM_PKG + "Gadget.java");
-        assertFalse(gadget.contains("@BedrockExperiment("), gadget);
-        assertTrue(gadget.contains("Not {@code @BedrockExperiment}: every bundled version takes it without the experiment."), gadget);
-    }
-
-    @Test
-    void aGatingCaptureVerifiesAnExperimentNoCaptureNamesToo() {
-        Context context = new Context(Set.of(), Map.of(), Map.of("item:test:gadget", List.of(new Gating.Result("1.26.70.24", Gating.REJECTED, Gating.ACCEPTED))));
-        String gadget = ComponentGenerator.generate(withExperiments(context, "Holiday Creator Features")).get(ITEM_PKG + "Gadget.java");
-        assertTrue(gadget.contains("BDS-verified: in a world without experiments BDS rejects it since 1.26.70.24."), gadget);
-        assertFalse(gadget.contains("@BedrockExperiment"), "the toggle that enables it is still unknown");
-    }
-
-    @Test
-    void severalNamedToggleIdsOfOneComponentFailInsteadOfDroppingOne() {
-        Inputs in = withExperiments(new Context(Set.of(), Map.of("A", "toggle_a", "B", "toggle_b"), Map.of()), "A", "B");
-        GenerationException e = assertThrows(GenerationException.class, () -> ComponentGenerator.generate(in));
+    void windowsGatedBySeveralTogglesFailInsteadOfDroppingOne() {
+        GenerationException e = assertThrows(GenerationException.class, () -> ComponentGenerator.generate(gated("toggle_a", "toggle_b")));
         assertTrue(e.getMessage().contains("toggle_a") && e.getMessage().contains("toggle_b"), e.getMessage());
     }
 

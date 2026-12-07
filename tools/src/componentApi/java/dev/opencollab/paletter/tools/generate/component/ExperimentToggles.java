@@ -17,8 +17,7 @@ import java.util.stream.Stream;
 
 /**
  * The experiment toggles of the captured Bedrock servers ({@code data/bds/<build>/experiments.json}), with the bundled data
- * versions ({@code versions.txt}) they were current in. One source for both generators: the constants generator writes
- * {@code BedrockExperiments} from it, the component generator maps the experiment names of the creator docs to its ids.
+ * versions ({@code versions.txt}) they were current in. The constants generator writes {@code BedrockExperiments} from it.
  * A capture belongs to the bundled version of its protocol; a capture of no bundled version is ignored.
  */
 public final class ExperimentToggles {
@@ -94,20 +93,6 @@ public final class ExperimentToggles {
                 history.until = bundle.name();
             }
         }
-    }
-
-    /** @return the toggle id by the name the creator docs use for the experiment; a name of two ids is an error */
-    public static Map<String, String> names(List<Toggle> toggles) {
-        Map<String, String> names = new TreeMap<>();
-        for (Toggle toggle : toggles) {
-            if (toggle.name() != null) {
-                String other = names.put(toggle.name(), toggle.id());
-                if (other != null) {
-                    throw new IllegalStateException("The experiment name \"" + toggle.name() + "\" is " + other + " and " + toggle.id() + " in the captures");
-                }
-            }
-        }
-        return names;
     }
 
     static List<Bundle> bundles(Path data) throws IOException {

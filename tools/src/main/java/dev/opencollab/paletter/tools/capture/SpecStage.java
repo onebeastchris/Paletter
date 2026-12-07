@@ -17,7 +17,6 @@ import dev.opencollab.paletter.tools.model.infer.SpecDiff;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import dev.opencollab.paletter.tools.generate.component.Gating;
 import dev.opencollab.paletter.tools.generate.component.HandTransforms;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -70,14 +69,13 @@ public final class SpecStage {
         // A history check captures into the work directory; keep() copies the capture when the build is kept
         boolean write = !ctx.verifyOnly && ctx.against == null && ctx.captureOnly == null;
         Path out = write ? ctx.bdsData.resolve(distribution.version()).resolve("spec") : work.resolve("spec");
-        // The format sweep: what BDS accepts at older formats of the components it rejects now, on the same server; and a world
-        // without experiments, for the gating the creator docs claim (not essential: a missing file is "unverified")
+        // The format sweep: what BDS accepts at older formats of the components it rejects now, on the same server
         boolean followUps = !ctx.verifyOnly && ctx.against == null;
         // The spec add-on world has no experiments; each of this build's current toggles is then captured on its own with the same
         // add-on (ExperimentOverlay). The load of the spec add-on takes longer than the other captures: at least SPEC_TIMEOUT seconds
         SpecCaptureOptions specOptions = new SpecCaptureOptions(
             ctx.options.bds().withVersion(distribution.version()).withPort(ctx.port + 10).withTimeout(Math.max(ctx.timeout, SPEC_TIMEOUT)),
-            SpecCaptureOptions.Mode.SPEC, out, null, runs.experiments.current, runs.protocol, true, followUps, followUps);
+            SpecCaptureOptions.Mode.SPEC, out, null, runs.experiments.current, runs.protocol, true, followUps);
         // A history check compares with the build it is checked against
         String previousBuild = ctx.against != null ? ctx.against : UpdateContext.baseline(distribution.version(), ctx.committedBuilds("spec/capture.json"));
         boolean own = distribution.version().equals(previousBuild);
@@ -97,7 +95,7 @@ public final class SpecStage {
         SpecCapture spec = new SpecCapture(ctx.root, specOptions, runs.schema);
         try {
             // Only the files whose bytes changed are repository changes: a capture identical to the committed one is none
-            if ((write ? UpdateContext.track(ctx.report, ctx.root, List.of(out, out.resolveSibling("spec-format"), out.resolveSibling("spec-gating"), out.resolveSibling(ExperimentOverlay.DIRECTORY)), "spec capture", spec::run)
+            if ((write ? UpdateContext.track(ctx.report, ctx.root, List.of(out, out.resolveSibling("spec-format"), out.resolveSibling(ExperimentOverlay.DIRECTORY)), "spec capture", spec::run)
                 : spec.run()) != 0) {
                 ctx.report.check(Report.Status.FAIL, "Spec capture", "failed");
                 return;
@@ -116,7 +114,6 @@ public final class SpecStage {
         }
         cutValues(out);
         experimentRuns(out);
-        gating(out.resolveSibling("spec-gating"), previous == null ? null : previous.resolveSibling("spec-gating"), runs);
         specChecks(out, spec.summary(), runs);
         SpecDiff.Pairing pairing = previous == null ? null : SpecDiff.pairing(previous, out);
         if (pairing != null && !pairing.same() && !variantsAlike(pairing, previousBuild)) {
@@ -237,61 +234,6 @@ public final class SpecStage {
         } catch (IOException | RuntimeException e) {
             ctx.report.check(Report.Status.FAIL, "Experiment runs", "not readable: " + e);
         }
-    }
-
-    /**
-     * What BDS does with the experiment-gated components in a world without experiments. Not essential: no file only leaves
-     * {@code @BedrockExperiment} unverified. Components BDS rejects with the experiments on too are listed, not removed.
-     */
-    private void gating(Path dir, Path earlier, Runs runs) {
-        Path file = dir.resolve("gating.json");
-        if (!Files.exists(file)) {
-            ctx.report.check(Report.Status.INFO, "Experiment gating", "not captured: @BedrockExperiment stays unverified against this build");
-            return;
-        }
-        try {
-            JsonObject json = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject();
-            List<String> gated = new ArrayList<>();
-            List<String> open = new ArrayList<>();
-            List<String> never = new ArrayList<>();
-            json.getAsJsonObject("components").entrySet().forEach(e -> {
-                JsonObject value = e.getValue().getAsJsonObject();
-                String without = value.get("without").getAsString();
-                String with = value.has("with") ? value.get("with").getAsString() : null;
-                (Gating.REJECTED.equals(with) ? never : without.equals(Gating.ACCEPTED) ? open : gated).add("- `" + e.getKey() + "`: " + without
-                    + " without experiments" + (with == null ? "" : ", " + with + " with them"));
-            });
-            List<String> echoed = new ArrayList<>(json.getAsJsonArray("experiments").asList().stream().map(JsonElement::getAsString)
-                .filter(toggle -> toggle.endsWith("=true")).map(toggle -> toggle.substring(0, toggle.length() - 5)).toList());
-            echoed.removeAll(runs.experiments.alwaysOn);
-            boolean clean = echoed.isEmpty();
-            ctx.report.check(clean ? Report.Status.INFO : Report.Status.DIFF, "Experiment gating", gated.size() + " need experiments, " + open.size() + " do not, " + never.size() + " are rejected even with them"
-                + (clean ? "" : "; the world was not experiment-free (start game reports " + echoed + "): discard the capture"));
-            ctx.report.evidence("Experiment gating", Stream.of(gated, open, never).flatMap(List::stream).toList());
-            List<String> rejectedBefore = earlier == null || !Files.exists(earlier.resolve("gating.json")) ? null : rejected(earlier.resolve("gating.json"));
-            List<String> changed = rejectedBefore == null ? List.of() : rejectedChanges(rejectedBefore, rejected(file));
-            if (!changed.isEmpty()) {
-                // Components BDS rejects with the experiments on are kept and only reported: what changed since the earlier build
-                ctx.report.action("components BDS rejects even with the experiments on (kept, only reported)", "Components", changed);
-            }
-        } catch (IOException | RuntimeException e) {
-            ctx.report.check(Report.Status.INFO, "Experiment gating", "gating.json not readable: " + e);
-        }
-    }
-
-    /** @return the components a {@code gating.json} says BDS rejects even with the experiments on, sorted */
-    private static List<String> rejected(Path file) throws IOException {
-        JsonObject components = JsonParser.parseString(Files.readString(file, StandardCharsets.UTF_8)).getAsJsonObject().getAsJsonObject("components");
-        return components.entrySet().stream().filter(e -> e.getValue().getAsJsonObject().has("with")
-            && Gating.REJECTED.equals(e.getValue().getAsJsonObject().get("with").getAsString())).map(Map.Entry::getKey).sorted().toList();
-    }
-
-    /** @return the lines for what changed in the rejected components since the earlier build; none if the set is the same */
-    static List<String> rejectedChanges(List<String> before, List<String> after) {
-        List<String> lines = new ArrayList<>();
-        after.stream().filter(component -> !before.contains(component)).forEach(component -> lines.add("- BDS now rejects `" + component + "`"));
-        before.stream().filter(component -> !after.contains(component)).forEach(component -> lines.add("- BDS accepts `" + component + "` again"));
-        return lines;
     }
 
     /** Says which values of the add-on the generator cut at {@code MAX_VALUES} (the capture's {@code valuesCut}): no variant has them. */

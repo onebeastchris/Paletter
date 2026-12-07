@@ -49,7 +49,6 @@ public final class AddonRecord {
         SPEC("spec"),
         SPEC_EXPERIMENTS(ExperimentOverlay.DIRECTORY),
         SPEC_FORMAT("spec-format"),
-        SPEC_GATING("spec-gating"),
         SPEC_KEYS(SpecCaptureOptions.Mode.KEYS.directory()),
         SCRIPT_DUMP("dump.json.gz"),
         EXPERIMENTS("experiments.json"),
@@ -77,11 +76,6 @@ public final class AddonRecord {
                 case SPEC, SPEC_EXPERIMENTS -> written(out -> spec(model, build).write(out));
                 // The format sweep and the key probe add their variants from the BDS install: the base is what the tools give
                 case SPEC_FORMAT, SPEC_KEYS -> written(out -> specBase(model, build).write(out));
-                case SPEC_GATING -> written(out -> {
-                    AddonGenerator generator = specBase(model, build);
-                    GatingCapture.plan(generator, specFormat(model, build));
-                    generator.write(out);
-                });
                 case SCRIPT_DUMP, EXPERIMENTS -> files(root.resolve(Layout.DUMP_ADDON));
                 case BEHAVIOUR_DUMP -> files(root.resolve(Layout.BEHAVIOUR_DUMP_ADDON));
                 case BEHAVIOUR_PROBE -> {

@@ -77,7 +77,7 @@ final class UpdateCommands {
         + "per toggle with only it on, writing what differs to data/bds/VERSION/spec-experiments/TOGGLE.")
     static final class SpecCaptureCommand extends Rooted implements Callable<Integer> {
         @Mixin BdsOptions bds;
-        @Option(names = "--out", description = "Where the capture goes (default: data/bds/VERSION/spec, spec-keys, spec-format or spec-gating)") Path out;
+        @Option(names = "--out", description = "Where the capture goes (default: data/bds/VERSION/spec, spec-keys or spec-format)") Path out;
         @Option(names = "--keep-server", description = BdsOptions.KEEP_SERVER) boolean keepServer;
         @Option(names = "--experiments", split = ",", description = "The toggles run one by one after the spec (--probe-keys: the toggles of its world), a,b "
             + "(default: the current ones recorded for the build; empty: none)")
@@ -88,11 +88,10 @@ final class UpdateCommands {
 
         @Override
         public Integer call() throws Exception {
-            SpecCaptureOptions.Mode mode = capture.probeKeys ? SpecCaptureOptions.Mode.KEYS : capture.formatSweep ? SpecCaptureOptions.Mode.FORMAT_SWEEP
-                : capture.gating ? SpecCaptureOptions.Mode.GATING : SpecCaptureOptions.Mode.SPEC;
+            SpecCaptureOptions.Mode mode = capture.probeKeys ? SpecCaptureOptions.Mode.KEYS : capture.formatSweep ? SpecCaptureOptions.Mode.FORMAT_SWEEP : SpecCaptureOptions.Mode.SPEC;
             java.time.Instant started = java.time.Instant.now();
             int code = new SpecCapture(root(), new SpecCaptureOptions(bds.run(19270, 600, keepServer), mode, out, vanillaPack, toggles(experiments),
-                protocol, false, false, false)).run();
+                protocol, false, false)).run();
             if (code == 0 && out == null && bds.version() != null) {
                 AddonRecord.recordWritten(root(), bds.version(), started);
             }
@@ -105,8 +104,6 @@ final class UpdateCommands {
                 + "writes data/bds/VERSION/spec-keys and data/model/bds-keys.json (with --out: bds-keys.json into that directory)") boolean probeKeys;
             @Option(names = "--format-sweep", description = "Capture the components at the format versions around their Versioned boundaries; "
                 + "writes data/bds/VERSION/spec-format with format-sweep.json") boolean formatSweep;
-            @Option(names = "--gating", description = "Load only the experiment-gated components in a world without experiments, to verify what the creator docs "
-                + "say of their experiments; writes data/bds/VERSION/spec-gating with gating.json") boolean gating;
         }
     }
 

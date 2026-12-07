@@ -15,11 +15,10 @@ import java.util.List;
  * @param experiments the toggles the spec capture runs one by one (the key probe: of its world), or null for the current ones recorded for the build
  * @param protocol the protocol to capture with when the server status carries none, or 0
  * @param reuseServer whether the server is the one the run before extracted (it is removed after this run all the same)
- * @param withGating whether a capture of {@link Mode#GATING} follows on the same server
  * @param withFormatSweep whether a capture of {@link Mode#FORMAT_SWEEP} follows on the same server
  */
 public record SpecCaptureOptions(BdsRun bds, Mode mode, Path out, Path vanillaPack, List<String> experiments, int protocol,
-                                 boolean reuseServer, boolean withGating, boolean withFormatSweep) {
+                                 boolean reuseServer, boolean withFormatSweep) {
     /** The add-on a capture loads, which says what it records. */
     public enum Mode {
         /** Every documented component field, varied. */
@@ -27,9 +26,7 @@ public record SpecCaptureOptions(BdsRun bds, Mode mode, Path out, Path vanillaPa
         /** Keys the docs do not list, asked of BDS. */
         KEYS("spec-keys"),
         /** The components at the format versions around their boundaries. */
-        FORMAT_SWEEP("spec-format"),
-        /** The experiment-gated components, in a world without experiments. */
-        GATING("spec-gating");
+        FORMAT_SWEEP("spec-format");
 
         private final String directory;
 
@@ -44,11 +41,11 @@ public record SpecCaptureOptions(BdsRun bds, Mode mode, Path out, Path vanillaPa
     }
 
     public static SpecCaptureOptions of(BdsRun bds, Mode mode) {
-        return new SpecCaptureOptions(bds, mode, null, null, null, 0, false, false, false);
+        return new SpecCaptureOptions(bds, mode, null, null, null, 0, false, false);
     }
 
     /** The follow-up capture of {@code mode} on the same server: no follow-ups of its own; its world has no experiments. */
     SpecCaptureOptions followUp(Mode next, Path directory) {
-        return new SpecCaptureOptions(bds, next, directory, vanillaPack, experiments, protocol, true, false, false);
+        return new SpecCaptureOptions(bds, next, directory, vanillaPack, experiments, protocol, true, false);
     }
 }

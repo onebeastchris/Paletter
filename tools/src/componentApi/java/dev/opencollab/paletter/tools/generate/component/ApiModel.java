@@ -97,17 +97,7 @@ final class ApiModel {
         String status;
         String minFormat;
         List<String> experiments = List.of();
-        /** The toggle ids of {@link #experiments}, as far as the captured servers name them. */
-        List<String> toggles = List.of();
-        /** The experiment names of {@link #experiments} that no captured toggle has. */
-        List<String> unmappedExperiments = List.of();
-        /** What the captured servers do with the component without experiments, oldest build first (empty: not captured). */
-        List<Gating.Result> gating = List.of();
-        /**
-         * The toggle of the class's {@code @BedrockExperiment}, or null: one of {@link #toggles}, unless a captured server took
-         * the component without experiments and none showed it gated, or api.json {@code released} says the docs' experiment
-         * ended before the oldest bundled version.
-         */
+        /** The toggle of the class's {@code @BedrockExperiment} ({@link ComponentGenerator#experiment}), or null. */
         String experiment;
         /** The name before a {@code Block}/{@code Item} prefix kept names unique, which api.json type overrides use. */
         String baseName;

@@ -280,7 +280,7 @@ public final class UpdateContext {
             Files.createDirectories(target.getParent());
             Files.write(target, file.getValue());
         }
-        for (String capture : List.of("spec", "spec-format", "spec-gating", SpecCaptureOptions.Mode.KEYS.directory())) {
+        for (String capture : List.of("spec", "spec-format", SpecCaptureOptions.Mode.KEYS.directory())) {
             Path spec = work.resolve(capture);
             if (Files.isDirectory(spec)) {
                 Path target = base.resolve(capture);

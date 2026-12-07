@@ -78,8 +78,8 @@ final class IndexSource {
                 ParameterizedTypeName.get(ClassName.get(Class.class), com.palantir.javapoet.WildcardTypeName.subtypeOf(Object.class)),
                 ParameterizedTypeName.get(ApiSource.MAP, ClassName.get(Integer.class), ApiSource.STRING)), "GATED",
                 Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
-            .addJavadoc("The components a captured BDS took only with an experiment toggle ({@code spec-gating}, or an experiment run of the\n"
-                + "spec capture): class -> first protocol of the capture window -> toggle id. A palette of such a window reports the\n"
+            .addJavadoc("The components a captured BDS took only with an experiment toggle (an experiment run of the spec\n"
+                + "capture): class -> first protocol of the capture window -> toggle id. A palette of such a window reports the\n"
                 + "component when it does not enable the toggle.\n")
             .initializer("new $T<>()", linked).build());
         type.addField(FieldSpec.builder(ParameterizedTypeName.get(ApiSource.MAP, ClassName.get(Integer.class),
@@ -114,19 +114,11 @@ final class IndexSource {
             if (!forms.isEmpty()) {
                 init.addStatement("FORMS.put($T.class, $L)", cls, mapOf(forms));
             }
-            Map<Integer, String> gatedBy = new java.util.TreeMap<>();
-            if (c.experiment != null) {
-                for (Gating.Result r : c.gating) {
-                    Integer window = model.windowProtocols.get(r.build());
-                    if (window != null && r.gated(c.serverOnly != null)) {
-                        gatedBy.put(window, c.experiment);
-                    }
-                }
-            }
             // A window BDS sends the component in only with a toggle on (its experiment run)
+            Map<Integer, String> gatedBy = new java.util.TreeMap<>();
             for (ApiModel.Window w : c.wireWindows) {
                 if (w.gatedBy() != null) {
-                    w.mapping().getAsJsonArray("protocols").forEach(p -> gatedBy.putIfAbsent(p.getAsInt(), w.gatedBy()));
+                    w.mapping().getAsJsonArray("protocols").forEach(p -> gatedBy.put(p.getAsInt(), w.gatedBy()));
                 }
             }
             List<CodeBlock> gated = new ArrayList<>();

@@ -350,7 +350,7 @@ class CustomContentTest {
 
     @Test
     void aComponentGatedInTheVersionIsReportedWithoutItsExperiment() {
-        // BDS 1.26.36.1 (26.30) rejects minecraft:multi_block without upcoming_creator_features (spec-gating)
+        // BDS 1.26.36.1 (26.30) rejects minecraft:multi_block without upcoming_creator_features and sends it with it (its experiment run)
         CustomBlock door = CustomBlock.builder("example:tall").component(dev.opencollab.paletter.block.component.Movable.of(
                 dev.opencollab.paletter.block.component.Movable.MovementType.PUSH_PULL))
             .trait(dev.opencollab.paletter.block.component.MultiBlock.builder()

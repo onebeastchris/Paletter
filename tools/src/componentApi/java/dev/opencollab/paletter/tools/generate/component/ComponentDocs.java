@@ -47,16 +47,13 @@ final class ComponentDocs {
                     + ". Its encoder writes nothing and adds a report warning, as BDS would never send it to a client."))).append('\n');
             }
             if (!c.experiments.isEmpty()) {
+                // The docs' notes as text only: the gating is the experiment runs' (ComponentGenerator#experiment)
                 doc.append("The creator docs name the experiment").append(c.experiments.size() > 1 ? "s " : " ")
-                    .append(String.join(", ", c.experiments.stream().map(Docs::escape).toList()))
-                    .append(" for it (in some format versions);")
-                    .append(c.gating.isEmpty() ? " unverified against BDS.\n" : "\n" + gatingDoc(c.gating, c.serverOnly != null));
-                if (c.experiment == null && !c.toggles.isEmpty()) {
-                    doc.append("Not {@code @BedrockExperiment}: every bundled version takes it without the experiment.\n");
-                }
-                for (String name : c.unmappedExperiments) {
-                    doc.append("Unverified: the creator docs name experiment \"").append(Docs.escape(name)).append("\", which is in no capture.\n");
-                }
+                    .append(String.join(", ", c.experiments.stream().map(Docs::escape).toList())).append(" for it (in some format versions).\n");
+            }
+            if (c.experiment != null) {
+                doc.append(String.join("\n", Docs.wrap("BDS sends it only with the experiment toggle {@code " + c.experiment + "} on in "
+                    + gatedReleases(model, c) + "."))).append('\n');
             }
             if (c.transform != null) {
                 doc.append("Compiled by the hand codec {@code ").append(handCodec(c.transform)).append("}.\n");
@@ -110,50 +107,21 @@ final class ComponentDocs {
         return since + (w.mapping().has("note") ? ": " + w.mapping().get("note").getAsString() : "");
     }
 
-    /**
-     * What the gating captures verify of a component: where BDS does not take it without experiments, where it does, and
-     * where it never does; each as {@link #ranges}, so the text does not grow with every capture.
-     */
-    static String gatingDoc(List<Gating.Result> results, boolean serverOnly) {
-        List<String> all = results.stream().map(Gating.Result::build).toList();
-        List<String> gated = results.stream().filter(r -> r.gated(serverOnly)).map(Gating.Result::build).toList();
-        List<String> open = results.stream().filter(r -> r.without().equals(Gating.ACCEPTED)).map(Gating.Result::build).toList();
-        List<String> never = results.stream().filter(Gating.Result::rejectedAnyway).map(Gating.Result::build).toList();
-        boolean ignored = results.stream().anyMatch(r -> r.gated(serverOnly) && r.without().equals(Gating.IGNORED));
-        StringBuilder doc = new StringBuilder();
-        if (!gated.isEmpty()) {
-            doc.append("BDS-verified: in a world without experiments BDS ").append(ignored ? "rejects or ignores" : "rejects")
-                .append(" it ").append(ranges(gated, all)).append(".\n");
-        }
-        if (!open.isEmpty()) {
-            doc.append("BDS takes it without any experiment ").append(ranges(open, all)).append(": the docs' gating does not hold there.\n");
-        }
-        if (!never.isEmpty()) {
-            doc.append("BDS rejects it even with the experiments on ").append(ranges(never, all)).append(".\n");
-        }
-        return doc.toString();
-    }
-
-    /**
-     * Some of the captured builds as ranges that a later capture does not change: "since A" for a run up to the newest
-     * build, else "in A" or "in A to B"; several runs joined with "and".
-     *
-     * @param all every captured build, the oldest first
-     */
-    static String ranges(List<String> builds, List<String> all) {
-        List<String> parts = new ArrayList<>();
-        for (int i = 0; i < all.size(); i++) {
-            if (!builds.contains(all.get(i))) {
-                continue;
+    /** The captured releases whose window BDS sends the component in only with its toggle on ({@link ApiModel.Window#gatedBy}). */
+    static String gatedReleases(ApiModel model, Comp c) {
+        List<String> builds = new ArrayList<>();
+        for (ApiModel.Window w : c.wireWindows) {
+            if (w.gatedBy() != null) {
+                w.mapping().getAsJsonArray("protocols").forEach(p -> {
+                    String build = model.captureVersions.get(p.getAsInt());
+                    if (build != null) {
+                        builds.add(build);
+                    }
+                });
             }
-            int j = i;
-            while (j + 1 < all.size() && builds.contains(all.get(j + 1))) {
-                j++;
-            }
-            parts.add(j == all.size() - 1 ? "since " + all.get(i) : i == j ? "in " + all.get(i) : "in " + all.get(i) + " to " + all.get(j));
-            i = j;
         }
-        return String.join(" and ", parts);
+        String releases = Docs.releases(model, builds);
+        return releases.isEmpty() ? "some captured versions" : releases;
     }
 
     /** The Javadoc of a field's accessor, before {@link Docs#bedrock}: its text, its default and every limit with its source. */

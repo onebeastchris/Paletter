@@ -23,7 +23,7 @@ public final class CommittedBuilds {
     private static final Path VERSIONS = ROOT.resolve("paletter/src/main/resources/paletter/versions.txt");
 
     /**
-     * The builds whose captures were made before the current add-on, so they lack what the add-on gained since (script modules, gating,
+     * The builds whose captures were made before the current add-on, so they lack what the add-on gained since (script modules,
      * block items, engine pack blocks, the hash collision pair). The recapture removes a build from this list when it captures it again.
      * A build that is not committed any more is ignored here; a build that is committed and not listed must have everything.
      */

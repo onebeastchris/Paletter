@@ -7,11 +7,9 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class ExperimentTogglesTest {
     private static Path data(Path root) throws IOException {
@@ -53,18 +51,5 @@ class ExperimentTogglesTest {
         ExperimentToggles.Toggle x = ExperimentToggles.read(data(root), bds).getFirst();
         assertEquals("1.0", x.since());
         assertNull(x.until());
-    }
-
-    @Test
-    void namesMapTheDocsExperimentNameToTheId(@TempDir Path root) throws IOException {
-        Path bds = root.resolve("bds");
-        capture(bds, "1.0.1", 101, "{\"upcoming\": {\"status\": \"current\", \"name\": \"Upcoming Creator Features\"}, \"gone\": {\"status\": \"retired\"}}");
-        assertEquals(Map.of("Upcoming Creator Features", "upcoming"), ExperimentToggles.names(ExperimentToggles.read(data(root), bds)));
-    }
-
-    @Test
-    void aNameOfTwoIdsIsAnError() {
-        assertThrows(IllegalStateException.class, () -> ExperimentToggles.names(List.of(
-            new ExperimentToggles.Toggle("a", "Same", "1.0", false, null), new ExperimentToggles.Toggle("b", "Same", "1.0", false, null))));
     }
 }

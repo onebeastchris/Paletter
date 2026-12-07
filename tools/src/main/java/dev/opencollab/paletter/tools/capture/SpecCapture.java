@@ -48,8 +48,8 @@ import java.util.stream.Stream;
  * Reuses the {@code update} tooling (download cache, server control, capture client).
  *
 <p>Further modes run the same capture on other add-ons and write beside the spec: {@code --probe-keys} ({@link KeyDiscovery}, {@code spec-keys/}, writes {@code data/model/bds-keys.json}, not read by {@code infer}) and
- * {@code --format-sweep} ({@link FormatSweep}, {@code spec-format/}) and {@code --gating} ({@link GatingCapture}, {@code spec-gating/}). Only the key probe's world has
- * the toggles on. {@code --with-gating} runs the latter on the same server after the spec capture. {@code --with-format-sweep} runs the sweep on the same
+ * {@code --format-sweep} ({@link FormatSweep}, {@code spec-format/}). Only the key probe's world has
+ * the toggles on. {@code --with-format-sweep} runs the sweep on the same
  * server after the spec capture; its capture is an input of {@code infer}. {@code --vanilla-pack <dir>} adds a pack of vanilla block and
  * item files as a source of candidate keys.
  */
@@ -112,7 +112,6 @@ public final class SpecCapture {
         Files.createDirectories(work);
         boolean probeKeys = options.mode() == SpecCaptureOptions.Mode.KEYS;
         boolean formatSweep = options.mode() == SpecCaptureOptions.Mode.FORMAT_SWEEP;
-        boolean gating = options.mode() == SpecCaptureOptions.Mode.GATING;
         Path out = options.out() != null ? options.out()
             : root.resolve(Layout.BDS).resolve(distribution.version()).resolve(options.mode().directory());
 
@@ -127,10 +126,7 @@ public final class SpecCapture {
             Model docs = Model.read(modelDir.resolve("components.json"));
             AddonGenerator generator;
             KeyDiscovery.Evidence evidence = null;
-            if (gating) {
-                generator = AddonGenerator.empty(docs, fixtures, formatVersion);
-                GatingCapture.plan(generator, formatVersion);
-            } else if (probeKeys || formatSweep) {
+            if (probeKeys || formatSweep) {
                 generator = AddonGenerator.empty(docs, fixtures, formatVersion);
                 List<Path> packs = new ArrayList<>();
                 try (Stream<Path> behaviorPacks = Files.list(server.resolve("behavior_packs"))) {
@@ -163,7 +159,7 @@ public final class SpecCapture {
                 String marker = generator.scriptMarker();
                 // BDS now and then hangs while it starts: once more, on the same add-on
                 run = BdsServer.retryOnHang(() -> captureRun(server, addon, work, port, timeout, distribution.version(), marker, world));
-                if (evidence != null || gating || round == SHRINK_ROUNDS) {
+                if (evidence != null || round == SHRINK_ROUNDS) {
                     break;
                 }
                 Map<String, AddonGenerator.Shrunk> more = shrink(generator.variants(), leaves(work.resolve("custom")),
@@ -225,24 +221,10 @@ public final class SpecCapture {
                         FormatSweep.report(generator, distribution.version(), formatVersion, leaves, log)) + "\n", StandardCharsets.UTF_8);
                 }
             }
-            if (gating) {
-                Path spec = out.resolveSibling("spec");
-                Files.writeString(out.resolve("gating.json"), Model.GSON.toJson(GatingCapture.report(generator, distribution.version(), protocol,
-                    summary.experiments(), leaves(out), logByVariant(contentLog, generator, new ArrayList<>()), spec)) + "\n", StandardCharsets.UTF_8);
-            }
             System.out.println("Spec capture of BDS " + distribution.version() + " (protocol " + protocol + "): " + generator.variants().size()
                 + " variants, " + contentLog.size() + " content log lines -> " + out);
             if (options.mode() == SpecCaptureOptions.Mode.SPEC) {
                 experimentRuns(server, addon, work, port, timeout, distribution.version(), generator, out, toggles);
-            }
-            if (options.withGating()) {
-                // The same server once more, in a world without experiments: not essential, so a failure only loses this file
-                try {
-                    new SpecCapture(root, options.followUp(SpecCaptureOptions.Mode.GATING, out.resolveSibling(SpecCaptureOptions.Mode.GATING.directory())),
-                        runSchema).run();
-                } catch (Exception e) {
-                    System.out.println("The gating capture of BDS " + distribution.version() + " failed, its components stay unverified: " + e);
-                }
             }
             if (options.withFormatSweep()) {
                 // The same server once more, with the add-on of the format sweep: its own capture next to this one
