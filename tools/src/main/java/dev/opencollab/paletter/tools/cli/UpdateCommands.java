@@ -77,7 +77,7 @@ final class UpdateCommands {
         + "per toggle with only it on, writing what differs to data/bds/VERSION/spec-experiments/TOGGLE.")
     static final class SpecCaptureCommand extends Rooted implements Callable<Integer> {
         @Mixin BdsOptions bds;
-        @Option(names = "--out", description = "Where the capture goes (default: data/bds/VERSION/spec, spec-keys or spec-format)") Path out;
+        @Option(names = "--out", description = "Where the capture goes (default: data/bds/VERSION/spec or spec-format; --probe-keys: beside the server's run directory)") Path out;
         @Option(names = "--keep-server", description = BdsOptions.KEEP_SERVER) boolean keepServer;
         @Option(names = "--experiments", split = ",", description = "The toggles run one by one after the spec (--probe-keys: the toggles of its world), a,b "
             + "(default: the current ones recorded for the build; empty: none)")
@@ -100,10 +100,10 @@ final class UpdateCommands {
 
         /** Instead of the spec, at most one of: */
         static final class Capture {
-            @Option(names = "--probe-keys", description = "Ask BDS about keys the docs do not list (from the BDS binary, wiki.bedrock.dev and vanilla packs); "
-                + "writes data/bds/VERSION/spec-keys and data/model/bds-keys.json (with --out: bds-keys.json into that directory)") boolean probeKeys;
-            @Option(names = "--format-sweep", description = "Capture the components at the format versions around their Versioned boundaries; "
-                + "writes data/bds/VERSION/spec-format with format-sweep.json") boolean formatSweep;
+            @Option(names = "--probe-keys", description = "A check by hand: ask BDS about keys the model does not list (from the BDS binary, "
+                + "wiki.bedrock.dev and vanilla packs); writes the capture and keys.json, a report nothing reads") boolean probeKeys;
+            @Option(names = "--format-sweep", description = "Capture the components at the format versions of BDS's vanilla packs, searching each field's "
+                + "boundaries over a few loads; writes data/bds/VERSION/spec-format with format-sweep.json") boolean formatSweep;
         }
     }
 

@@ -26,15 +26,12 @@ public final class PinnedProbes {
     }
 
     private static final List<String> CREATIVE = List.of("capture.json", "creative_items.json.gz", "custom_block_properties.nbt", "custom_item_registry.nbt");
-    /** Every pinned probe; the key probe is a spec capture of its own ({@code spec --probe-keys}), the others creative probe runs. */
+    /** Every pinned probe: creative probe runs, and the permutation tags capture. */
     public static final List<Probe> ALL = List.of(
         new Probe(AddonRecord.Kind.CREATIVE_LARGE, "1.26.63.1", CREATIVE),
         new Probe(AddonRecord.Kind.CREATIVE_FILE_ORDER, "1.26.63.1", CREATIVE),
         new Probe(AddonRecord.Kind.OVERRIDE, "1.26.63.1", List.of("raw_item_registry.nbt")),
-        new Probe(AddonRecord.Kind.SPEC_KEYS, "1.26.63.1", List.of()),
         new Probe(AddonRecord.Kind.PERMUTATION_TAGS, "1.26.70.26", List.of("capture.json", "content-log.txt", "custom_block_properties.nbt")));
-    /** The load of a spec add-on takes longer than the other captures, as in {@code SpecStage}. */
-    private static final int SPEC_TIMEOUT = 600;
 
     private final UpdateContext ctx;
 
@@ -51,11 +48,7 @@ public final class PinnedProbes {
     public void run(BdsDistribution distribution, Path work, Runs runs) {
         for (Probe probe : of(distribution.version())) {
             try {
-                if (probe.kind() == AddonRecord.Kind.SPEC_KEYS) {
-                    keys(distribution, work, runs);
-                } else {
-                    creative(probe, distribution, work, runs);
-                }
+                creative(probe, distribution, work, runs);
                 ctx.report.check(Report.Status.INFO, "Pinned probe " + probe.directory(), "captured");
             } catch (Exception e) {
                 ctx.report.fail("Pinned probe " + probe.directory(), e);
@@ -87,20 +80,6 @@ public final class PinnedProbes {
             } else {
                 ctx.stageCopy(target.resolve(file), start.resolve(file), what);
             }
-        }
-    }
-
-    /** {@code capture spec --probe-keys} into the work directory, which the leg hands over with its other spec captures. */
-    private void keys(BdsDistribution distribution, Path work, Runs runs) throws Exception {
-        if (runs.schema == null) {
-            throw new IllegalStateException("the run extracted no BDS schema, so the key probe add-on cannot be made from it");
-        }
-        Path out = work.resolve(SpecCaptureOptions.Mode.KEYS.directory());
-        BdsDistribution.deleteRecursively(out);
-        SpecCaptureOptions options = new SpecCaptureOptions(ctx.options.bds().withVersion(distribution.version()).withPort(ctx.port + 30)
-            .withTimeout(Math.max(ctx.timeout, SPEC_TIMEOUT)), SpecCaptureOptions.Mode.KEYS, out, null, null, runs.protocol, false, false);
-        if (new SpecCapture(ctx.root, options, runs.schema).run() != 0) {
-            throw new IllegalStateException("the key probe failed");
         }
     }
 }

@@ -47,9 +47,9 @@ import java.util.stream.Stream;
  * build, in a world with only that toggle on, kept as what differs ({@link ExperimentOverlay}, {@code spec-experiments/}).
  * Reuses the {@code update} tooling (download cache, server control, capture client).
  *
-<p>Further modes run the same capture on other add-ons and write beside the spec: {@code --probe-keys} ({@link KeyDiscovery}, {@code spec-keys/}, writes {@code data/model/bds-keys.json}, not read by {@code infer}) and
- * {@code --format-sweep} ({@link FormatSweep}, {@code spec-format/}). Only the key probe's world has
- * the toggles on. {@code --with-format-sweep} runs the sweep on the same
+<p>Further modes run the same capture on other add-ons: {@code --format-sweep} ({@link FormatSweep}, {@code spec-format/}
+ * beside the spec, in several loads) and {@code --probe-keys} ({@link KeyDiscovery}, a check by hand: into the run's
+ * directory unless {@code --out} names one, read by nothing). Only the key probe's world has the toggles on. {@code --with-format-sweep} runs the sweep on the same
  * server after the spec capture; its capture is an input of {@code infer}. {@code --vanilla-pack <dir>} adds a pack of vanilla block and
  * item files as a source of candidate keys.
  */
@@ -112,7 +112,7 @@ public final class SpecCapture {
         Files.createDirectories(work);
         boolean probeKeys = options.mode() == SpecCaptureOptions.Mode.KEYS;
         boolean formatSweep = options.mode() == SpecCaptureOptions.Mode.FORMAT_SWEEP;
-        Path out = options.out() != null ? options.out()
+        Path out = options.out() != null ? options.out() : probeKeys ? work.resolveSibling(work.getFileName() + "-" + options.mode().directory())
             : root.resolve(Layout.BDS).resolve(distribution.version()).resolve(options.mode().directory());
 
         // update passes reuseServer: the server its captures ran on is still extracted, and this run removes it
@@ -126,7 +126,8 @@ public final class SpecCapture {
             Model docs = Model.read(modelDir.resolve("components.json"));
             AddonGenerator generator;
             KeyDiscovery.Evidence evidence = null;
-            if (probeKeys || formatSweep) {
+            List<FormatSweep.Search> searches = null;
+            if (probeKeys) {
                 generator = AddonGenerator.empty(docs, fixtures, formatVersion);
                 List<Path> packs = new ArrayList<>();
                 try (Stream<Path> behaviorPacks = Files.list(server.resolve("behavior_packs"))) {
@@ -137,11 +138,11 @@ public final class SpecCapture {
                     packs.add(options.vanillaPack());
                 }
                 evidence = KeyDiscovery.gather(generator.model(), BdsServer.executable(server), cache, packs);
-                if (probeKeys) {
-                    KeyDiscovery.plan(generator, evidence, KeyDiscovery.answered(fixtures, distribution.version()));
-                } else {
-                    FormatSweep.plan(generator, fixtures, evidence, formatVersion);
-                }
+                KeyDiscovery.plan(generator, evidence);
+            } else if (formatSweep) {
+                generator = AddonGenerator.empty(docs, fixtures, formatVersion);
+                searches = FormatSweep.plan(generator, fixtures,
+                    FormatSweep.versions(FormatSweep.packVersions(server.resolve("behavior_packs")), formatVersion));
             } else {
                 generator = new AddonGenerator(docs, fixtures, formatVersion);
             }
@@ -159,6 +160,14 @@ public final class SpecCapture {
                 String marker = generator.scriptMarker();
                 // BDS now and then hangs while it starts: once more, on the same add-on
                 run = BdsServer.retryOnHang(() -> captureRun(server, addon, work, port, timeout, distribution.version(), marker, world));
+                if (searches != null) {
+                    // the format sweep: each load answers the searches' versions, and the next one asks where they left off
+                    FormatSweep.observe(searches, leaves(work.resolve("custom")), logByVariant(run.contentLog(), generator, new ArrayList<>()), generator);
+                    if (round == FormatSweep.MAX_ROUNDS || FormatSweep.ask(generator, searches) == 0) {
+                        break;
+                    }
+                    continue;
+                }
                 if (evidence != null || round == SHRINK_ROUNDS) {
                     break;
                 }
@@ -208,17 +217,17 @@ public final class SpecCapture {
             summary.experiments().forEach(echoed::add);
             metadata.add("experiments", echoed);
             Files.writeString(out.resolve("capture.json"), Json.PRETTY.toJson(metadata) + "\n");
-            if (evidence != null) {
+            if (evidence != null || searches != null) {
                 Map<String, Map<String, Leaf>> leaves = leaves(out);
                 Map<String, List<String>> log = logByVariant(contentLog, generator, new ArrayList<>());
                 if (probeKeys) {
-                    JsonObject keys = KeyDiscovery.results(generator, evidence, distribution.version(), leaves, log, fixtures.keys);
-                    // Into the model; a capture into a directory of its own (a recapture leg) keeps the answers beside it
-                    Path keysFile = options.out() == null ? modelDir.resolve(Fixtures.KEYS_FILE) : out.resolve(Fixtures.KEYS_FILE);
-                    Files.writeString(keysFile, Model.GSON.toJson(keys) + "\n", StandardCharsets.UTF_8);
+                    JsonObject keys = KeyDiscovery.results(generator, evidence, distribution.version(), leaves, log);
+                    Files.writeString(out.resolve("keys.json"), Model.GSON.toJson(keys) + "\n", StandardCharsets.UTF_8);
                 } else {
                     Files.writeString(out.resolve("format-sweep.json"), Model.GSON.toJson(
-                        FormatSweep.report(generator, distribution.version(), formatVersion, leaves, log)) + "\n", StandardCharsets.UTF_8);
+                        FormatSweep.report(generator, distribution.version(), formatVersion, leaves, log, searches)) + "\n", StandardCharsets.UTF_8);
+                    searches.stream().filter(s -> s.full).forEach(s -> System.out.println("Format sweep: BDS's answers for " + s.component + " "
+                        + s.path + " did not change once per kind over the versions; asked at every version"));
                 }
             }
             System.out.println("Spec capture of BDS " + distribution.version() + " (protocol " + protocol + "): " + generator.variants().size()

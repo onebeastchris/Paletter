@@ -620,15 +620,12 @@ public final class AddonGenerator {
      * The base of a component in a file of another format version (the format sweep), with the fields the docs or BDS
      * say need a newer format removed, and one field set when {@code path} is not empty (to {@code value}, or to the
      * sample of the field when that is null). With no path, a {@code value} replaces the whole base (a form or input the docs do
-     * not give the base).
+     * not give the base). A component the docs date later is written all the same: BDS says whether it takes it.
      *
-     * @return the variant, or null if the component itself needs a newer format or the field cannot be set
+     * @return the variant, or null if the field cannot be set
      */
     public Variant atFormat(String componentId, String format, String path, JsonElement value) {
         Component c = component(componentId);
-        if (c.minFormatVersion() != null && compare(c.minFormatVersion(), format) > 0) {
-            return null;
-        }
         JsonElement json = values.base(c);
         for (Field field : c.fields()) {
             if (field.minFormatVersion() != null && compare(field.minFormatVersion(), format) > 0 && !field.path().equals(path)) {

@@ -8,7 +8,6 @@ import dev.opencollab.paletter.tools.importer.Importer;
 import dev.opencollab.paletter.tools.acquire.BuildNumber;
 import dev.opencollab.paletter.tools.Layout;
 import dev.opencollab.paletter.tools.Versions;
-import dev.opencollab.paletter.tools.capture.SpecCaptureOptions;
 import dev.opencollab.paletter.tools.capture.client.Capture;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -280,7 +279,7 @@ public final class UpdateContext {
             Files.createDirectories(target.getParent());
             Files.write(target, file.getValue());
         }
-        for (String capture : List.of("spec", "spec-format", SpecCaptureOptions.Mode.KEYS.directory())) {
+        for (String capture : List.of("spec", "spec-format")) {
             Path spec = work.resolve(capture);
             if (Files.isDirectory(spec)) {
                 Path target = base.resolve(capture);

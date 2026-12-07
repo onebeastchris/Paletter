@@ -4,8 +4,6 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
-import com.google.gson.JsonPrimitive;
-import dev.opencollab.paletter.tools.model.Fixtures;
 import dev.opencollab.paletter.tools.model.Model;
 import dev.opencollab.paletter.tools.model.Model.Component;
 import dev.opencollab.paletter.tools.model.Model.Field;
@@ -36,8 +34,10 @@ import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /**
- * The key probe of {@code spec-capture --probe-keys}: which keys of a component does BDS know that the creator docs do
- * not list. Three sources only choose what is asked (nothing in them is a value, BDS answers):
+ * The key probe of {@code spec-capture --probe-keys}, a check run by hand: which keys of a component does BDS accept that
+ * the model does not list. The fields come from BDS's schema ({@code schema.json}); this asks whether BDS takes keys the
+ * schema leaves out. It feeds nothing: the answers are a report ({@code keys.json} in the run's directory) for a human,
+ * and a key it finds belongs in the schema reader. Three sources only choose what is asked (nothing in them is a value, BDS answers):
  * <ol>
  *     <li><b>The BDS binary.</b> Its error and description texts name keys next to each other ("'alpha_masked_tint'
  *     requires a non-default 'tint_method'"). A text that names a field the model knows by a specific name (an
@@ -52,15 +52,13 @@ import java.util.stream.Stream;
  * Each candidate is one variant per trivial value ({@link AddonGenerator#trivialValues}). BDS's content log answers for
  * blocks: "not present in the Schema" for a key it does not know, a type error for a known key with the wrong type, nothing
  * for a key and type it accepts. Items log nothing for members they ignore; a key counts as accepted there only when it
- * changes the wire against the base. The result is {@code data/model/bds-keys.json}, which {@link Fixtures#apply} turns
- * into fields, so the next normal capture varies them.
+ * changes the wire against the base.
  */
 final class KeyDiscovery {
     private static final int MAX_PER_COMPONENT = 40;
     private static final Pattern QUOTED = Pattern.compile("['\"`]([a-z][a-z0-9_]{2,})['\"`]");
     private static final Pattern UNDERSCORED = Pattern.compile("(?<![A-Za-z0-9_:.])[a-z][a-z0-9]*(?:_[a-z0-9]+)+");
     private static final Pattern COMPONENT_NAME = Pattern.compile("minecraft:([a-z0-9_]+)");
-    private static final Pattern VERSION = Pattern.compile("\\b(\\d+\\.\\d+\\.\\d+)\\b");
     private static final Set<String> NOT_KEYS = Set.of("format_version", "min_engine_version", "min_format_version");
 
     private KeyDiscovery() {
@@ -73,16 +71,9 @@ final class KeyDiscovery {
         }
     }
 
-    /**
-     * What the sources said: the candidates with where they came from, and the format versions they name per token (a
-     * component name like {@code minecraft:material_instances}, or a key).
-     */
+    /** What the sources said: the candidates with where they came from. */
     static final class Evidence {
         final Map<Candidate, Set<String>> candidates = new LinkedHashMap<>();
-        /** From texts of the BDS binary only: the versions BDS itself names for a token. */
-        final Map<String, TreeSet<String>> bdsVersions = new TreeMap<>();
-        /** From the "Versioned" changes of the wiki's format histories. */
-        final Map<String, TreeSet<String>> wikiVersions = new TreeMap<>();
 
         void candidate(Candidate candidate, String source) {
             candidates.computeIfAbsent(candidate, k -> new TreeSet<>()).add(source);
@@ -169,22 +160,10 @@ final class KeyDiscovery {
                 keys.add(bare.group());
             }
             keys.removeAll(NOT_KEYS);
-            List<String> versions = new ArrayList<>();
-            if (text.toLowerCase(java.util.Locale.ROOT).contains("format_version") || text.toLowerCase(java.util.Locale.ROOT).contains("format version")) {
-                Matcher v = VERSION.matcher(text);
-                while (v.find()) {
-                    versions.add(v.group(1));
-                }
-            }
-            Set<String> tokens = new LinkedHashSet<>(keys);
             Matcher name = COMPONENT_NAME.matcher(text);
             List<Component> mentioned = new ArrayList<>();
             while (name.find()) {
                 mentioned.addAll(byName.getOrDefault(name.group(1), List.of()));
-                tokens.add("minecraft:" + name.group(1));
-            }
-            for (String version : versions) {
-                tokens.forEach(t -> evidence.bdsVersions.computeIfAbsent(t, k -> new TreeSet<>(AddonGenerator::compare)).add(version));
             }
             Set<Candidate> places = new LinkedHashSet<>();
             for (String key : keys) {
@@ -238,12 +217,6 @@ final class KeyDiscovery {
                     Component c = model.component(change.component());
                     if (c == null) {
                         continue;
-                    }
-                    if (change.versioned()) {
-                        evidence.wikiVersions.computeIfAbsent(c.name(), k -> new TreeSet<>(AddonGenerator::compare)).add(change.version());
-                        if (change.key() != null) {
-                            evidence.wikiVersions.computeIfAbsent(change.key(), k -> new TreeSet<>(AddonGenerator::compare)).add(change.version());
-                        }
                     }
                     if (change.key() == null) {
                         continue;
@@ -333,27 +306,10 @@ final class KeyDiscovery {
     // ---------------------------------------------------------------------------------------------------------------
     // Probing
 
-    /** What an earlier probe of the same build already answered: keys not to ask again. */
-    static Set<String> answered(Fixtures fixtures, String bdsVersion) {
-        Set<String> answered = new TreeSet<>();
-        if (fixtures.keys.has("components") && fixtures.keys.get("bdsVersion").getAsString().equals(bdsVersion)) {
-            fixtures.keys.getAsJsonObject("components").entrySet().forEach(c -> {
-                for (String group : List.of("unknown", "known", "inert")) {
-                    JsonElement answers = c.getValue().getAsJsonObject().get(group);
-                    if (answers != null) {
-                        (answers.isJsonArray() ? answers.getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList()
-                            : answers.getAsJsonObject().keySet()).forEach(path -> answered.add(c.getKey() + ":" + path));
-                    }
-                }
-            });
-        }
-        return answered;
-    }
-
     /** Adds a base per component with candidates and a variant per candidate and trivial value. */
-    static void plan(AddonGenerator generator, Evidence evidence, Set<String> answered) {
+    static void plan(AddonGenerator generator, Evidence evidence) {
         Map<String, List<Candidate>> perComponent = new TreeMap<>();
-        evidence.candidates.keySet().stream().filter(c -> !answered.contains(c.component() + ":" + c.path()))
+        evidence.candidates.keySet().stream()
             .sorted(Comparator.comparing(Candidate::component).thenComparing(Candidate::path))
             .forEach(c -> perComponent.computeIfAbsent(c.component(), k -> new ArrayList<>()).add(c));
         perComponent.forEach((component, candidates) -> {
@@ -367,15 +323,14 @@ final class KeyDiscovery {
     }
 
     /**
-     * What BDS answered, per component and path: {@code accepted} (the types it took, and the format version its own texts
-     * name), {@code unknown} (blocks: "not present in the Schema"), {@code known} (blocks: no value of any type was
+     * What BDS answered, per component and path: {@code accepted} (the types it took), {@code unknown} (blocks: "not present in the Schema"), {@code known} (blocks: no value of any type was
      * accepted, with the first error) and {@code inert} (items: accepted, and the wire is the base's).
      *
      * @param leaves the wire of each variant that BDS sent ({@code block <id>} / {@code item <id>})
      * @param log    the content log lines per variant identifier
      */
     static JsonObject results(AddonGenerator generator, Evidence evidence, String bdsVersion, Map<String, Map<String, Leaf>> leaves,
-                              Map<String, List<String>> log, JsonObject previous) {
+                              Map<String, List<String>> log) {
         Map<String, Map<String, List<AddonGenerator.Variant>>> probes = new TreeMap<>();
         Map<String, AddonGenerator.Variant> bases = new HashMap<>();
         for (AddonGenerator.Variant v : generator.variants()) {
@@ -428,10 +383,6 @@ final class KeyDiscovery {
                     JsonArray exampleArray = new JsonArray();
                     examples.forEach(exampleArray::add);
                     found.add("examples", exampleArray);
-                    TreeSet<String> versions = evidence.bdsVersions.get(key);
-                    if (versions != null) {
-                        found.addProperty("minFormatVersion", versions.last());
-                    }
                     JsonArray sources = new JsonArray();
                     evidence.candidates.entrySet().stream().filter(e -> e.getKey().component().equals(component) && e.getKey().path().equals(path))
                         .flatMap(e -> e.getValue().stream()).distinct().forEach(sources::add);
@@ -458,37 +409,10 @@ final class KeyDiscovery {
         });
         JsonObject json = new JsonObject();
         json.addProperty(Model.GENERATED_KEY, "Generated by `./gradlew :tools:run --args=\"capture spec --probe-keys\"`: the keys of the components "
-            + "that BDS " + bdsVersion + " accepts (the creator docs do not list them) or does not know. Do not edit.");
+            + "that BDS " + bdsVersion + " accepts (the model does not list them) or does not know. A report for a human: nothing reads it.");
         json.addProperty("bdsVersion", bdsVersion);
-        json.add("components", merge(previous, components, bdsVersion));
+        json.add("components", components);
         return json;
-    }
-
-    /** A probe of the same build adds to the results of the earlier ones; another build's results are replaced. */
-    private static JsonObject merge(JsonObject previous, JsonObject fresh, String bdsVersion) {
-        if (previous == null || !previous.has("components") || !previous.get("bdsVersion").getAsString().equals(bdsVersion)) {
-            return fresh;
-        }
-        JsonObject merged = previous.getAsJsonObject("components").deepCopy();
-        fresh.entrySet().forEach(component -> {
-            JsonObject into = merged.has(component.getKey()) ? merged.getAsJsonObject(component.getKey()) : new JsonObject();
-            component.getValue().getAsJsonObject().entrySet().forEach(group -> {
-                JsonElement existing = into.get(group.getKey());
-                if (existing == null) {
-                    into.add(group.getKey(), group.getValue());
-                } else if (existing.isJsonArray()) {
-                    Set<String> union = new TreeSet<>(existing.getAsJsonArray().asList().stream().map(JsonElement::getAsString).toList());
-                    group.getValue().getAsJsonArray().forEach(e -> union.add(e.getAsString()));
-                    JsonArray array = new JsonArray();
-                    union.forEach(u -> array.add(new JsonPrimitive(u)));
-                    into.add(group.getKey(), array);
-                } else {
-                    group.getValue().getAsJsonObject().entrySet().forEach(e -> existing.getAsJsonObject().add(e.getKey(), e.getValue()));
-                }
-            });
-            merged.add(component.getKey(), into);
-        });
-        return merged;
     }
 
     /** The ERROR lines of a variant, without its file name, that are not in {@code except}. */

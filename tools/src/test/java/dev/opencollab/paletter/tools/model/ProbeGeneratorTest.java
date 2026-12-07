@@ -153,7 +153,7 @@ class ProbeGeneratorTest {
         assertTrue(current.component().getAsJsonObject().has("tint"), "the format has the field");
         assertEquals("1.21.100", field.definition().get("format_version").getAsString());
         assertTrue(field.component().getAsJsonObject().get("tint").getAsBoolean(), "the field under test stays, whatever its format");
-        assertNull(generator.atFormat("block:minecraft:mat", "1.19.0", "", null), "the component does not exist at that format yet");
+        assertNotNull(generator.atFormat("block:minecraft:mat", "1.19.0", "", null), "older than the docs date it: written all the same, BDS answers");
         JsonObject manifest = generator.manifest().get(0).getAsJsonObject();
         assertEquals("1.21.100", manifest.get("format").getAsString());
         assertEquals("format", manifest.get("role").getAsString());

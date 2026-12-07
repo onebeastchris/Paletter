@@ -163,7 +163,7 @@ When Paletter stops bundling a data version:
 2. It prints what else belongs to the protocol: the `versions.txt` row and bundled data (`<version>.nbt`, the recipes
    bundle), its `data/bds/<build>` directories, its CloudburstMC/Data test data and `SOURCE.md` row, its block id order
    file. Delete or edit those by hand. A build directory can hold one-off evidence that tests pin: the probes of
-   `PinnedProbes` (for `1.26.63.1` `creative-large`, `creative-probe-file-order`, `override`, `spec-keys`) and its
+   `PinnedProbes` (for `1.26.63.1` `creative-large`, `creative-probe-file-order`, `override`) and its
    `behaviour-probe` (`BlockHashesTest`, `CreativeOrderCheckTest`, `FixedAddonsTest`, `AbsentComponentTest`,
    `ItemOverrideTest`). Keep them, or pin the probes to another build (with their tests) and recapture first.
 3. Then `builds table`, `inferMappings` (must change nothing), `generateComponentApi`, `generateConstants`,
@@ -193,5 +193,5 @@ Every version, commit or credential bumped by hand.
 | GitHub Actions and Gradle dependencies | `.github/workflows/*.yml`, `gradle/libs.versions.toml` | Dependabot weekly; the Cloudburst and opencollab snapshots are left out. |
 
 Moves by itself: `Capture.NEWEST`, the newest build of each channel, the release build list (Bedrock-OSS/BDS-Versions,
-recorded in `data/bds/builds.json`), zip checksums of kept builds, and the wiki pages `KeyDiscovery` reads (the moving
-`wiki` branch of Bedrock-OSS/bedrock-wiki).
+recorded in `data/bds/builds.json`), zip checksums of kept builds, and the wiki pages the hand-run key probe (`KeyDiscovery`) reads
+(the moving `wiki` branch of Bedrock-OSS/bedrock-wiki).

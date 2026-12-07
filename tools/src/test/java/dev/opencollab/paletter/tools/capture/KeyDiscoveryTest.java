@@ -82,9 +82,6 @@ class KeyDiscoveryTest {
         assertFalse(evidence.candidates.keySet().stream().anyMatch(c -> c.component().equals("block:minecraft:mat") && c.level().isEmpty()),
             "every key of a map is accepted, asking for one says nothing");
         assertFalse(evidence.candidates.containsKey(new KeyDiscovery.Candidate("block:minecraft:mat", "*", "tint_method")), "known fields are not asked");
-        assertEquals("1.21.120", evidence.bdsVersions.get("alpha_masked_tint").last());
-        assertEquals("1.21.70", evidence.bdsVersions.get("rounded").last());
-        assertEquals("1.21.70", evidence.bdsVersions.get("minecraft:plain").last());
     }
 
     @Test
@@ -124,20 +121,16 @@ class KeyDiscoveryTest {
             .anyMatch(s -> s.startsWith("wiki.bedrock.dev blocks/block-format-history")));
         assertTrue(evidence.candidates.get(new KeyDiscovery.Candidate("block:minecraft:mat", "*", "glow")).stream()
             .anyMatch(s -> s.startsWith("vanilla pack")));
-        assertEquals("1.21.120", evidence.wikiVersions.get("shine").last(), "a Versioned change names the version of its key");
-        assertEquals("1.21.120", evidence.wikiVersions.get("minecraft:mat").last());
-        assertTrue(evidence.bdsVersions.isEmpty(), "the wiki never speaks for BDS");
     }
 
     @Test
     void answersOfBdsClassifyTheKeys(@TempDir Path root) throws IOException {
         AddonGenerator generator = generator(root);
         KeyDiscovery.Evidence evidence = new KeyDiscovery.Evidence();
-        evidence.bdsVersions.put("emissive", new java.util.TreeSet<>(Set.of("1.21.120")));
         for (String key : List.of("emissive", "bogus", "picky")) {
             evidence.candidate(new KeyDiscovery.Candidate("block:minecraft:mat", "*", key), "test");
         }
-        KeyDiscovery.plan(generator, evidence, Set.of());
+        KeyDiscovery.plan(generator, evidence);
 
         Map<String, Map<String, Leaf>> leaves = new java.util.HashMap<>();
         Map<String, List<String>> log = new java.util.HashMap<>();
@@ -155,13 +148,12 @@ class KeyDiscoveryTest {
                     + ": expected a string"));
             }
         }
-        JsonObject result = KeyDiscovery.results(generator, evidence, "9.9.9.9", leaves, log, null);
+        JsonObject result = KeyDiscovery.results(generator, evidence, "9.9.9.9", leaves, log);
 
         JsonObject mat = result.getAsJsonObject("components").getAsJsonObject("block:minecraft:mat");
         JsonObject accepted = mat.getAsJsonObject("accepted");
         assertEquals(List.of("*.emissive", "*.picky"), List.copyOf(accepted.keySet()));
         assertEquals("[\"boolean\"]", accepted.getAsJsonObject("*.emissive").get("types").toString());
-        assertEquals("1.21.120", accepted.getAsJsonObject("*.emissive").get("minFormatVersion").getAsString());
         assertEquals("[\"string\"]", accepted.getAsJsonObject("*.picky").get("types").toString());
         assertEquals("[\"paletter_a\"]", accepted.getAsJsonObject("*.picky").get("examples").toString(), "the values BDS accepted");
         assertEquals("[\"*.bogus\"]", mat.getAsJsonArray("unknown").toString());
@@ -175,15 +167,5 @@ class KeyDiscoveryTest {
         List<String> variant = List.of("ERROR [Blocks] x | y | blocks/b_mat_2.json |  -> components: Block needs both",
             "ERROR [Blocks] x | y | blocks/b_mat_2.json |  -> components -> minecraft:mat -> k: expected an object", "WARN [Blocks] ignored");
         assertEquals(1, KeyDiscovery.errors(variant, inBase).size());
-    }
-
-    @Test
-    void earlierAnswersOfTheSameBuildAreNotAskedAgain(@TempDir Path root) throws IOException {
-        Path model = model(root);
-        Files.writeString(model.resolve(Fixtures.KEYS_FILE), "{\"bdsVersion\": \"9.9.9.9\", \"components\": {\"block:minecraft:mat\": "
-            + "{\"accepted\": {}, \"unknown\": [\"*.bogus\"], \"known\": {\"*.picky\": \"expected an object\"}}}}");
-        Fixtures fixtures = Fixtures.read(model);
-        assertEquals(Set.of("block:minecraft:mat:*.bogus", "block:minecraft:mat:*.picky"), KeyDiscovery.answered(fixtures, "9.9.9.9"));
-        assertTrue(KeyDiscovery.answered(fixtures, "9.9.9.8").isEmpty(), "another build may know the keys");
     }
 }

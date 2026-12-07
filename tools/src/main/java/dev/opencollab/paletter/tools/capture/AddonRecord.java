@@ -38,7 +38,7 @@ import java.util.stream.Stream;
  * Which add-on made each capture of a build: {@code data/bds/<build>/addons.json} holds, per capture, the sha256 of the add-on as
  * the tools generate it for that build and the tools commit. When today's tools generate another add-on for the build, the
  * capture is stale and the build is recaptured. Files a run derives from the BDS install itself (the potion loot tables of the
- * dump, the format sweep's key evidence, the beta module of the behaviour dump, the anchors of the voxel shape probe) are not
+ * dump, the format sweep's pack versions, the beta module of the behaviour dump, the anchors of the voxel shape probe) are not
  * part of the hash: they change with the build, not with the tools.
  */
 public final class AddonRecord {
@@ -49,7 +49,6 @@ public final class AddonRecord {
         SPEC("spec"),
         SPEC_EXPERIMENTS(ExperimentOverlay.DIRECTORY),
         SPEC_FORMAT("spec-format"),
-        SPEC_KEYS(SpecCaptureOptions.Mode.KEYS.directory()),
         SCRIPT_DUMP("dump.json.gz"),
         EXPERIMENTS("experiments.json"),
         BEHAVIOUR_DUMP("behaviour-dump.json.gz"),
@@ -74,8 +73,8 @@ public final class AddonRecord {
             Path model = root.resolve(Layout.MODEL);
             return switch (this) {
                 case SPEC, SPEC_EXPERIMENTS -> written(out -> spec(model, build).write(out));
-                // The format sweep and the key probe add their variants from the BDS install: the base is what the tools give
-                case SPEC_FORMAT, SPEC_KEYS -> written(out -> specBase(model, build).write(out));
+                // The format sweep adds its variants from the BDS install (its pack versions) and its own loads: the base is what the tools give
+                case SPEC_FORMAT -> written(out -> specBase(model, build).write(out));
                 case SCRIPT_DUMP, EXPERIMENTS -> files(root.resolve(Layout.DUMP_ADDON));
                 case BEHAVIOUR_DUMP -> files(root.resolve(Layout.BEHAVIOUR_DUMP_ADDON));
                 case BEHAVIOUR_PROBE -> {

@@ -159,19 +159,6 @@ class RecaptureAssembleTest {
         assertTrue(Files.exists(out.resolve("report.md")), "the report is written either way");
     }
 
-    /** The answers of the key probe go to the model, after the inputs were read: changed answers are an add-on change too. */
-    @Test
-    void theAnswersOfTheKeyProbeGoToTheModel(@TempDir Path root, @TempDir Path in, @TempDir Path out) throws Exception {
-        repository(root);
-        artifact(in, A, "OK: no changes");
-        Path keys = Files.createDirectories(artifact(in, B, "OK: no changes").resolve("spec-keys"));
-        Files.writeString(keys.resolve("bds-keys.json"), "{\"answers\": true}");
-        assertEquals(RecaptureAssemble.EXIT_ADDON_CHANGED, RecaptureAssemble.run(root, options(in, out), new Steps()));
-        assertEquals("{\"answers\": true}", Files.readString(root.resolve("data/model/bds-keys.json")));
-        assertFalse(Files.exists(root.resolve("data/bds/" + B + "/spec-keys/bds-keys.json")), "not kept twice");
-        assertEquals("{\"answers\": true}", Files.readString(out.resolve("addon-inputs/bds-keys.json")));
-    }
-
     @Test
     void aChangedMappingIsNoAddonChange(@TempDir Path root, @TempDir Path in, @TempDir Path out) throws Exception {
         repository(root);

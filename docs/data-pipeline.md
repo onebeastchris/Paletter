@@ -117,7 +117,7 @@ hand (Actions > Recapture, `builds` and `dry-run` to rehearse one leg) or by the
    captures as committed, white-box facts, `addons.json`) and the probes pinned to the build (`PinnedProbes`: probes
    whose evidence needs one build, with add-ons from the tools or `data/addons`), nothing written to the repository.
 3. `assemble`: validates every artifact, replaces `data/bds/<build>/` with it (a file the tools no longer write goes; the
-   leg's report is `update-report.md`; the key probe's answers go to `data/model/bds-keys.json`), fetches the third-party
+   leg's report is `update-report.md`), fetches the third-party
    behaviour dumps at their pins and runs the steps `update` runs after its captures (`RecaptureAssemble.STEPS`). If that
    changed an add-on input it exits with 3 (`recapture-guard-diff`): commit that change and run again until a pass
    changes nothing.
