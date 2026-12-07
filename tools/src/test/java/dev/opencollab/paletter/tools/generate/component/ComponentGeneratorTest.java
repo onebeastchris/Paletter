@@ -218,7 +218,7 @@ class ComponentGeneratorTest {
                 + "\"unions\": {\"item:test:widget:stripes\": " + STRIPES + ", \"item:test:widget:outline\": " + STRIPES + "}, "
                 + "\"rootLists\": {\"block:test:slab\": \"parts\"}, "
                 + "\"forms\": {\"block:test:slab\": {\"object\": {\"listElementOf\": \"parts\"}}}}"), "9.0.0",
-            new ComponentGenerator.Context(Set.of()), new JsonObject());
+            new ComponentGenerator.Context(Set.of()), new JsonObject(), dev.opencollab.paletter.tools.model.Schema.NONE);
     }
 
     // ---- Golden files --------------------------------------------------------------------------------------------
@@ -308,7 +308,7 @@ class ComponentGeneratorTest {
         transforms.put("item:test:widget:removed.field", "y");
         GenerationException e = assertThrows(GenerationException.class, () -> ComponentGenerator.generate(
             new Inputs(gone.components(), gone.fixtures(), gone.feedback(), gone.mappings(), transforms, gone.api(), gone.since(), gone.context(),
-                gone.history())));
+                gone.history(), gone.schema())));
         assertEquals("hand transforms that name no component or field of the model (renamed or removed in the docs?): "
             + "item:test:gone: (no such component); item:test:widget:removed.field (no such field)", e.getMessage());
     }
@@ -871,7 +871,7 @@ class ComponentGeneratorTest {
             shuffled.forEach(reordered::add);
             in.components().add("components", reordered);
             Inputs shuffledInputs = new Inputs(in.components(), in.fixtures(), shuffleKeys(in.feedback(), random),
-                shuffleKeys(in.mappings(), random), in.transforms(), shuffleKeys(in.api(), random), in.since(), in.context(), in.history());
+                shuffleKeys(in.mappings(), random), in.transforms(), shuffleKeys(in.api(), random), in.since(), in.context(), in.history(), in.schema());
             assertEquals(first, ComponentGenerator.generate(shuffledInputs), "seed " + seed);
         }
     }

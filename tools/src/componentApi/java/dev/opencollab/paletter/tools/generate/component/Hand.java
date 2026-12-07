@@ -33,14 +33,17 @@ final class Hand {
         return in.api().has(section) && in.api().getAsJsonArray(section).asList().stream().anyMatch(e -> e.getAsString().equals(key));
     }
 
-    /** What BDS said about a path of a component ({@code bds-feedback.json}): {@code required}, {@code range 0 15}, ... */
+    /**
+     * What BDS says about a path of a component: its schema's limits and values, then what only the content log said
+     * ({@code bds-feedback.json}): {@code required}, {@code range 0 15}, ... ({@link dev.opencollab.paletter.tools.model.Schema#facts}).
+     */
     List<String> notes(Comp c, String path) {
         JsonObject feedback = in.feedback().has(c.id) ? in.feedback().getAsJsonObject(c.id) : new JsonObject();
         List<String> notes = new ArrayList<>();
         if (feedback.has(path)) {
             feedback.getAsJsonArray(path).forEach(n -> notes.add(n.getAsString()));
         }
-        return notes;
+        return in.schema().facts(c.id, path, notes);
     }
 
     String standalonePrefix(String id) {

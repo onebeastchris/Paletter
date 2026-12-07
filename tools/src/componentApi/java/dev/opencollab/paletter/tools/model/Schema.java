@@ -399,6 +399,17 @@ public final class Schema {
     }
 
     /**
+     * Whether the schema states a fact of the content log itself, word for word in the notation of {@code bds-feedback.json}
+     * (its {@code range 0 15}, {@code values 'a', 'b'}), or the fact is {@code required} and the schema requires the field.
+     * Such a fact adds nothing: {@link #facts} gives the schema's, and the merged model is required where the schema says so.
+     */
+    public boolean states(String component, String path, String fact) {
+        JsonObject definition = definition(component);
+        JsonObject node = definition == null ? null : node(definition, path);
+        return node != null && (fact.equals("required") ? node.has("required") : schemaFacts(node).contains(fact));
+    }
+
+    /**
      * The facts of the content log that contradict the schema (a different limit, a value the schema does not list). The
      * add-on keeps both: it tests the boundaries of the schema's and of the log's, so BDS decides.
      */

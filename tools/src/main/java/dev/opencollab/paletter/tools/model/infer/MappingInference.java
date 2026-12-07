@@ -9,6 +9,7 @@ import dev.opencollab.paletter.tools.model.Fixtures;
 import dev.opencollab.paletter.tools.model.MappingWindows;
 import dev.opencollab.paletter.tools.model.Model;
 import dev.opencollab.paletter.tools.model.Model.Component;
+import dev.opencollab.paletter.tools.capture.addon.AddonGenerator;
 import dev.opencollab.paletter.tools.model.infer.SpecCaptures.Capture;
 import dev.opencollab.paletter.tools.model.infer.SpecCaptures.Window;
 
@@ -291,6 +292,9 @@ public final class MappingInference {
         });
         // Coverage and the feedback read the evidence of the result: their texts first, then the evidence leaves mappings.json
         String coverageText = coverage.markdown(captures);
+        // What the schemas state, at the format of each build's add-on, the file need not repeat
+        feedback.withoutStated(schemas.entrySet().stream()
+            .map(e -> e.getValue().forFormat(AddonGenerator.formatVersionFor(fixtures.formatVersion, e.getKey()))).toList());
         String feedbackText = Model.GSON.toJson(feedback.json()) + "\n";
         JsonObject evidence = MappingEvidence.split(mappings);
         return new Output(Model.GSON.toJson(mappings) + "\n", Model.GSON.toJson(evidence) + "\n", coverageText, feedbackText, coverage);
@@ -323,8 +327,8 @@ public final class MappingInference {
     }
 
     /**
-     * Adds {@code formats} ({@link FormatInference}) to the components the format sweeps asked, and the formats BDS accepted them
-     * at to the feedback ({@code format <F>}). The newest build that swept a component decides.
+     * Adds {@code formats} ({@link FormatInference}) to the components the format sweeps asked. The newest build that swept a
+     * component decides.
      */
     private void formats(JsonObject components) throws IOException {
         Map<String, Set<String>> wireKeys = new HashMap<>();
@@ -352,10 +356,7 @@ public final class MappingInference {
                 return;
             }
             JsonObject formats = new JsonObject();
-            byFormat.forEach((format, entry) -> {
-                formats.add(format, entry);
-                feedback.format(id, format);
-            });
+            byFormat.forEach(formats::add);
             components.getAsJsonObject(id).add("formats", formats);
         });
     }

@@ -136,6 +136,11 @@ public final class Fixtures {
         return schema.forFormat(format).componentAt(c);
     }
 
+    /** BDS's schema these fixtures merge. */
+    public Schema schema() {
+        return schema;
+    }
+
     /** The build of the schema these fixtures merge, or null. */
     public String schemaBuild() {
         return schema == Schema.NONE ? null : schema.build();

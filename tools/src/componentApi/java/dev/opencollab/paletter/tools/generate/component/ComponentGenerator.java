@@ -10,6 +10,7 @@ import dev.opencollab.paletter.tools.generate.component.ApiModel.Window;
 import dev.opencollab.paletter.tools.model.Fixtures;
 import dev.opencollab.paletter.tools.model.MappingWindows;
 import dev.opencollab.paletter.tools.model.Model;
+import dev.opencollab.paletter.tools.model.Schema;
 
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -56,21 +57,23 @@ public final class ComponentGenerator {
      * @param components the model ({@link Fixtures#apply}) as JSON, in the shape of {@code components.json}
      * @param transforms the hand transforms ({@link HandTransforms#BY_PATH}): {@code <component>:<path>} -> {@code Transforms} method
      * @param since the Paletter version for {@code @since}
+     * @param schema BDS's schema the model was merged with: its limits and values join those of {@code feedback}, which does not
+     *               repeat them ({@link Schema#facts})
      */
     public record Inputs(JsonObject components, JsonObject fixtures, JsonObject feedback, JsonObject mappings, Map<String, String> transforms,
-                         JsonObject api, String since, Context context, JsonObject history) {
+                         JsonObject api, String since, Context context, JsonObject history, Schema schema) {
         public Inputs(JsonObject components, JsonObject fixtures, JsonObject feedback, JsonObject mappings, Map<String, String> transforms,
                       JsonObject api, String since) {
-            this(components, fixtures, feedback, mappings, transforms, api, since, Context.NONE, new JsonObject());
+            this(components, fixtures, feedback, mappings, transforms, api, since, Context.NONE, new JsonObject(), Schema.NONE);
         }
 
         public Inputs withContext(Context context) {
-            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history);
+            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema);
         }
 
         /** @param history {@code api-history.json} ({@link ApiHistory}): the names to keep */
         public Inputs withHistory(JsonObject history) {
-            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history);
+            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema);
         }
     }
 
@@ -117,7 +120,7 @@ public final class ComponentGenerator {
         Fixtures fixtures = Fixtures.read(modelDir);
         JsonObject components = Model.GSON.toJsonTree(fixtures.apply(Model.read(modelDir.resolve("components.json")))).getAsJsonObject();
         return new Inputs(components, fixtures.json, fixtures.feedback, json(modelDir.resolve("mappings.json")),
-            HandTransforms.BY_PATH, json(modelDir.resolve(API_FILE)), since, context, json(modelDir.resolve(ApiHistory.FILE)));
+            HandTransforms.BY_PATH, json(modelDir.resolve(API_FILE)), since, context, json(modelDir.resolve(ApiHistory.FILE)), fixtures.schema());
     }
 
     private static JsonObject json(Path file) throws IOException {

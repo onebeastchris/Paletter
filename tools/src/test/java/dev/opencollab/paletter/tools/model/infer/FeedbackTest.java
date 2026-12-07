@@ -2,11 +2,14 @@ package dev.opencollab.paletter.tools.model.infer;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.opencollab.paletter.tools.model.Schema;
+import dev.opencollab.paletter.tools.model.SchemaExtract;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /** The limits read from BDS's content log, on lines as BDS 1.26.63.1 writes them. */
 class FeedbackTest {
@@ -22,12 +25,41 @@ class FeedbackTest {
     }
 
     @Test
-    void aDeprecatedMemberRejectsTheWholeComponentAndAFormatIsAFactOfIt() {
+    void aDeprecatedMemberRejectsTheWholeComponent() {
         assertEquals("[\"deprecated\"]", facts("block:minecraft:unit_cube", "",
             BLOCK + "minecraft:unit_cube: member \"minecraft:unit_cube\" is deprecated"));
+    }
+
+    @Test
+    void whatEverySchemaStatesIsLeftOut() {
         Feedback feedback = new Feedback();
-        feedback.format("item:minecraft:use_duration", "1.20.40");
-        assertEquals("[\"format 1.20.40\"]", feedback.json().getAsJsonObject("item:minecraft:use_duration").getAsJsonArray("").toString());
+        feedback.add("block", BLOCK + "minecraft:liquid_detection -> detection_rules: too many input elements, expected no more than 1", null);
+        feedback.add("block", BLOCK + "minecraft:tick -> interval_range: wrong number of elements in fixed size container, expected exactly 2", null);
+        Schema states = schema("{\"minecraft:liquid_detection\": {\"type\": \"object\", \"properties\": {\"detection_rules\": "
+            + "{\"type\": \"array\", \"maxItems\": 1}}}}");
+        Schema silent = schema("{\"minecraft:liquid_detection\": {\"type\": \"object\", \"properties\": {\"detection_rules\": {\"type\": \"array\"}}}}");
+
+        feedback.withoutStated(List.of(states, silent));
+        assertEquals("[\"maxItems 1\"]", feedback.json().getAsJsonObject("block:minecraft:liquid_detection").getAsJsonArray("detection_rules").toString(),
+            "one schema does not state it: an add-on of that build would miss it");
+
+        feedback.withoutStated(List.of(states));
+        assertFalse(feedback.json().has("block:minecraft:liquid_detection"));
+        assertEquals("[\"items 2\"]", feedback.json().getAsJsonObject("block:minecraft:tick").getAsJsonArray("interval_range").toString(),
+            "what no schema states stays");
+    }
+
+    /** A schema with one stable block format holding these components. */
+    private static Schema schema(String properties) {
+        try {
+            java.nio.file.Path docs = java.nio.file.Files.createTempDirectory("schema");
+            java.nio.file.Path file = docs.resolve("json_schemas/server/block/1.26.60/Block Components.json");
+            java.nio.file.Files.createDirectories(file.getParent());
+            java.nio.file.Files.writeString(file, "{\"properties\": " + properties + "}");
+            return Schema.of(SchemaExtract.extract(docs, "1.26.99.1"));
+        } catch (java.io.IOException e) {
+            throw new java.io.UncheckedIOException(e);
+        }
     }
 
     @Test

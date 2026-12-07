@@ -236,6 +236,21 @@ class SchemaTest {
         assertNull(schema.formatOf("item:minecraft:v"));
     }
 
+    /** What bds-feedback.json leaves out: a fact of the log the schema states word for word, or required where the schema requires. */
+    @Test
+    void theSchemaStatesAFactOfTheLogOnlyWordForWord() throws IOException {
+        Schema schema = Schema.of(extract());
+        assertTrue(schema.states("item:minecraft:test", "power", "range 0 15"));
+        assertTrue(schema.states("item:minecraft:test", "power", "required"));
+        assertTrue(schema.states("item:minecraft:test", "faces", "minItems 1"));
+        assertTrue(schema.states("item:minecraft:test", "kind", "values 'water', 'lava'"));
+        assertFalse(schema.states("item:minecraft:test", "power", "range 0 16"), "a disputed limit is the log's own");
+        assertFalse(schema.states("item:minecraft:test", "power", "max 15"), "said otherwise: the reader would not get it back");
+        assertFalse(schema.states("item:minecraft:test", "kind", "required"));
+        assertFalse(schema.states("item:minecraft:test", "power", "unknown"));
+        assertFalse(schema.states("item:minecraft:missing", "", "deprecated"));
+    }
+
     @Test
     void aPathOfTheModelFindsItsSchemaKey() throws IOException {
         JsonObject definition = JsonParser.parseString("{\"root\": {}, \"fields\": {\"{}.tint\": {}, \"a.b\": {}, \"faces\": {}, \"faces[]\": {}}}").getAsJsonObject();
