@@ -71,18 +71,20 @@ class UpdateTest {
 
     @Test
     void onlyBehaviourGettersOfTheInventoryNeedADecision() {
-        assertEquals("BlockPermutation.getAllStates()", InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBlockPermutation getAllStates()"));
-        assertEquals("BlockMapColorComponent.tintMethod", InventoryStage.behaviourGetter("- Script API ScriptModuleMinecraft ScriptBlockMapColorComponent get tintMethod"));
-        assertEquals("BookItemComponent._getTitle", InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBookItemComponent get _getTitle"));
-        assertEquals(null, InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBlockPermutation matches()"));
-        assertEquals(null, InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBlockCustomComponentStepOnAfterEvent get mEntity"));
-        assertEquals(null, InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptWorld getDimension()"));
-        assertEquals(null, InventoryStage.behaviourGetter("+ block component minecraft:geometry key culling"));
-        // No value of the type or state: ids, runtime components, methods that take an argument, live objects
-        assertEquals(null, InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBlockEntityStorageComponent get mUniqueId"));
-        assertEquals(null, InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBlockRecipeProcessingComponent get getInputSlotCount"));
-        assertEquals(null, InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBlockPermutation getState()"));
-        assertEquals(null, InventoryStage.behaviourGetter("+ Script API ScriptModuleMinecraft ScriptBlock get getDimension"));
+        String api = "+ Script API @minecraft/server ";
+        assertEquals("BlockPermutation.getAllStates()", InventoryStage.behaviourGetter(api + "BlockPermutation.getAllStates() since 1.0.0"));
+        assertEquals("BlockMapColorComponent.tintMethod", InventoryStage.behaviourGetter("- Script API @minecraft/server BlockMapColorComponent.tintMethod since 2.0.0"));
+        assertEquals("Block.isAir", InventoryStage.behaviourGetter(api + "Block.isAir since 1.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter(api + "BlockPermutation.matches(string) since 1.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter(api + "World.getDimension() since 1.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter(api + "interface BlockPermutation.isAir since 1.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter(api + "version 2.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter("+ block component minecraft:geometry field culling"));
+        // No value of the type or state: ids, runtime components, methods that take an argument, live objects, constants
+        assertEquals(null, InventoryStage.behaviourGetter(api + "BlockRecipeProcessingComponent.inputSlotCount since 1.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter(api + "BlockPermutation.getState(string) since 1.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter(api + "Block.dimension since 1.0.0"));
+        assertEquals(null, InventoryStage.behaviourGetter(api + "Block.const MAX since 1.0.0"));
     }
 
     @Test

@@ -9,6 +9,7 @@ import dev.opencollab.paletter.tools.acquire.Http;
 import com.google.gson.JsonObject;
 import dev.opencollab.paletter.internal.data.VanillaData;
 import dev.opencollab.paletter.tools.acquire.BdsDistribution;
+import dev.opencollab.paletter.tools.capture.bds.BdsDocGen;
 import dev.opencollab.paletter.tools.capture.bds.BdsDump;
 import dev.opencollab.paletter.tools.acquire.BdsFetch;
 import dev.opencollab.paletter.tools.verify.BdsInventory;
@@ -77,21 +78,26 @@ final class BdsCommands {
         }
     }
 
-    @Command(name = "bds-inventory", description = "Reads the strings of the Linux bedrock_server of a BDS build (downloaded into the cache, not run) "
-        + "and writes data/bds/<VERSION>/inventory.json: block components and their JSON keys, item components, every Script API class and "
-        + "member; prints what changed against the inventory of the previous build. Downloading BDS means accepting the Minecraft EULA.")
+    @Command(name = "bds-inventory", description = "Reads the docs of BDS's documentation generator (update keeps the ones of a build in the cache, "
+        + "docgen/<VERSION>) and writes data/bds/<VERSION>/inventory.json: block and item components with their fields, every Script API "
+        + "module version, class, interface and member; prints what changed against the inventory of the previous build. Needs no BDS run.")
     static final class BdsInventoryCommand extends Rooted implements Callable<Integer> {
-        @Mixin BuildOptions build;
+        @Option(names = "--version", required = true, description = "The BDS build number, e.g. 1.26.63.1") String version;
+        @Option(names = "--docs", description = "The docs directory BDS generated (default: the cache's docgen/<VERSION>)") Path docs;
         @Option(names = "--cache", description = BdsOptions.CACHE) Path cache;
 
         @Override
         public Integer call() throws Exception {
-            String bds = build.requireVersion();
-            Path file = BdsInventory.write(root(), bds, build.preview(), cache);
+            String bds = BuildNumber.require(version);
+            Path source = docs != null ? docs : BdsDocGen.kept(BdsOptions.cache(cache), bds);
+            JsonObject inventory = BdsInventory.read(bds, Schema.of(SchemaExtract.extract(source, bds)), source);
+            Path file = root().resolve(Layout.BDS).resolve(bds).resolve(BdsInventory.FILE);
+            Files.createDirectories(file.getParent());
             Path previous = Layout.previousBuildWith(root().resolve(Layout.BDS), bds, BdsInventory.FILE);
-            if (previous != null) {
-                List<String> diff = BdsInventory.diff(
-                    BdsInventory.parse(previous), BdsInventory.parse(file));
+            List<String> diff = previous == null ? null : BdsInventory.diff(BdsInventory.parse(previous), inventory);
+            Files.writeString(file, BdsInventory.json(inventory));
+            System.out.println("Wrote " + file);
+            if (diff != null) {
                 System.out.println(diff.size() + " changes against " + previous + (diff.isEmpty() ? "" : ":"));
                 diff.forEach(System.out::println);
             }

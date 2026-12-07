@@ -391,7 +391,7 @@ public final class Update {
 
         // Steps 6 and 7: compare with the committed data and update it
         scriptApi.scriptApi(distribution, dump, runs);
-        new InventoryStage(ctx).inventory(cache, distribution);
+        new InventoryStage(ctx).inventory(cache, distribution, runs.schema);
         Staging staging = new Staging(ctx, work.resolve("staging"));
         NetworkDataStage networkData = new NetworkDataStage(ctx);
         if (runs.vanilla != null) {

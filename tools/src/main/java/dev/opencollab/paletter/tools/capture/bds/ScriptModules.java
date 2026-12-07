@@ -111,7 +111,7 @@ public final class ScriptModules {
     }
 
     /** Dotted versions by number, then a release before its pre-release ({@code 2.0.0-beta} before {@code 2.0.0}). */
-    static int compare(String a, String b) {
+    public static int compare(String a, String b) {
         String[] p = a.split("-", 2);
         String[] q = b.split("-", 2);
         String[] x = p[0].split("\\.");

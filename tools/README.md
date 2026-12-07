@@ -32,7 +32,7 @@ flowchart LR
 | Command line | `cli` | | | `--help` |
 
 Run by hand, not on the way to the jar: `verify cloudburst|data-diff|bds-compare|recipes-diff|compare` (comparisons),
-`verify whitebox|whitebox-coverage|bds-inventory` (what the binary can send), `dev inspect|export|blocks-export|baseline|fallback-gaps`
+`verify whitebox|whitebox-coverage|bds-inventory` (what the binary can send; `bds-inventory` reads docgen), `dev inspect|export|blocks-export|baseline|fallback-gaps`
 (dumps of the bundled data), `capture client|experiments|addon`.
 
 `componentApi` is its own source set: it builds without the library, so the component API can be generated while the

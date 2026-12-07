@@ -701,6 +701,22 @@ public final class Schema {
         return lines;
     }
 
+    /**
+     * The components of a kind ({@code item}, {@code block} or {@code trait}) with the field paths any of their definitions has, in
+     * every format (beta too): what the inventory of a build lists.
+     */
+    public java.util.SortedMap<String, java.util.SortedSet<String>> componentFields(String kind) {
+        java.util.SortedMap<String, java.util.SortedSet<String>> result = new java.util.TreeMap<>();
+        if (json.has(kind)) {
+            json.getAsJsonObject(kind).entrySet().forEach(component -> {
+                java.util.SortedSet<String> fields = result.computeIfAbsent(component.getKey(), k -> new java.util.TreeSet<>());
+                component.getValue().getAsJsonArray().forEach(definition ->
+                    fields.addAll(definition.getAsJsonObject().getAsJsonObject("fields").keySet()));
+            });
+        }
+        return result;
+    }
+
     /** The formats of the newest stable schema per kind, e.g. {@code item ["1.26.30","beta"]}, for a report. */
     public List<String> formats() {
         return List.of("item", "block", "trait").stream().filter(json::has)

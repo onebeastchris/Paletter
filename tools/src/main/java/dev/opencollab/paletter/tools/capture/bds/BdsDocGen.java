@@ -33,12 +33,17 @@ public final class BdsDocGen {
         return server.resolve("docs");
     }
 
+    /** Where {@link #keep} puts the docs of a build. */
+    public static Path kept(Path cache, String build) {
+        return cache.resolve("docgen").resolve(build);
+    }
+
     /**
      * Moves the generated tree out of the server directory into {@code <cache>/docgen/<build>}: the raw tree stays in the cache
      * (it has Mojang's text, 64 MB); only the extract of its facts is committed.
      */
     public static Path keep(Path docs, Path cache, String build) throws IOException {
-        Path kept = cache.resolve("docgen").resolve(build);
+        Path kept = kept(cache, build);
         BdsDistribution.deleteRecursively(kept);
         Files.createDirectories(kept.getParent());
         Files.move(docs, kept);

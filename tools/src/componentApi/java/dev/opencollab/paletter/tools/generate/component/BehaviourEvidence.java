@@ -36,7 +36,7 @@ import java.util.zip.GZIPInputStream;
  * @param worldDependent the world-dependent properties, each with the blocks that showed it
  * @param probe the members of the probe capture
  * @param blockComponents the JSON names of the block components BDS has
- * @param itemComponents the class names of the item components BDS has
+ * @param itemComponents the JSON names of the item components BDS has
  * @param nativeCapture whether a native capture exists ({@code native.json}); none does yet
  */
 record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> itemProperties, Map<String, Set<String>> worldDependent,
@@ -67,13 +67,8 @@ record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> i
         Path inventoryFile = newest(root, "inventory.json");
         if (inventoryFile != null) {
             JsonObject inventory = JsonParser.parseString(Files.readString(inventoryFile, StandardCharsets.UTF_8)).getAsJsonObject();
-            inventory.getAsJsonObject("blockComponents").entrySet().forEach(component -> {
-                JsonElement name = component.getValue().getAsJsonObject().get("name");
-                if (!name.isJsonNull()) {
-                    blockComponents.add(name.getAsString());
-                }
-            });
-            inventory.getAsJsonArray("itemComponents").forEach(component -> itemComponents.add(component.getAsString()));
+            blockComponents.addAll(inventory.getAsJsonObject("blockComponents").keySet());
+            itemComponents.addAll(inventory.getAsJsonObject("itemComponents").keySet());
         }
         return new BehaviourEvidence(relative(root, dumpFile), blocks, items, dependent, relative(root, probeFile), probe,
             relative(root, inventoryFile), blockComponents, itemComponents, newest(root, "native.json") != null);
@@ -135,7 +130,7 @@ record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> i
             if (inventory != null && key.wire() != null) {
                 for (String component : key.wire().components()) {
                     boolean known = key.owner() == Owner.BLOCK ? blockComponents.contains(component)
-                        : itemComponents.contains(itemComponentClass(component));
+                        : itemComponents.contains(component);
                     if (!known) {
                         problems.add(where + ": BDS has no component " + component + " (" + inventory + ")");
                     }
@@ -175,14 +170,5 @@ record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> i
             }
         }
         return problems;
-    }
-
-    /** {@code minecraft:max_stack_size} to {@code MaxStackSizeItemComponent}, the class BDS reads the item component into */
-    static String itemComponentClass(String component) {
-        StringBuilder name = new StringBuilder();
-        for (String part : component.substring(component.indexOf(':') + 1).split("_")) {
-            name.append(Character.toUpperCase(part.charAt(0))).append(part.substring(1));
-        }
-        return name + "ItemComponent";
     }
 }

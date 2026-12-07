@@ -20,7 +20,7 @@
 # signaling on server-port, NetherNet LAN discovery on UDP 7551). Windows Firewall does not filter loopback, and nothing
 # runs elevated or needs a UWP loopback exemption (that is only for the Bedrock client app). NetherNet's WebRTC uses
 # host candidates only (no STUN/TURN), and libdatachannel ships a Windows x64 native. No WSL is needed: the tools run
-# the Windows BDS directly; only the BDS inventory step downloads the Linux zip to read its binary.
+# the Windows BDS directly.
 #
 # Pull requests opened with GITHUB_TOKEN do not trigger other workflows, so publish starts build.yml on them by hand.
 
