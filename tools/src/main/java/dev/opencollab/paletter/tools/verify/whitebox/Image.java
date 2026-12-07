@@ -567,6 +567,31 @@ final class Image {
         return Names.msvc(cStringAtOffsetOrNull(descriptor + 16));
     }
 
+    /** @return the printable ASCII string that starts at an address and ends with a NUL, wherever it starts; or null */
+    String text(long va) {
+        return cStringAtOffsetOrNull(va);
+    }
+
+    /** Calls {@code sink} with every 8-byte aligned word of a section: where it is and its value. */
+    void words(String name, PointerSink sink) {
+        Section data = section(name);
+        long first = (data.address() + 7) & ~7L;
+        for (long va = first; va + 8 <= data.address() + data.fileSize(); va += 8) {
+            sink.accept(va, little.getLong((int) (va - data.address() + data.offset())));
+        }
+    }
+
+    /** @return the 8-byte aligned addresses of a section that hold {@code value} */
+    List<Long> wordsEqual(String name, long value) {
+        List<Long> found = new ArrayList<>();
+        words(name, (at, word) -> {
+            if (word == value) {
+                found.add(at);
+            }
+        });
+        return found;
+    }
+
     private String cStringAtOffsetOrNull(long va) {
         int offset = offset(va);
         return offset < 0 ? null : cStringAtOffset(offset);

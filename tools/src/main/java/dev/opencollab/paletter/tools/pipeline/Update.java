@@ -440,6 +440,7 @@ public final class Update {
             if (ctx.captureOnly != null) {
                 // A recapture leg writes the whole directory of its build: the white-box facts and the probes pinned to it too
                 new WhiteboxStage(ctx).whitebox(cache, distribution);
+                new WhiteboxStage(ctx).rarity(cache, distribution, dump.items().keySet());
                 if (runs.protocol != null) {
                     new PinnedProbes(ctx).run(distribution, work, runs);
                 }
@@ -458,6 +459,7 @@ public final class Update {
             }
             // After the captures, which the white-box facts are checked against and compared with
             new WhiteboxStage(ctx).whitebox(cache, distribution);
+            new WhiteboxStage(ctx).rarity(cache, distribution, dump.items().keySet());
             if (runs.voxelShapesWritten) {
                 // After the data of the version is in place: the import reads the block names of the bundled versions
                 ShapeImport.run(ctx.root);

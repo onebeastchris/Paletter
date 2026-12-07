@@ -2,15 +2,18 @@ package dev.opencollab.paletter.tools.verify;
 
 import dev.opencollab.paletter.tools.pipeline.UpdateContext;
 import dev.opencollab.paletter.tools.acquire.BdsDistribution;
+import dev.opencollab.paletter.tools.verify.whitebox.Rarity;
 import dev.opencollab.paletter.tools.verify.whitebox.Whitebox;
 import dev.opencollab.paletter.tools.verify.whitebox.WhiteboxAttention;
 import dev.opencollab.paletter.tools.verify.whitebox.WhiteboxCoverage;
 import dev.opencollab.paletter.tools.verify.whitebox.WhiteboxRun;
+import com.google.gson.JsonObject;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Set;
 
-/** What the code of the build's Linux binary can send, and which of it no capture shows. */
+/** What the code of the build's Linux binary can send, and which of it no capture shows; the item rarities of its Windows binary. */
 public final class WhiteboxStage {
     private final UpdateContext ctx;
 
@@ -57,6 +60,22 @@ public final class WhiteboxStage {
         } catch (Exception | StackOverflowError | OutOfMemoryError e) {
             // Also what a binary the analysis does not expect can run into: deep listings, a large image
             ctx.report.check(Report.Status.FAIL, "White-box", "white-box unavailable for this build: " + e);
+        }
+    }
+
+    /**
+     * The rarity of every item ({@code rarity.json}), read from the build's Windows binary with the items of its Script API
+     * dump. Whatever goes wrong is a FAIL row and nothing is written: the behaviour import then has no rarity of this build.
+     */
+    public void rarity(Path cache, BdsDistribution distribution, Set<String> items) {
+        String build = distribution.version();
+        try {
+            JsonObject rarity = Rarity.read(BdsDistribution.resolve(false, ctx.preview, build).zip(cache, ctx.root), items, build);
+            ctx.stage(ctx.bdsData.resolve(build).resolve(Rarity.FILE), Rarity.json(rarity).getBytes(StandardCharsets.UTF_8), "item rarities " + build);
+            ctx.report.check(Report.Status.INFO, "Rarity", rarity.getAsJsonObject("base").size() + " items, "
+                + rarity.getAsJsonArray("unknown").size() + " without a name static (unknown)");
+        } catch (Exception | OutOfMemoryError e) {
+            ctx.report.check(Report.Status.FAIL, "Rarity", "the rarities are unavailable for this build: " + e);
         }
     }
 }

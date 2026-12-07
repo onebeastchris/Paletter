@@ -75,7 +75,7 @@ class ImageTest {
     }
 
     /** Sections: .rodata, .text, .data.rel.ro, .rela.dyn, .eh_frame_hdr, .eh_frame, .data and the section names. */
-    private static byte[] elf() {
+    static byte[] elf() {
         byte[] rodata = new byte[0x40];
         put(rodata, 1, "minecraft:geometry");
         rodata[0x20] = (byte) ("minecraft:friction".length() * 2);

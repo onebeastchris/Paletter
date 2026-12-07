@@ -20,6 +20,7 @@ import dev.opencollab.paletter.tools.verify.Diff;
 import dev.opencollab.paletter.tools.importer.Importer;
 import dev.opencollab.paletter.tools.model.Schema;
 import dev.opencollab.paletter.tools.model.SchemaExtract;
+import dev.opencollab.paletter.tools.verify.whitebox.Rarity;
 import dev.opencollab.paletter.tools.verify.whitebox.Whitebox;
 import dev.opencollab.paletter.tools.verify.whitebox.WhiteboxCoverage;
 import dev.opencollab.paletter.tools.verify.whitebox.WhiteboxDiff;
@@ -164,6 +165,27 @@ final class BdsCommands {
                 System.out.println(diff.size() + " changes against " + previous + (diff.isEmpty() ? "" : ":"));
                 diff.forEach(System.out::println);
             }
+            return 0;
+        }
+    }
+
+    @Command(name = "rarity", description = "Reads the rarity of every item from the Windows server binary of a BDS build (downloaded into the cache, "
+        + "not run) and writes data/bds/<VERSION>/rarity.json, with the items of the build's Script API dump (dump.json.gz). Downloading BDS "
+        + "means accepting the Minecraft EULA.")
+    static final class RarityCommand extends Rooted implements Callable<Integer> {
+        @Mixin BuildOptions build;
+        @Option(names = "--binary", description = "The Windows server binary or a Windows BDS zip, instead of downloading") Path binary;
+        @Option(names = "--cache", description = BdsOptions.CACHE) Path cache;
+
+        @Override
+        public Integer call() throws Exception {
+            String bds = build.requireVersion();
+            Path data = root().resolve(Layout.BDS).resolve(bds);
+            Path source = binary != null ? binary : BdsDistribution.resolve(false, build.preview(), bds).zip(BdsOptions.cache(cache), root());
+            JsonObject rarity = Rarity.read(source, Rarity.items(data), bds);
+            Files.writeString(data.resolve(Rarity.FILE), Rarity.json(rarity));
+            System.out.println("Wrote " + data.resolve(Rarity.FILE) + ": " + rarity.getAsJsonObject("base").size() + " items, "
+                + rarity.getAsJsonArray("unknown").size() + " without a name static (unknown)");
             return 0;
         }
     }

@@ -50,7 +50,7 @@ public final class Cli {
         BdsCommands.BehaviourCommand.Check.class, DataCommands.VoxelShapesCommand.CheckShapes.class, ModelCommands.CheckMappings.class,
         DataCommands.VerifyCommand.class, DataCommands.DataDiffCommand.class, BdsCommands.BdsCompareCommand.class,
         DataCommands.RecipesDiffCommand.class, CaptureCommands.CompareCommand.class, BdsCommands.WhiteboxCommand.class,
-        BdsCommands.WhiteboxCoverageCommand.class, BdsCommands.BdsInventoryCommand.class
+        BdsCommands.RarityCommand.class, BdsCommands.WhiteboxCoverageCommand.class, BdsCommands.BdsInventoryCommand.class
     })
     static final class Verify {
     }
