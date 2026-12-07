@@ -81,6 +81,7 @@ public final class BehaviourComments {
             case SCRIPT_API -> "BDS Script API dump " + build;
             case NATIVE -> "BDS native capture " + build;
             case BDS_PROBE -> "BDS behaviour probe " + build + (part.find() ? " (" + part.group(1) + ")" : "");
+            case BINARY -> "BDS server binary " + build;
             default -> {
                 Matcher commit = COMMIT.matcher(reference);
                 yield commit.matches() ? commit.group(1) + " " + commit.group(2) : reference;

@@ -12,6 +12,7 @@ import dev.opencollab.paletter.internal.behaviour.Capture;
 import dev.opencollab.paletter.internal.behaviour.VanillaBehaviour;
 import dev.opencollab.paletter.internal.behaviour.VanillaVersion;
 import org.cloudburstmc.nbt.NbtMap;
+import org.cloudburstmc.nbt.NbtType;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -56,6 +57,26 @@ class BehaviourCodeTest {
         String captures = file(result, "BehaviourCaptures");
         assertTrue(captures.contains("SCRIPT_API_1_1_DESTROY_TIME = new Capture(") && captures.contains("CLOUDBURST_DATA_1_1 = new Capture("), captures);
         assertFalse(file(result, "Changes").contains("import static"), "a file imports only the constants it uses");
+    }
+
+    @Test
+    void rarityRulesAreGeneratedInOrder() {
+        NbtMap rules = NbtMap.builder()
+            .putCompound("enchanted", NbtMap.builder().putString("RARE", "EPIC").putString("COMMON", "RARE").build())
+            .putList("exempt", NbtType.STRING, List.of("minecraft:book"))
+            .putCompound("fixed", NbtMap.builder().putString("minecraft:zombie_head", "UNCOMMON").putString("minecraft:dragon_head", "EPIC").build())
+            .putList("tagged", NbtType.COMPOUND, List.of(NbtMap.builder().putString("item", "minecraft:banner").putString("tag", "Type")
+                .putInt("int", 1).putString("rarity", "UNCOMMON").build()))
+            .build();
+        assertEquals("""
+            dev.opencollab.paletter.internal.behaviour.RarityRules.builder()
+            .enchanted(dev.opencollab.paletter.behaviour.ItemRarity.COMMON, dev.opencollab.paletter.behaviour.ItemRarity.RARE)
+            .enchanted(dev.opencollab.paletter.behaviour.ItemRarity.RARE, dev.opencollab.paletter.behaviour.ItemRarity.EPIC)
+            .exempt("minecraft:book")
+            .fixed("minecraft:dragon_head", dev.opencollab.paletter.behaviour.ItemRarity.EPIC)
+            .fixed("minecraft:zombie_head", dev.opencollab.paletter.behaviour.ItemRarity.UNCOMMON)
+            .tagged("minecraft:banner", "Type", 1, dev.opencollab.paletter.behaviour.ItemRarity.UNCOMMON)
+            .build()""", BehaviourCode.rarityRules(rules).toString());
     }
 
     @Test

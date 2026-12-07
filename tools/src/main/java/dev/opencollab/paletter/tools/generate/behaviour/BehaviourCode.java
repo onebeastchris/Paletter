@@ -10,6 +10,8 @@ import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.MethodSpec;
 import com.palantir.javapoet.TypeSpec;
 import dev.opencollab.paletter.data.DataVersion;
+import org.cloudburstmc.nbt.NbtMap;
+import org.cloudburstmc.nbt.NbtType;
 import dev.opencollab.paletter.internal.behaviour.Provenance;
 import dev.opencollab.paletter.tools.generate.behaviour.BehaviourNames.TableKind;
 import dev.opencollab.paletter.tools.generate.behaviour.BehaviourOps.Op;
@@ -37,6 +39,7 @@ public final class BehaviourCode {
     private static final ClassName BUILDER = VANILLA_BEHAVIOUR.nestedClass("Builder");
     private static final ClassName DATA_VERSION = ClassName.get(DataVersion.class);
     private static final ClassName SOURCE = ClassName.get(Provenance.Source.class);
+    private static final ClassName RARITY_RULES = ClassName.get("dev.opencollab.paletter.internal.behaviour", "RarityRules");
 
     /**
      * @param files by path from the repository root
@@ -134,7 +137,26 @@ public final class BehaviourCode {
                 names.versions.get(value.version()), BehaviourLiterals.key(value.key()), literals.value(value.value()), SOURCE,
                 value.source().name(), value.reference()).build());
         }
+        for (BehaviourStore.RarityCapture rarity : model.rarity()) {
+            marks.add(CodeBlock.builder().add("// $L\n", BehaviourComments.safe(rarity.reference()))
+                .addStatement("b.rarityRules($T.$L, $L)", BehaviourLiterals.CAPTURES, names.versions.get(rarity.version()), rarityRules(rarity.rules()))
+                .build());
+        }
         return marks;
+    }
+
+    /** @return {@code RarityRules.builder()...build()} of the rules of a capture ({@link BehaviourStore.RarityCapture}) */
+    static CodeBlock rarityRules(NbtMap rules) {
+        CodeBlock.Builder code = CodeBlock.builder().add("$T.builder()", RARITY_RULES);
+        new TreeMap<>(rules.getCompound("enchanted")).forEach((base, rarity) -> code.add("\n.enchanted($T.$L, $T.$L)", BehaviourLiterals.ITEM_RARITY, base,
+            BehaviourLiterals.ITEM_RARITY, rarity));
+        new java.util.TreeSet<>(rules.getList("exempt", NbtType.STRING)).forEach(item -> code.add("\n.exempt($S)", item));
+        new TreeMap<>(rules.getCompound("fixed")).forEach((item, rarity) -> code.add("\n.fixed($S, $T.$L)", item, BehaviourLiterals.ITEM_RARITY, rarity));
+        for (NbtMap tagged : rules.getList("tagged", NbtType.COMPOUND)) {
+            code.add("\n.tagged($S, $S, $L, $T.$L)", tagged.getString("item"), tagged.getString("tag"), tagged.getInt("int"),
+                BehaviourLiterals.ITEM_RARITY, tagged.getString("rarity"));
+        }
+        return code.add("\n.build()").build();
     }
 
     /** The data versions and the captures, by name. */

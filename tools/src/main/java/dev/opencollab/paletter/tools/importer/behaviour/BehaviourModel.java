@@ -222,6 +222,18 @@ public final class BehaviourModel {
         return defaults;
     }
 
+    /** @return the rules of item rarity each generated version's own capture read, versions oldest first */
+    public List<BehaviourStore.RarityCapture> rarity() {
+        List<BehaviourStore.RarityCapture> rules = new ArrayList<>();
+        for (Version version : versions) {
+            BehaviourStore.RarityCapture found = store.rarityOf(version.version().name());
+            if (found != null) {
+                rules.add(found);
+            }
+        }
+        return rules;
+    }
+
     /** @return the properties of a state as the generated code reads them, by name */
     static Map<String, Object> properties(NbtMap states) {
         Map<String, Object> properties = new TreeMap<>();

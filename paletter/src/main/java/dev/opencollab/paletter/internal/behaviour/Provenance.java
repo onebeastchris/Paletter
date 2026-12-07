@@ -10,7 +10,7 @@ import java.util.List;
  * Where a behaviour value comes from, and how far to trust it.
  * <p>
  * Values come from BDS itself wherever possible (Paletter's own captures: {@link Source#NATIVE}, {@link Source#SCRIPT_API},
- * {@link Source#BDS_PROBE}, {@link Source#WIRE}); a third-party dump of BDS ({@link Source#CLOUDBURST_DATA}) ranks below them and say so ({@link #thirdParty()}); {@link Source} has the ranking. Where
+ * {@link Source#BDS_PROBE}, {@link Source#BINARY}, {@link Source#WIRE}); a third-party dump of BDS ({@link Source#CLOUDBURST_DATA}) ranks below them and say so ({@link #thirdParty()}); {@link Source} has the ranking. Where
  * sources disagree and no BDS evidence settles it, the value is {@link #disputed()} and the other sources' values are in
  * {@link #alternatives()}: nothing is picked silently. Custom content says whether a value was set by the user
  * ({@link #userSet()}) or is a BDS default.
@@ -115,7 +115,7 @@ public record Provenance(@NonNull Source source, @NonNull String reference, @Non
      * The kinds of sources, strongest first: this is the order {@link Behaviour} picks a value in.
      * <p>
      * A component the user set ({@link #USER}) beats everything. Otherwise a vanilla value is the first of: Paletter's
-     * own capture of exactly the version asked for ({@link #NATIVE}, {@link #SCRIPT_API}, {@link #BDS_PROBE}), then what
+     * own capture of exactly the version asked for ({@link #NATIVE}, {@link #SCRIPT_API}, {@link #BDS_PROBE}, {@link #BINARY}), then what
      * BDS sends clients ({@link #WIRE}), then the newest capture covering the state, which is a third-party dump
      * ({@link #CLOUDBURST_DATA}) or an {@linkplain Provenance#inherited() older version}'s
      * capture; the sources it beats only cross-check it. A custom block or item that does not set a value gets what
@@ -132,6 +132,8 @@ public record Provenance(@NonNull Source source, @NonNull String reference, @Non
         SCRIPT_API(false),
         /** Experiments on BDS (bodies pushed into blocks, light, explosions, fire), run by Paletter's {@code behaviour-probe}. */
         BDS_PROBE(false),
+        /** The BDS server binary, read without running it by Paletter's tools ({@code verify rarity}). */
+        BINARY(false),
         /** What BDS sends clients: the component data of vanilla items and data driven blocks. */
         WIRE(false),
         /** CloudburstMC/Data (Apache-2.0), a native BDS dump; third party, and it post-processes some values. */

@@ -202,6 +202,13 @@ int eating = palette.resolve(BedrockItems.APPLE).behaviour().get(ItemBehaviour.U
   `explain(key)` is one line for debugging, not a format to parse.
 - Custom blocks and items answer from their components (`Friction`, `LightEmission`, `CollisionBox`, ...); a key without its
   component gets the BDS default.
+- `ItemBehaviour.RARITY` is an item's base rarity. A stack's rarity is `rarity(enchanted, tag)`: BDS's rules of the
+  palette's version (skulls, the ominous banner, the step up of an enchanted stack). Items BDS names at run time have
+  no base rarity.
+
+```java
+ItemRarity rarity = palette.resolve(BedrockItems.DIAMOND_SWORD).behaviour().rarity(true, null); // RARE
+```
 
 Load only what you read: `behaviour(BehaviourGroup...)` takes groups of keys (`SHAPES`, `MOVEMENT`, `MINING`, ...; every
 group by default). A key of another group throws `IllegalStateException` naming its group. `behaviour(false)` loads

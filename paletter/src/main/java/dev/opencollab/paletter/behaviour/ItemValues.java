@@ -2,10 +2,13 @@ package dev.opencollab.paletter.behaviour;
 
 import dev.opencollab.paletter.annotation.Internal;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
+import org.cloudburstmc.nbt.NbtMap;
 import dev.opencollab.paletter.Palette;
 import dev.opencollab.paletter.item.RegisteredItem;
 import dev.opencollab.paletter.internal.behaviour.Behaviour;
 import dev.opencollab.paletter.internal.behaviour.Column;
+import dev.opencollab.paletter.internal.behaviour.RarityRules;
 
 /**
  * The behaviour values of one item type in one palette: {@code palette.resolve(BedrockItems.APPLE).behaviour()}. Values are per
@@ -112,6 +115,33 @@ public final class ItemValues {
             throw behaviour.missing(item(), key);
         }
         return (T) value;
+    }
+
+    /**
+     * The rarity of a stack of the item, as BDS's {@code Item::getRarity} gives it: the rarity some items have of their own
+     * (skulls), else the one an int of the stack's NBT gives (an ominous banner, {@code Type} 1), else the base rarity
+     * {@link ItemBehaviour#RARITY}, one step higher for an enchanted stack (common and uncommon to rare, rare to epic),
+     * except for items BDS exempts (the enchanted book). The rules are those of the palette's data version.
+     *
+     * @param enchanted whether the stack is enchanted: BDS checks that its NBT has an {@code ench} list
+     * @param tag the stack's NBT, or null
+     * @return the rarity
+     * @throws IllegalStateException if the base rarity is needed and not known, or no rules are known for the version
+     * @since 1.0.0
+     */
+    public @NonNull ItemRarity rarity(boolean enchanted, @Nullable NbtMap tag) {
+        Column column = behaviour.itemColumn(ItemBehaviour.RARITY);
+        RarityRules rules = behaviour.rarityRules();
+        String identifier = item().getIdentifier();
+        ItemRarity own = rules.own(identifier, tag);
+        if (own != null) {
+            return own;
+        }
+        Object base = column.get(index);
+        if (base == null) {
+            throw behaviour.missing(item(), ItemBehaviour.RARITY);
+        }
+        return rules.of(identifier, (ItemRarity) base, enchanted);
     }
 
     /**

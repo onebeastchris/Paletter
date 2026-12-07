@@ -115,7 +115,7 @@ final class BehaviourSource {
     }
 
     private static ClassName type(Key key) {
-        return key.type().equals("BlockShape") ? ClassName.get(API_PKG, "BlockShape") : ClassName.get("java.lang", key.type());
+        return key.type().equals("BlockShape") || key.type().equals("ItemRarity") ? ClassName.get(API_PKG, key.type()) : ClassName.get("java.lang", key.type());
     }
 
     /** @return the raw key class of a key: {@code FloatKey}, {@code IntKey} and {@code BooleanKey} return primitives */
@@ -237,6 +237,7 @@ final class BehaviourSource {
             case "SAPI" -> "the Script API's {@code " + name + "}";
             case "PROBE" -> "measured by {@code behaviour-probe} ({@code " + name + "})";
             case "NATIVE" -> "{@code " + name + "} (native; from third-party dumps until Paletter captures it)";
+            case "BINARY" -> "{@code " + name + "}, read from the server binary";
             default -> throw new GenerationException("unknown source " + source);
         };
     }
@@ -293,6 +294,13 @@ final class BehaviourSource {
             .addCode(read.build()).build());
         type.addMethod(number("floatOf", Float.class, "floatValue"));
         type.addMethod(number("intOf", Integer.class, "intValue"));
+        if (keys.stream().anyMatch(key -> key.wire() != null && key.type().equals("ItemRarity"))) {
+            ClassName rarity = ClassName.get(API_PKG, "ItemRarity");
+            type.addMethod(MethodSpec.methodBuilder("rarityOf").addModifiers(Modifier.PRIVATE, Modifier.STATIC)
+                .returns(ApiSource.nullable(rarity)).addParameter(ApiSource.nullable(NBT_MAP), "map").addParameter(String.class, "field")
+                .addStatement("return map != null && map.get(field) instanceof String name ? $T.valueOf(name.toUpperCase($T.ROOT)) : null", rarity,
+                    Locale.class).build());
+        }
         return type.build();
     }
 
@@ -304,6 +312,10 @@ final class BehaviourSource {
 
     private static void leafRead(CodeBlock.Builder read, Key key, Leaf leaf, JsonObject mappings, JsonObject probe, String probeReference) {
         String where = key.owner().name().toLowerCase(Locale.ROOT) + ":" + key.name();
+        if (key.type().equals("ItemRarity")) {
+            rarityRead(read, where, key, leaf, mappings);
+            return;
+        }
         if (!key.type().equals("Float") && !key.type().equals("Integer")) {
             throw new GenerationException(where + ": a wire leaf is read as a number, the key is " + key.type());
         }
@@ -363,6 +375,24 @@ final class BehaviourSource {
         }
         read.addStatement("$T value = $L", Float.class, get);
         read.addStatement("return value == null ? null : $L", linear("value", scale, offset).replaceAll("(\\d+\\.\\d+(E-?\\d+)?)", "$1f"));
+    }
+
+    /**
+     * A rarity is a name on the wire: the rule onto the leaf must be the table that writes each rarity's name as itself (what
+     * BDS does with another name, {@code common}, the reader leaves to the user's component, which only takes the names).
+     */
+    private static void rarityRead(CodeBlock.Builder read, String where, Key key, Leaf leaf, JsonObject mappings) {
+        JsonObject rule = rule(where, key.owner(), leaf, mappings);
+        String wire = rule.get("wire").getAsString();
+        int dot = wire.indexOf('.');
+        JsonObject table = rule.has("table") ? rule.getAsJsonObject("table") : null;
+        for (String name : List.of("common", "uncommon", "rare", "epic")) {
+            if (!rule.get("kind").getAsString().equals("table") || table == null || !table.has(name) || !table.get(name).getAsString().equals(name)) {
+                throw new GenerationException(where + ": the rule onto " + wire + " does not write the rarity " + name + " as itself: " + rule);
+            }
+        }
+        read.add("// $L $L -> $L (table): the rarity's name\n", leaf.component(), leaf.field(), wire);
+        read.addStatement("return rarityOf(properties.component($S), $S)", wire.substring(0, dot), wire.substring(dot + 1));
     }
 
     /** {@code scale * x + offset}, without a unit scale or a zero offset. */

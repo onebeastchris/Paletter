@@ -5,6 +5,7 @@ import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.CodeBlock;
 import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.tools.importer.behaviour.CellFit.ByProperty;
 import dev.opencollab.paletter.tools.importer.behaviour.CellFit.Constant;
 import dev.opencollab.paletter.tools.importer.behaviour.CellFit.Fit;
@@ -22,6 +23,7 @@ import java.util.Locale;
  */
 final class BehaviourLiterals {
     static final ClassName BLOCK_SHAPE = ClassName.get(BlockShape.class);
+    static final ClassName ITEM_RARITY = ClassName.get(ItemRarity.class);
     static final ClassName CAPTURES = ClassName.get(BehaviourCode.PACKAGE, "BehaviourCaptures");
 
     private final BehaviourNames names;
@@ -62,6 +64,7 @@ final class BehaviourLiterals {
             case BlockShape shape when shape.equals(BlockShape.EMPTY) -> CodeBlock.of("$T.EMPTY", BLOCK_SHAPE);
             case BlockShape shape when shape.equals(BlockShape.FULL_CUBE) -> CodeBlock.of("$T.FULL_CUBE", BLOCK_SHAPE);
             case BlockShape shape -> constant(names.shapes.get(shape));
+            case ItemRarity rarity -> CodeBlock.of("$T.$L", ITEM_RARITY, rarity.name());
             default -> throw new IllegalArgumentException("No literal for " + value.getClass());
         };
     }

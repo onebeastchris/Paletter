@@ -17,6 +17,8 @@ import java.util.TreeMap;
  *     {@code data/bds/<build>/behaviour-dump.json.gz}, and a property its world check found world-dependent is only allowed
  *     as a later source, for the blocks the check did not find depending on the world;</li>
  *     <li>{@code PROBE:<name>}: what {@code behaviour-probe} measured (a member of the newest {@code behaviour-probe/capture.json});</li>
+ *     <li>{@code BINARY:<Type>.<member>}: read from the server binary without running it ({@link #BINARY}: {@code verify rarity}
+ *     writes {@code data/bds/<build>/rarity.json});</li>
  *     <li>{@code NATIVE:<Type>.<member>}: a field or virtual of BDS's own classes (names from the LeviLamina headers, the
  *     binary has no member names). No Paletter capture reads these yet: a key with only a native source is filled from the
  *     third-party native dumps ({@code behaviour import}: CloudburstMC/Data, AllayMC/Allay), which the report labels.</li>
@@ -49,7 +51,7 @@ public final class BehaviourKeys {
         MINING("Breaking blocks: destroy time, explosion resistance and whether the correct tool is needed for drops."),
         LIGHT("The light blocks emit, dampen and let through."),
         MAP("The map colour of block states and its biome tint."),
-        ITEM("The basic properties of item types: stack size, durability and bundle weight."),
+        ITEM("The basic properties of item types: stack size, durability, bundle weight and rarity."),
         FOOD("What eating food items does."),
         ITEM_USE("Using items: use duration and animation, and cooldowns."),
         MISC("Everything else: fire, pistons, snow and rain, vibrations and composting.");
@@ -82,8 +84,8 @@ public final class BehaviourKeys {
 
     /**
      * @param name the name of the key, also its key in the bundled data
-     * @param type the simple name of the value type: {@code Float}, {@code Integer}, {@code Boolean}, {@code String} or
-     * {@code BlockShape}
+     * @param type the simple name of the value type: {@code Float}, {@code Integer}, {@code Boolean}, {@code String},
+     * {@code BlockShape} or {@code ItemRarity}
      * @param doc the Javadoc of the constant, or empty
      * @param sources the BDS properties the key is, strongest first (see the class)
      * @param wire how custom content sets the key, or null if no component does
@@ -241,7 +243,12 @@ public final class BehaviourKeys {
         item(Group.ITEM_USE, "cooldown_ticks", "Integer", "Ticks of cooldown after using the item.", List.of("SAPI:ItemCooldownComponent.cooldownTicks"), null)
             .addon("minecraft:cooldown.duration"),
         item(Group.MISC, "compost_chance", "Integer", "Chance in percent that the item adds a layer to a composter; null if it cannot be composted.",
-            List.of("SAPI:ItemCompostableComponent.compostingChance"), null).addon("minecraft:compostable.composting_chance"));
+            List.of("SAPI:ItemCompostableComponent.compostingChance"), null).addon("minecraft:compostable.composting_chance"),
+        item(Group.ITEM, "rarity", "ItemRarity", "The base rarity, before the rules of a stack ({@link ItemValues#rarity}). Not known for items whose\n"
+            + "name BDS builds at run time (no name static in the binary).", List.of("BINARY:Item.getBaseRarity"), new Leaf("minecraft:rarity", "value")));
+
+    /** The members a {@code BINARY:} source names: what {@code verify rarity} reads. */
+    public static final List<String> BINARY = List.of("Item.getBaseRarity");
 
     /** Keys an add-on component sets that keep a name other than {@link #derivedName}, with the reason. */
     public static final Map<String, String> NAME_EXCEPTIONS = Map.of(

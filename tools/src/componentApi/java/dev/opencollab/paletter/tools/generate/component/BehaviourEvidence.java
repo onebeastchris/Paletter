@@ -122,6 +122,10 @@ record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> i
                     if (!probe.contains(source.substring(6))) {
                         problems.add(where + ": " + source + " is not in " + probeReference);
                     }
+                } else if (source.startsWith("BINARY:")) {
+                    if (!BehaviourKeys.BINARY.contains(source.substring(7))) {
+                        problems.add(where + ": " + source + " is not what the binary reader reads");
+                    }
                 } else if (!source.startsWith("NATIVE:")) {
                     problems.add(where + ": unknown source " + source);
                 }

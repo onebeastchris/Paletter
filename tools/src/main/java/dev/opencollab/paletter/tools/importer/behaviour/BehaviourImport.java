@@ -16,6 +16,10 @@ import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.behaviour.ItemRarity;
+import dev.opencollab.paletter.tools.verify.whitebox.Rarity;
+import org.cloudburstmc.nbt.NbtMapBuilder;
+import org.cloudburstmc.nbt.NbtType;
 import dev.opencollab.paletter.internal.behaviour.Provenance;
 import dev.opencollab.paletter.block.BlockHashes;
 import dev.opencollab.paletter.data.DataVersion;
@@ -64,6 +68,10 @@ public final class BehaviourImport {
     record CustomDefault(DataVersion version, BehaviourKey<?> key, Object value, Provenance.Source source, String reference) {
     }
 
+    /** The rules of item rarity a capture of {@code version} read ({@link BehaviourStore.RarityCapture}). */
+    record RarityRules(DataVersion version, String reference, NbtMap rules) {
+    }
+
     /** The vanilla content of one bundled version. */
     public record Bundled(DataVersion version, Map<Integer, NbtMap> states, Set<String> items) {
     }
@@ -76,6 +84,7 @@ public final class BehaviourImport {
     private final List<Bundled> bundled;
     private final List<Capture> captures = new ArrayList<>();
     private final List<CustomDefault> customDefaults = new ArrayList<>();
+    private final List<RarityRules> rarityRules = new ArrayList<>();
     final List<String> log = new ArrayList<>();
 
     BehaviourImport(List<Bundled> bundled) {
@@ -118,6 +127,7 @@ public final class BehaviourImport {
         importer.nativeCaptures(root.resolve("data/bds"));
         importer.probe(root.resolve("data/bds"));
         importer.customDefaults(root.resolve("data/bds"));
+        importer.rarity(root.resolve("data/bds"));
         if (cloudburstData != null) {
             importer.cloudburstData(new GitHistory(cloudburstData));
         }
@@ -176,6 +186,53 @@ public final class BehaviourImport {
                 customDefaults.add(new CustomDefault(version, key, typed(key, entry.get("value"), file), Provenance.Source.BDS_PROBE, reference));
             }
         }
+    }
+
+    /**
+     * {@code data/bds/<bds>/rarity.json} ({@link Rarity}, read from the Windows server binary) of the newest build of each
+     * version: the base rarity of the items it knows (an item it lists as unknown gets no value), the BDS default of custom
+     * items without {@code minecraft:rarity}, and the rules of a stack's rarity.
+     */
+    void rarity(Path bds) throws IOException {
+        for (Map.Entry<DataVersion, Path> entry : newestPerVersion(bds, Rarity.FILE).entrySet()) {
+            String bdsVersion = entry.getValue().getFileName().toString();
+            Path file = entry.getValue().resolve(Rarity.FILE);
+            JsonObject json = JsonParser.parseString(Files.readString(file)).getAsJsonObject();
+            if (!json.has("_generated") || !bdsVersion.equals(json.get("bdsVersion").getAsString())) {
+                throw new IOException(file + ": not a rarity capture of BDS " + bdsVersion);
+            }
+            Bundled bundled = bundled(entry.getKey());
+            Values<String> items = new Values<>();
+            for (Map.Entry<String, JsonElement> item : json.getAsJsonObject("base").entrySet()) {
+                if (bundled.items().contains(item.getKey())) {
+                    items.put(ItemBehaviour.RARITY, item.getKey(), rarity(item.getValue()));
+                }
+            }
+            String reference = "Paletter data/bds/" + bdsVersion + "/" + Rarity.FILE;
+            captures.add(new Capture(Provenance.Source.BINARY, reference, "", entry.getKey(), "BDS " + bdsVersion, new Values<>(), items));
+            customDefaults.add(new CustomDefault(entry.getKey(), ItemBehaviour.RARITY, rarity(json.get("customDefault")), Provenance.Source.BINARY,
+                reference));
+            NbtMapBuilder enchanted = NbtMap.builder();
+            json.getAsJsonObject("enchanted").entrySet().forEach(e -> enchanted.putString(rarity(new JsonPrimitive(e.getKey())).name(),
+                rarity(e.getValue()).name()));
+            NbtMapBuilder fixed = NbtMap.builder();
+            json.getAsJsonObject("fixed").entrySet().forEach(e -> fixed.putString(e.getKey(), rarity(e.getValue()).name()));
+            List<NbtMap> tagged = new ArrayList<>();
+            for (JsonElement element : json.getAsJsonArray("tagged")) {
+                JsonObject rule = element.getAsJsonObject();
+                tagged.add(NbtMap.builder().putString("item", rule.get("item").getAsString()).putString("tag", rule.get("tag").getAsString())
+                    .putInt("int", rule.get("int").getAsInt()).putString("rarity", rarity(rule.get("rarity")).name()).build());
+            }
+            List<String> exempt = new ArrayList<>();
+            json.getAsJsonArray("enchantedExempt").forEach(item -> exempt.add(item.getAsString()));
+            rarityRules.add(new RarityRules(entry.getKey(), reference, NbtMap.builder().putCompound("enchanted", enchanted.build())
+                .putList("exempt", NbtType.STRING, exempt).putCompound("fixed", fixed.build()).putList("tagged", NbtType.COMPOUND, tagged).build()));
+        }
+    }
+
+    /** @return a rarity as {@code rarity.json} names it: {@code common}, ... */
+    private static ItemRarity rarity(JsonElement name) {
+        return ItemRarity.valueOf(name.getAsString().toUpperCase(java.util.Locale.ROOT));
     }
 
     private static Object typed(BehaviourKey<?> key, JsonElement value, Path file) throws IOException {
@@ -611,6 +668,9 @@ public final class BehaviourImport {
         for (CustomDefault custom : customDefaults) {
             builder.defaultOf(custom.version(), raw(custom.key()), custom.value(), custom.source(), custom.reference());
         }
+        for (RarityRules rules : rarityRules) {
+            builder.rarity(rules.version(), rules.reference(), rules.rules());
+        }
         BehaviourStore store = builder.metadata(metadata()).build();
         if (previous != null) {
             for (String retired : previous.retired()) {
@@ -782,7 +842,7 @@ public final class BehaviourImport {
         return NbtMap.builder()
             .putString("command", COMMAND)
             .putString("reproducible", "The same sources at the same commits give the same bytes: no timestamps, ordered output")
-            .putString("ranking", "Direct BDS evidence (native capture, Script API, behaviour probe, wire) > CloudburstMC/Data")
+            .putString("ranking", "Direct BDS evidence (native capture, Script API, behaviour probe, server binary, wire) > CloudburstMC/Data")
             .putList("bundled_versions", org.cloudburstmc.nbt.NbtType.STRING, bundled.stream().map(b -> b.version().name()).toList())
             .putList("sources", org.cloudburstmc.nbt.NbtType.COMPOUND, sources)
             .putInt("custom_defaults", customDefaults.size())
@@ -795,6 +855,7 @@ public final class BehaviourImport {
             case NATIVE -> "Paletter data/bds: BDS members dumped by a native mod (native.json)";
             case SCRIPT_API -> "Paletter data/bds: BDS Script API dumps (behaviour-dump.json.gz; dump.json.gz before)";
             case BDS_PROBE -> "Paletter data/bds: experiments on BDS (behaviour-probe): door collision, climbing";
+            case BINARY -> "Paletter data/bds: the server binary, read without running it (rarity.json)";
             default -> source.name();
         };
     }

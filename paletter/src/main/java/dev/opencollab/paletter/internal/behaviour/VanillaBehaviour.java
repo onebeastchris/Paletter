@@ -29,7 +29,8 @@ import java.util.function.Supplier;
  * <p>
  * A palette of a version that has no data of its own uses the newest older one ({@link #version}), as for a preview.
  * Besides the values: what a capture's source said it post-processed, the values other captures disputed, both per
- * capture ({@link #note}, {@link #disputes}), and the BDS defaults of custom content ({@link #customDefaults}), per version.
+ * capture ({@link #note}, {@link #disputes}), the BDS defaults of custom content ({@link #customDefaults}) and the rules of
+ * item rarity ({@link #rarityRules}), per version.
  */
 @Internal
 public final class VanillaBehaviour {
@@ -63,12 +64,15 @@ public final class VanillaBehaviour {
     private final NavigableMap<DataVersion, Map<BehaviourKey<?>, Default>> defaults;
     /** The defaults a data version uses ({@link #customDefaults}), resolved once per version and shared by its palettes. */
     private final Map<DataVersion, Map<BehaviourKey<?>, Default>> resolvedDefaults = new ConcurrentHashMap<>();
+    /** The rarity rules each version's own capture read, by version (oldest first); shared by every instance. */
+    private final NavigableMap<DataVersion, RarityRules> rarity;
 
     private VanillaBehaviour(List<VanillaVersion> versions, Map<MarkKey, List<Mark>> marks,
-                             NavigableMap<DataVersion, Map<BehaviourKey<?>, Default>> defaults) {
+                             NavigableMap<DataVersion, Map<BehaviourKey<?>, Default>> defaults, NavigableMap<DataVersion, RarityRules> rarity) {
         this.versions = versions;
         this.marks = marks;
         this.defaults = defaults;
+        this.rarity = rarity;
     }
 
     /** The bundled values, kept softly: each {@code Paletter} holds what it serves ({@link #retain}), not all of them. */
@@ -213,7 +217,7 @@ public final class VanillaBehaviour {
                 retainedMarks.put(key, List.copyOf(retainedList));
             }
         });
-        return new VanillaBehaviour(List.copyOf(retained), Map.copyOf(retainedMarks), defaults);
+        return new VanillaBehaviour(List.copyOf(retained), Map.copyOf(retainedMarks), defaults, rarity);
     }
 
     /**
@@ -279,6 +283,22 @@ public final class VanillaBehaviour {
         });
     }
 
+    /**
+     * The rules of item rarity a data version uses: its own capture's, else the newest older release's; like
+     * {@link #customDefaults}, a preview's rules are its own palettes' only.
+     *
+     * @return the rules, the same instance for every palette of the version; null if no capture read any
+     */
+    public @Nullable RarityRules rarityRules(@NonNull DataVersion version) {
+        for (Map.Entry<DataVersion, RarityRules> captured : rarity.descendingMap().entrySet()) {
+            DataVersion by = captured.getKey();
+            if (by.name().equals(version.name()) || !by.isPreview() && by.protocolVersion() <= version.protocolVersion()) {
+                return captured.getValue();
+            }
+        }
+        return null;
+    }
+
     public static @NonNull Builder builder() {
         return new Builder();
     }
@@ -288,6 +308,7 @@ public final class VanillaBehaviour {
         private final List<VanillaVersion> versions = new ArrayList<>();
         private final List<Given> marks = new ArrayList<>();
         private final NavigableMap<DataVersion, Map<BehaviourKey<?>, Default>> defaults = new TreeMap<>();
+        private final NavigableMap<DataVersion, RarityRules> rarity = new TreeMap<>();
         private final Map<Object, Object> pool = new HashMap<>();
         private final Map<String, BlockSchema.Parsed> schemas = new HashMap<>();
         private @Nullable VanillaVersionBuilder current;
@@ -336,6 +357,12 @@ public final class VanillaBehaviour {
             return this;
         }
 
+        /** Sets the rules of item rarity as the version's own capture read them. */
+        public @NonNull Builder rarityRules(@NonNull DataVersion version, @NonNull RarityRules rules) {
+            rarity.put(version, Objects.requireNonNull(rules));
+            return this;
+        }
+
         public @NonNull VanillaBehaviour build() {
             finish();
             List<String> names = versions.stream().map(v -> v.version().name()).toList();
@@ -352,7 +379,8 @@ public final class VanillaBehaviour {
             byKey.replaceAll((key, list) -> List.copyOf(list));
             NavigableMap<DataVersion, Map<BehaviourKey<?>, Default>> measured = new TreeMap<>();
             defaults.forEach((version, measuredByKey) -> measured.put(version, Map.copyOf(measuredByKey)));
-            return new VanillaBehaviour(List.copyOf(versions), Map.copyOf(byKey), Collections.unmodifiableNavigableMap(measured));
+            return new VanillaBehaviour(List.copyOf(versions), Map.copyOf(byKey), Collections.unmodifiableNavigableMap(measured),
+                Collections.unmodifiableNavigableMap(new TreeMap<>(rarity)));
         }
     }
 }

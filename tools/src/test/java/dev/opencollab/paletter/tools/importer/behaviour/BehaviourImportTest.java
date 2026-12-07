@@ -1,9 +1,11 @@
 package dev.opencollab.paletter.tools.importer.behaviour;
 
 import org.cloudburstmc.nbt.NbtMap;
+import org.cloudburstmc.nbt.NbtType;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.internal.behaviour.Provenance;
 import dev.opencollab.paletter.data.DataVersion;
 import org.junit.jupiter.api.Test;
@@ -305,6 +307,34 @@ class BehaviourImportTest {
         assertNull(store.defaultOf("2.0", BlockBehaviour.FRICTION), "undecided in V2's capture: none of V2's own (the runtime inherits V1's)");
         assertNull(store.defaultOf("3.0", BlockBehaviour.LIGHT_DAMPENING), "V3 has no capture");
         assertTrue(importer.log.stream().anyMatch(line -> line.contains("block:friction is unverified")), importer.log.toString());
+    }
+
+    @Test
+    void rarityIsTheBinaryCaptureOfTheVersion(@TempDir Path bds) throws IOException {
+        Path build = Files.createDirectories(bds.resolve("1.0.0.1"));
+        Files.writeString(build.resolve("experiments.json"), "{\"protocol\": 10}");
+        Files.writeString(build.resolve("rarity.json"), """
+            {"_generated": "test", "bdsVersion": "1.0.0.1",
+             "base": {"minecraft:sword": "rare", "minecraft:other": "epic"}, "unknown": ["minecraft:spear"],
+             "enchanted": {"common": "rare", "uncommon": "rare", "rare": "epic"}, "enchantedExempt": ["minecraft:book"],
+             "fixed": {"minecraft:head": "epic"}, "tagged": [{"item": "minecraft:banner", "tag": "Type", "int": 1, "rarity": "uncommon"}],
+             "customDefault": "common"}""");
+        BehaviourImport importer = new BehaviourImport(bundled());
+        importer.rarity(bds);
+        BehaviourStore store = BehaviourStore.read(new java.io.ByteArrayInputStream(bytes(importer.build())));
+        assertEquals(ItemRarity.RARE, store.item(ItemBehaviour.RARITY, "minecraft:sword", V1).value());
+        assertEquals(Provenance.Source.BINARY, store.item(ItemBehaviour.RARITY, "minecraft:sword", V1).capture().source());
+        assertNull(store.item(ItemBehaviour.RARITY, "minecraft:other", V1), "not an item of the version");
+        assertEquals(ItemRarity.COMMON, store.defaultOf("1.0", ItemBehaviour.RARITY).value());
+        NbtMap rules = store.rarityOf("1.0").rules();
+        assertEquals("EPIC", rules.getCompound("enchanted").getString("RARE"));
+        assertEquals(List.of("minecraft:book"), rules.getList("exempt", NbtType.STRING));
+        assertEquals("EPIC", rules.getCompound("fixed").getString("minecraft:head"));
+        assertEquals(1, rules.getList("tagged", NbtType.COMPOUND).getFirst().getInt("int"));
+        assertNull(store.rarityOf("2.0"), "V2 has no capture");
+
+        Files.writeString(build.resolve("rarity.json"), "{\"bdsVersion\": \"1.0.0.1\"}");
+        assertThrows(IOException.class, () -> new BehaviourImport(bundled()).rarity(bds), "not generated");
     }
 
     private static byte[] bytes(BehaviourStore store) throws IOException {

@@ -22,4 +22,5 @@ Breaking changes since `main`:
   the item's default block, where the version lacks the state.
 
 Added: `Paletter.Builder#onInvalidContent`, `Paletter.Builder#protocols`, `Paletter#bundledNewest()`,
-`Palette#encode(BedrockItemVariant, int, BedrockBlockState)`, `BlockPlacerIcon`.
+`Palette#encode(BedrockItemVariant, int, BedrockBlockState)`, `BlockPlacerIcon`, item rarity
+(`ItemBehaviour.RARITY`, `ItemRarity`, `ItemValues#rarity`, read from the BDS server binary).

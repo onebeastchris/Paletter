@@ -190,6 +190,23 @@ public final class Behaviour {
     }
 
     /**
+     * The rules of item rarity of the palette's version ({@link VanillaBehaviour#rarityRules}): one instance per version,
+     * which the palettes that extend this one read through it.
+     *
+     * @throws IllegalStateException if no capture read the rules
+     */
+    public @NonNull RarityRules rarityRules() {
+        if (itemParent != null) {
+            return itemParent.rarityRules();
+        }
+        RarityRules rules = data.get().rarityRules(palette.version());
+        if (rules == null) {
+            throw new IllegalStateException("No capture read the rarity rules of " + palette.version().name() + " or an older release");
+        }
+        return rules;
+    }
+
+    /**
      * @param index the index of an {@link ItemValues} of this behaviour
      * @return its item
      */

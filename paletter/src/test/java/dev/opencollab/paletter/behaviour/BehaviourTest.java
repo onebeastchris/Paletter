@@ -21,8 +21,10 @@ import dev.opencollab.paletter.internal.behaviour.vanilla.Changes;
 import dev.opencollab.paletter.item.CustomItem;
 import dev.opencollab.paletter.item.RegisteredItem;
 import dev.opencollab.paletter.item.component.MaxStackSize;
+import dev.opencollab.paletter.item.component.Rarity;
 import dev.opencollab.paletter.vanilla.BedrockBlocks;
 import dev.opencollab.paletter.vanilla.BedrockItems;
+import org.cloudburstmc.nbt.NbtMap;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -211,6 +213,30 @@ class BehaviourTest {
         ItemValues bow = palette.resolve(BedrockItems.BOW.base()).behaviour();
         assertThrows(IllegalStateException.class, () -> bow.get(ItemBehaviour.USE_DURATION), "native item: needs the native capture");
         assertEquals(-1, bow.getOrElse(ItemBehaviour.USE_DURATION, -1));
+    }
+
+    @Test
+    void itemRarity() {
+        Palette palette = latest();
+        NbtMap ominous = NbtMap.builder().putInt("Type", 1).build();
+        assertEquals(ItemRarity.EPIC, palette.resolve(BedrockItems.ELYTRA.base()).behaviour().get(ItemBehaviour.RARITY));
+        ItemValues stone = palette.resolve(BedrockItems.STONE.base()).behaviour();
+        assertEquals(ItemRarity.COMMON, stone.rarity(false, null));
+        assertEquals(ItemRarity.RARE, stone.rarity(true, null), "an enchanted stack is one step higher");
+        ItemValues book = palette.resolve(BedrockItems.ENCHANTED_BOOK.base()).behaviour();
+        assertEquals(book.get(ItemBehaviour.RARITY), book.rarity(true, null), "exempt from the upgrade");
+        assertEquals(ItemRarity.EPIC, palette.resolve(BedrockItems.DRAGON_HEAD.base()).behaviour().rarity(true, null), "a rarity of its own");
+        ItemValues banner = palette.resolve(BedrockItems.BANNER.base()).behaviour();
+        assertEquals(ItemRarity.UNCOMMON, banner.rarity(false, ominous));
+        assertEquals(ItemRarity.COMMON, banner.rarity(false, NbtMap.builder().putInt("Type", 0).build()));
+        assertEquals(ItemRarity.RARE, banner.rarity(true, null));
+
+        CustomItem gem = CustomItem.builder("test:gem").component(Rarity.of(Rarity.Value.RARE)).build();
+        CustomItem plain = CustomItem.builder("test:plain").build();
+        Palette custom = Paletter.builder().layer(PaletteLayer.builder("test").item(gem).item(plain).build()).build()
+            .palette(LATEST.protocolVersion());
+        assertEquals(ItemRarity.EPIC, custom.resolve(gem.type().base()).behaviour().rarity(true, null), "from its component");
+        assertEquals(ItemRarity.COMMON, custom.resolve(plain.type().base()).behaviour().rarity(false, ominous), "the BDS default");
     }
 
     @Test
