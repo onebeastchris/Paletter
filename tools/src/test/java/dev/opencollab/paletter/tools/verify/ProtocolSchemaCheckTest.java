@@ -82,7 +82,7 @@ class ProtocolSchemaCheckTest {
     void treesWithoutAnyDecodedPacketFail(@org.junit.jupiter.api.io.TempDir Path cache) throws Exception {
         for (int protocol : new int[] {1, 2}) {
             Path dir = Files.createDirectories(cache.resolve("tree" + protocol).resolve("json_schemas/protocol"));
-            Files.writeString(dir.resolve("RenamedStartGame.json"), "{\"x-protocol-version\": " + protocol + "}");
+            Files.writeString(dir.resolve("RenamedStartGame.json"), "{\"x-protocol-version\": " + protocol + ", \"x-minecraft-version\": \"9.9.9\"}");
         }
         assertEquals(2, ProtocolSchemaCheck.protocolOf(cache.resolve("tree2")), "the tree is found by any stamped file");
         Report report = new Report("t");

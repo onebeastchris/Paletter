@@ -7,7 +7,7 @@ import dev.opencollab.paletter.tools.capture.AddonRecord;
 import dev.opencollab.paletter.tools.capture.BehaviourStage;
 import dev.opencollab.paletter.tools.capture.CaptureStage;
 import dev.opencollab.paletter.tools.capture.PinnedProbes;
-import dev.opencollab.paletter.tools.capture.ProtocolProbe;
+import dev.opencollab.paletter.tools.capture.bds.BdsDocGen;
 import dev.opencollab.paletter.tools.capture.Runs;
 import dev.opencollab.paletter.tools.capture.SpecStage;
 import dev.opencollab.paletter.tools.capture.Staging;
@@ -140,7 +140,8 @@ public final class Update {
      * Whether a release update is a hotfix of a bundled build: a build without captures that speaks the protocol of the
      * build a data version was imported from, and is newer. Then it is checked against that build, like {@code builds
      * check} checks the builds in between ({@link UpdateContext#hotfixOf}): never re-imported, never the new source of the
-     * data version, whose import build holds evidence the library's tests pin. BDS starts once to tell its protocol.
+     * data version, whose import build holds evidence the library's tests pin. The protocol is the one BDS's documentation
+     * generator stamps into its protocol schemas ({@link BdsDocGen#stamp}); its docs are kept for the run's step 1.
      *
      * @return the import build, or null for an update as usual
      */
@@ -154,7 +155,8 @@ public final class Update {
             return null;
         }
         Path server = distribution.extract(cache, ctx.root, !ctx.keepServer);
-        int protocol = ProtocolProbe.protocol(server, ctx.port, distribution.runDirectory(cache, "protocol-").resolve("bds.log"), ctx.timeout);
+        int protocol = BdsDocGen.stamp(BdsDocGen.docs(server, cache, build, distribution.runDirectory(cache, "protocol-").resolve("bds-docgen.log"),
+            ctx.timeout, ctx.port)).protocol();
         String importBuild = BuildTable.importBuildOf(ctx.root, protocol);
         if (importBuild == null || Versions.compare(importBuild, build) >= 0) {
             System.out.println("BDS " + build + " speaks protocol " + protocol + (importBuild == null ? ", which no bundled data version was imported from"
@@ -164,6 +166,18 @@ public final class Update {
         System.out.println("BDS " + build + " speaks protocol " + protocol + " like " + importBuild + ", the build its data version was "
             + "imported from: a history check against it");
         return importBuild;
+    }
+
+    /** The docs' protocol stamp, reported; null (a FAIL row) when the docs have none or disagree. */
+    private BdsDocGen.Stamp protocolStamp(Path docs) {
+        try {
+            BdsDocGen.Stamp stamp = BdsDocGen.stamp(docs);
+            ctx.report.check(Report.Status.INFO, "Protocol", stamp.protocol() + " (" + stamp.minecraftVersion() + "), from BDS's protocol schemas");
+            return stamp;
+        } catch (IOException | RuntimeException e) {
+            ctx.report.check(Report.Status.FAIL, "Protocol", "BDS's protocol schemas: " + e.getMessage());
+            return null;
+        }
     }
 
     /** Starts the report of a run of {@code distribution} and checks where it may write. */
@@ -347,7 +361,16 @@ public final class Update {
         try {
             // Step 1 of docs/data-pipeline.md ("Updating for a new BDS build"): the Script API dump
             Path dumpLog = work.resolve("bds-dump.log");
-            Path docs = ScriptApiDump.run(ctx.root, server, dumpLog, ctx.timeout, ctx.port);
+            Path docs;
+            try {
+                docs = BdsDocGen.docs(server, cache, distribution.version(), work.resolve("bds-docgen.log"), ctx.timeout, ctx.port);
+            } catch (IOException e) {
+                // The one FAIL of the missing docgen output is the "BDS schema" row
+                System.out.println("BDS's documentation generator failed: " + e.getMessage());
+                docs = null;
+            }
+            BdsDocGen.Stamp stamp = docs == null ? null : protocolStamp(docs);
+            docs = ScriptApiDump.run(ctx.root, server, dumpLog, ctx.timeout, ctx.port, docs);
             scriptApi.scriptModules(distribution, docs, runs);
             runs.schema = scriptApi.schema(cache, distribution, docs);
             String[] json = ScriptApiDump.json(dumpLog);
@@ -364,6 +387,10 @@ public final class Update {
             // and the checks of the assumptions the library relies on
             captures.captures(server, work, dump, runs);
             protocol = runs.protocol;
+            if (stamp != null && runs.protocol != null && stamp.protocol() != runs.protocol) {
+                ctx.report.check(Report.Status.FAIL, "Protocol", "the captures speak protocol " + runs.protocol + ", BDS's protocol schemas say "
+                    + stamp.protocol() + " (" + stamp.minecraftVersion() + ")");
+            }
             if (runs.codecProtocol != null && runs.protocol != null) {
                 // The captures were decoded with another protocol's codec: BDS's own packet schemas say whether that is safe
                 ProtocolSchemaCheck.report(ctx.report, cache.resolve("docgen"), runs.codecProtocol, runs.protocol);

@@ -61,13 +61,15 @@ small synthetic fixtures; two golden files remain (`./gradlew :tools:test -Pupda
 Options: `--version`, `--channel preview`, `--keep-server`, `--cache DIR` (default `$PALETTER_BDS_CACHE`), `--report`,
 `--experiments a,b`. A run downloads BDS and:
 
-0. For a release build without captures, starts it once to read its protocol. A build that speaks the protocol of the
+0. For a release build without captures, reads its protocol from the stamps of its documentation generator's
+   protocol schemas (the docs step 1 uses). A build that speaks the protocol of the
    build a data version was imported from, and is newer, is a **hotfix** of it: the run is a history check against that
    build (`update --against`, [Every release build](#every-release-build)) and records the outcome in `builds.json`,
    identical (verified, listed in `builds.txt`) or kept as a gap. It never re-imports the version or becomes its import
    build: that build holds evidence the tests pin.
 
-1. Runs BDS's documentation generator (schema, script modules, potion effects) and the Script API dump
+1. Runs BDS's documentation generator (schema, script modules, potion effects; kept per build in the cache, `docgen/<build>`,
+   and reused) and the Script API dump
    (`data/addons/dump`), including the item variant names (`data/model/variant_names.txt`).
 2. Captures a vanilla world with the headless client, hashed and with sequential ids; every creative block id is checked
    against the computed state hash.

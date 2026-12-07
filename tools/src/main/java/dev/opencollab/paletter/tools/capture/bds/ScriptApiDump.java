@@ -32,13 +32,15 @@ public final class ScriptApiDump {
     /**
      * Runs the add-on; its console goes to {@code log}.
      *
-     * @return BDS's {@code docs} directory (still in the server), or null if the documentation generator failed
+     * @param docs the build's docgen output ({@link BdsDocGen#docs}), or null to generate it here
+     * @return BDS's {@code docs} directory ({@code docs}, or the one generated in the server), or null if the documentation generator failed
      */
-    public static Path run(Path root, Path server, Path log, int timeout, int port) throws IOException, InterruptedException {
-        Path docs = null;
+    public static Path run(Path root, Path server, Path log, int timeout, int port, Path docs) throws IOException, InterruptedException {
         List<String> effects;
         try {
-            docs = BdsDocGen.generate(server, log.resolveSibling("bds-docgen.log"), timeout, port);
+            if (docs == null) {
+                docs = BdsDocGen.generate(server, log.resolveSibling("bds-docgen.log"), timeout, port);
+            }
             effects = potionEffects(docs);
         } catch (IOException | RuntimeException e) {
             // The dump still runs: without the loot tables the add-on reports an error per effect, and tipped arrows stay unnamed

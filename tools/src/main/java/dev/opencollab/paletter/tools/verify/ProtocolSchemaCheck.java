@@ -3,6 +3,7 @@ package dev.opencollab.paletter.tools.verify;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.opencollab.paletter.tools.capture.bds.BdsDocGen;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -52,26 +53,9 @@ public final class ProtocolSchemaCheck {
         }
     }
 
-    /**
-     * The protocol stamped in a docgen tree, or -1 if the tree has no protocol schema. Read from {@code StartGamePacket.json}, else
-     * from the first stamped file of the directory: a tree whose packets were renamed is still found, and then fails the check.
-     */
+    /** The protocol stamped in a docgen tree ({@link BdsDocGen#stamp}), or -1 if the tree has no protocol schema. */
     static int protocolOf(Path docgen) throws IOException {
-        Path protocol = docgen.resolve(PROTOCOL_DIR);
-        if (!Files.isDirectory(protocol)) {
-            return -1;
-        }
-        List<Path> files = new ArrayList<>(List.of(protocol.resolve("StartGamePacket.json")));
-        try (Stream<Path> list = Files.list(protocol)) {
-            list.filter(file -> file.getFileName().toString().endsWith(".json")).sorted().forEach(files::add);
-        }
-        for (Path file : files) {
-            JsonElement stamp = Files.isRegularFile(file) ? read(file).get("x-protocol-version") : null;
-            if (stamp != null) {
-                return stamp.getAsInt();
-            }
-        }
-        return -1;
+        return Files.isDirectory(docgen.resolve(PROTOCOL_DIR)) ? BdsDocGen.stamp(docgen).protocol() : -1;
     }
 
     /** The cached docgen tree stamped with the protocol, or null. */

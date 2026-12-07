@@ -237,7 +237,7 @@ final class BdsCommands {
             java.time.Instant started = java.time.Instant.now();
             BdsRun run = bds.run(19297, 600, false);
             Path log = run.cache().resolve("runs").resolve("script-dump-" + build + ".log");
-            run.distribution().onServer(run.cache(), root(), server -> ScriptApiDump.run(root(), server, log, run.timeout(), run.port()));
+            run.distribution().onServer(run.cache(), root(), server -> ScriptApiDump.run(root(), server, log, run.timeout(), run.port(), null));
             System.out.println("Wrote " + ScriptApiDump.write(root(), log, build, BuildNumber.parse(build).dataVersion()));
             AddonRecord.recordWritten(root(), build, started);
             return 0;
