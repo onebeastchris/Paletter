@@ -117,12 +117,27 @@ public final class Rarity {
         return new Rarity(image, items).read(build);
     }
 
-    /** @return the item identifiers of a build's Script API dump ({@code data/bds/<build>/dump.json.gz}) */
+    /**
+     * @return the item identifiers of a build's Script API dump ({@code data/bds/<build>/dump.json.gz}): its items, and its
+     * blocks and their items, which the item registry has too
+     */
     public static Set<String> items(java.nio.file.Path buildData) throws java.io.IOException {
         try (java.io.Reader reader = new java.io.InputStreamReader(new java.util.zip.GZIPInputStream(
             java.nio.file.Files.newInputStream(buildData.resolve("dump.json.gz"))), StandardCharsets.UTF_8)) {
-            return new TreeSet<>(com.google.gson.JsonParser.parseReader(reader).getAsJsonObject().getAsJsonObject("items").keySet());
+            JsonObject dump = com.google.gson.JsonParser.parseReader(reader).getAsJsonObject();
+            Map<String, String> blockItems = new HashMap<>();
+            dump.getAsJsonObject("block_items").entrySet().forEach(e -> blockItems.put(e.getKey(), e.getValue().getAsString()));
+            return items(dump.getAsJsonObject("items").keySet(), dump.getAsJsonObject("block_states").keySet(), blockItems);
         }
+    }
+
+    /** @return the items, the blocks and the blocks' items, the identifiers the reader looks for */
+    public static Set<String> items(java.util.Collection<String> items, java.util.Collection<String> blocks, Map<String, String> blockItems) {
+        Set<String> all = new TreeSet<>(items);
+        all.addAll(blocks);
+        all.addAll(blockItems.keySet());
+        all.addAll(blockItems.values());
+        return all;
     }
 
     static long fnv(String text) {

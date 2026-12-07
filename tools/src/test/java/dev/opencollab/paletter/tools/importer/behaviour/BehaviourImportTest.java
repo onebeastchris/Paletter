@@ -319,6 +319,10 @@ class BehaviourImportTest {
              "enchanted": {"common": "rare", "uncommon": "rare", "rare": "epic"}, "enchantedExempt": ["minecraft:book"],
              "fixed": {"minecraft:head": "epic"}, "tagged": [{"item": "minecraft:banner", "tag": "Type", "int": 1, "rarity": "uncommon"}],
              "customDefault": "common"}""");
+        // The Script API dump of the build does not list the sword: the rarity comes from the binary all the same
+        try (var out = new java.util.zip.GZIPOutputStream(Files.newOutputStream(build.resolve("dump.json.gz")))) {
+            out.write("{\"items\": {\"minecraft:spear\": {}}}".getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        }
         BehaviourImport importer = new BehaviourImport(bundled());
         importer.rarity(bds);
         BehaviourStore store = BehaviourStore.read(new java.io.ByteArrayInputStream(bytes(importer.build())));

@@ -50,6 +50,14 @@ class RarityTest {
     }
 
     @Test
+    void looksForTheItemsBlocksAndBlockItemsOfTheDump() {
+        // A block's item is in the item registry, not among the dump's items: acacia_double_slab is one
+        assertEquals(Set.of("minecraft:stick", "minecraft:acacia_double_slab", "minecraft:acacia_slab", "minecraft:stone"),
+            Rarity.items(List.of("minecraft:stick"), List.of("minecraft:stone", "minecraft:acacia_double_slab"),
+                Map.of("minecraft:acacia_double_slab", "minecraft:acacia_slab")));
+    }
+
+    @Test
     void failsWithoutThePattern() {
         // A binary without name statics: the first step fails, nothing is guessed
         Image image = new Image(ImageTest.elf());

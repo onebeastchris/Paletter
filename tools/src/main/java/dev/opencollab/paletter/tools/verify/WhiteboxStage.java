@@ -64,8 +64,8 @@ public final class WhiteboxStage {
     }
 
     /**
-     * The rarity of every item ({@code rarity.json}), read from the build's Windows binary with the items of its Script API
-     * dump. Whatever goes wrong is a FAIL row and nothing is written: the behaviour import then has no rarity of this build.
+     * The rarity of every item ({@code rarity.json}), read from the build's Windows binary with the items and blocks of its
+     * Script API dump ({@link Rarity#items}). Whatever goes wrong is a FAIL row and nothing is written: the behaviour import then has no rarity of this build.
      */
     public void rarity(Path cache, BdsDistribution distribution, Set<String> items) {
         String build = distribution.version();
