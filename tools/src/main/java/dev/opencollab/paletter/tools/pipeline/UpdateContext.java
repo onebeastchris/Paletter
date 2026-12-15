@@ -327,20 +327,23 @@ public final class UpdateContext {
     }
 
     /**
-     * The bundled version a build belongs to, null if it is of a new one: see {@link #bundledName(List, int, String)}.
+     * The bundled version a build belongs to, null if it is of a new one: see
+     * {@link #bundledName(List, int, String, boolean)}.
      */
     public String bundledName(int protocol, String build) throws IOException {
-        return bundledName(Importer.readIndex(resources), protocol, build);
+        return bundledName(Importer.readIndex(resources), protocol, build, preview);
     }
 
     /**
      * The bundled version whose protocol window holds a build's protocol: the newest one not newer than it, as the library
      * serves it ({@code 1.26.45.1} is served {@code 26.40}, not the version of the next protocol). Past the newest version
      * the window is open, so a build there belongs to it only if it is of its line; else it is of a new version (null).
+     * The release of a bundled preview is of a new version too, even with the same data: importing it replaces the preview.
      *
      * @param index the bundled versions, by protocol
+     * @param preview whether the build is a preview
      */
-    static String bundledName(List<Importer.IndexEntry> index, int protocol, String build) {
+    static String bundledName(List<Importer.IndexEntry> index, int protocol, String build, boolean preview) {
         Importer.IndexEntry holder = null;
         for (Importer.IndexEntry entry : index) {
             if (entry.protocol() <= protocol) {
@@ -351,7 +354,11 @@ public final class UpdateContext {
             return null;
         }
         boolean newest = holder == index.get(index.size() - 1);
-        if (newest && holder.protocol() != protocol && !(BuildNumber.isBuild(build) && BuildNumber.parse(build).inLine(holder.name()))) {
+        boolean inLine = BuildNumber.isBuild(build) && BuildNumber.parse(build).inLine(holder.name());
+        if (newest && holder.protocol() != protocol && !inLine) {
+            return null;
+        }
+        if (holder.preview() && !preview && inLine) {
             return null;
         }
         return holder.name();

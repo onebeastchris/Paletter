@@ -58,15 +58,18 @@ class UpdateTest {
     void aBuildBelongsToTheVersionWhoseProtocolWindowHoldsIt() {
         List<Importer.IndexEntry> index = List.of(new Importer.IndexEntry("26.30", 1001, false), new Importer.IndexEntry("26.40", 2168, false),
             new Importer.IndexEntry("26.50", 2193, false), new Importer.IndexEntry("26.60", 2225, false), new Importer.IndexEntry("26.70", 2259, true));
-        assertEquals("26.40", UpdateContext.bundledName(index, 2168, "1.26.40.1"));
+        assertEquals("26.40", UpdateContext.bundledName(index, 2168, "1.26.40.1", false));
         // A hotfix with a protocol of its own: its release, not the version of the next protocol
-        assertEquals("26.40", UpdateContext.bundledName(index, 2180, "1.26.45.1"));
-        assertEquals("26.60", UpdateContext.bundledName(index, 2230, "1.26.66.1"));
-        assertEquals("26.70", UpdateContext.bundledName(index, 2259, "1.26.70.26"));
+        assertEquals("26.40", UpdateContext.bundledName(index, 2180, "1.26.45.1", false));
+        assertEquals("26.60", UpdateContext.bundledName(index, 2230, "1.26.66.1", false));
+        assertEquals("26.70", UpdateContext.bundledName(index, 2259, "1.26.70.26", true));
         // Past the newest version: its line, else a new version
-        assertEquals("26.70", UpdateContext.bundledName(index, 2262, "1.26.70.27"));
-        assertEquals(null, UpdateContext.bundledName(index, 2290, "1.26.80.20"));
-        assertEquals(null, UpdateContext.bundledName(index, 900, "1.26.20.1"));
+        assertEquals("26.70", UpdateContext.bundledName(index, 2262, "1.26.70.27", true));
+        assertEquals(null, UpdateContext.bundledName(index, 2290, "1.26.80.20", true));
+        assertEquals(null, UpdateContext.bundledName(index, 900, "1.26.20.1", false));
+        // The release of the bundled preview, same protocol or not: imported as a new version, which drops the preview
+        assertEquals(null, UpdateContext.bundledName(index, 2259, "1.26.70.3", false));
+        assertEquals(null, UpdateContext.bundledName(index, 2262, "1.26.70.3", false));
     }
 
     @Test
