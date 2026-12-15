@@ -318,6 +318,24 @@ class SchemaTest {
     }
 
     @Test
+    void aMemberOfTheFreeKeysIsAddedBelowEveryFreeKeyOfTheModel() {
+        Schema schema = Schema.of(JsonParser.parseString("""
+            {"bdsVersion": "1.26.99.1", "formats": {"block": ["1.26.60"]}, "block": {"minecraft:mat": [{"formats": ["1.26.60"],
+              "root": {"types": ["object"]}, "fields": {"{}": {"types": ["string", "object"]}, "{}.texture": {"types": ["string"]},
+                "{}.tint": {"types": ["boolean"], "default": false}, "{}.gone": {"types": ["boolean"], "deprecated": true}}}]}}""")
+            .getAsJsonObject());
+        Component docs = new Component("block:minecraft:mat", "block", "component", "minecraft:mat", "active", "", "p", null, List.of(), List.of(),
+            List.of(field("*", "object", "docs"), field("*.texture", "string", "docs"), field("up", "object", "docs"), field("up.texture", "string", "docs")),
+            List.of());
+        Component mat = schema.apply(new Model("s", "c", "l", java.util.Map.of(), List.of(docs), List.of())).component("block:minecraft:mat");
+
+        assertEquals(List.of("*", "*.texture", "up", "up.texture", "*.tint", "up.tint"), mat.fields().stream().map(Field::path).toList());
+        assertEquals("[boolean]", mat.field("up.tint").types().toString());
+        assertFalse(mat.field("up.tint").defaultValue().getAsBoolean());
+        assertTrue(mat.field("*.tint").doc().startsWith("(bds-schema 1.26.99.1) "));
+    }
+
+    @Test
     void theSchemaComesBeforeTheDocs() throws IOException {
         Schema schema = Schema.of(extract());
         Model merged = schema.apply(docsModel());

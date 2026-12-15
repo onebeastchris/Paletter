@@ -21,7 +21,7 @@ class BdsErrataTest {
     @Test
     void theDocsTypeStaysMarkedRefusedSoBdsIsAskedAgain() {
         JsonObject model = JsonParser.parseString(MODEL).getAsJsonObject();
-        BdsErrata.apply(model, FEEDBACK, new JsonObject());
+        BdsErrata.apply(model, FEEDBACK);
         assertEquals("[{\"type\":\"object\"},{\"type\":\"string\",\"label\":\"" + BdsErrata.REFUSED + "\"}]", types(model, 0));
         assertEquals("[{\"type\":\"object\"},{\"type\":\"array\",\"items\":{\"type\":\"object\"}}]", types(model, 1),
             "the docs had an object: the list stays, second");
@@ -30,7 +30,7 @@ class BdsErrataTest {
     @Test
     void expectedAnArrayPutsAListOfTheDocumentedElementsFirst() {
         JsonObject model = JsonParser.parseString(MODEL).getAsJsonObject();
-        BdsErrata.apply(model, FEEDBACK, new JsonObject());
+        BdsErrata.apply(model, FEEDBACK);
         assertEquals("[{\"type\":\"array\",\"items\":{\"type\":\"string\"}},{\"type\":\"string\"}]", types(model, 2), "the docs' scalar");
         assertEquals("[{\"type\":\"array\",\"items\":{\"type\":\"string\"}},{\"type\":\"object\"}]", types(model, 3), "the default's elements");
         assertEquals("[{\"type\":\"array\",\"items\":{\"type\":\"any\"}},{\"type\":\"object\"}]", types(model, 4), "nothing says which");

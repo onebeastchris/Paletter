@@ -316,6 +316,9 @@
   "noDefaults": [
     "block:minecraft:collision_box:[].min",
     "block:minecraft:collision_box:[].max",
+    "block:minecraft:geometry:n_way_visual_rotation.x",
+    "block:minecraft:geometry:n_way_visual_rotation.y",
+    "block:minecraft:geometry:n_way_visual_rotation.z",
     "item:description:category"
   ],
   "since": "1.0.0"

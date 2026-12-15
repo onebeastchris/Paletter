@@ -28,7 +28,7 @@ class RecaptureAssembleTest {
             Files.writeString(root.resolve("data/bds").resolve(build).resolve("only-committed.txt"), "stays");
         }
         Path model = Files.createDirectories(root.resolve("data/model"));
-        for (String file : List.of("fixtures.json", "components.json", "bds-feedback.json", "bds-keys.json", "mappings.json")) {
+        for (String file : List.of("fixtures.json", "components.json", "bds-feedback.json", "mappings.json")) {
             Files.writeString(model.resolve(file), "{}");
         }
     }

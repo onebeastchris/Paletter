@@ -28,7 +28,7 @@ report (`data/bds/<build>/addons.json`): recapture it.
 
 `bds-data.yml` captures new builds daily ([The daily check](data-pipeline.md#the-daily-check)). New data becomes a pull
 request from `bds-data/<channel>`; a failure becomes an issue. If the patch changes an add-on input (`components.json`,
-`fixtures.json`, `bds-feedback.json`, `bds-keys.json`) the pull request says so: label it `recapture` before merging
+`fixtures.json`, `bds-feedback.json`) the pull request says so: label it `recapture` before merging
 (section b).
 
 Reviewing the pull request:

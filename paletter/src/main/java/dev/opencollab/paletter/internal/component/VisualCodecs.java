@@ -306,7 +306,7 @@ public final class VisualCodecs {
     public static void materialInstancesInline(@NonNull Ops ops, @Nullable EmbeddedVisual c, EmbeddedVisual.@NonNull Builder b) {
         if (!ops.decoding()) {
             faces(c.materialInstances()).forEach((face, instance) -> {
-                if (Boolean.TRUE.equals(instance.alphaMaskedTint())) {
+                if (instance.alphaMaskedTint()) {
                     ops.ctx().changed(EmbeddedVisual.NAME, "material instance " + face + " alpha_masked_tint is sent as 0; no capture shows BDS sending it");
                 }
             });
@@ -374,7 +374,7 @@ public final class VisualCodecs {
                     int packed = SUPPORTS_TEXTURE_VARIATIONS_BIT
                         | (instance.faceDimming() == null || instance.faceDimming() ? FACE_DIMMING_BIT : 0)
                         | (instance.isotropic() ? RANDOMIZE_UV_ROTATION_BIT : 0)
-                        | (Boolean.TRUE.equals(instance.alphaMaskedTint()) ? ALPHA_MASKED_TINT_BIT : 0);
+                        | (instance.alphaMaskedTint() ? ALPHA_MASKED_TINT_BIT : 0);
                     materials.putCompound(face, NbtMap.builder()
                         .putFloat("ambient_occlusion", instance.ambientOcclusion() == null ? 1f : instance.ambientOcclusion())
                         .putByte("packed_bools", (byte) packed)
@@ -435,7 +435,7 @@ public final class VisualCodecs {
             .ambientOcclusion(material.getFloat("ambient_occlusion"))
             .faceDimming(faceDimming)
             .isotropic(isotropic)
-            .alphaMaskedTint(alphaMaskedTint ? Boolean.TRUE : null)
+            .alphaMaskedTint(alphaMaskedTint)
             .renderMethod(MaterialInstances.RenderMethod.of(material.getString("render_method")))
             .texture(material.getString("texture"))
             .tintMethod(material.getString("tint_method"))

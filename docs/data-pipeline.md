@@ -108,7 +108,7 @@ zips; a zip that can no longer be downloaded freezes its build (`builds record -
 ### Full recapture
 
 The spec add-on is generated from the model, so when an add-on input changes (`components.json`, `fixtures.json`,
-`bds-feedback.json`, `bds-keys.json`) every kept build has to be captured again. `recapture.yml` does that, started by
+`bds-feedback.json`) every kept build has to be captured again. `recapture.yml` does that, started by
 hand (Actions > Recapture, `builds` and `dry-run` to rehearse one leg) or by the `recapture` label on a pull request:
 
 1. `plan`: every kept release build and the newest preview with captures; frozen builds are skipped. A preview is

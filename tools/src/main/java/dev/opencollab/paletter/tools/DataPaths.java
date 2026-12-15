@@ -18,7 +18,7 @@ public final class DataPaths {
      * every kept build answer for an add-on that is no longer the current one.
      */
     public static final List<String> ADDON_INPUTS = List.of("data/model/bds-feedback.json", "data/model/fixtures.json",
-        "data/model/components.json", "data/model/bds-keys.json");
+        "data/model/components.json");
 
     private DataPaths() {
     }

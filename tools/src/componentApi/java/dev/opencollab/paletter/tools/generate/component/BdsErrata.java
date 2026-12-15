@@ -21,9 +21,6 @@ import java.util.List;
  *     type ({@code connected_faces}, a string; {@code allowed_faces}, an object) adds a list and puts it first: of the
  *     field's scalar type, else of the type of its documented default list's elements, else (an empty default list) of
  *     any type.</li>
- *     <li><b>Keys from the key probe</b> ({@code bds-keys.json}): each key BDS accepted becomes a field with the types it
- *     accepted, the values it accepted as examples and the format version its own texts name, and the BDS build in its doc
- *     text.</li>
  * </ul>
  */
 public final class BdsErrata {
@@ -36,15 +33,12 @@ public final class BdsErrata {
     /**
      * @param model the root of {@code components.json}; its components are changed in place
      */
-    public static void apply(JsonObject model, JsonObject feedback, JsonObject keys) {
+    public static void apply(JsonObject model, JsonObject feedback) {
         for (JsonElement e : model.getAsJsonArray("components")) {
             JsonObject component = e.getAsJsonObject();
             String id = component.get("id").getAsString();
             if (feedback.has(id)) {
                 types(component, feedback.getAsJsonObject(id));
-            }
-            if (keys.has("components") && keys.getAsJsonObject("components").has(id)) {
-                keys(component, keys.getAsJsonObject("components").getAsJsonObject(id), keys.get("bdsVersion").getAsString());
             }
         }
     }
@@ -111,29 +105,6 @@ public final class BdsErrata {
 
     private static boolean isObject(JsonObject type) {
         return type.get("type").getAsString().equals("object") || type.get("type").getAsString().equals("map");
-    }
-
-    private static void keys(JsonObject component, JsonObject found, String bdsVersion) {
-        for (var key : found.getAsJsonObject("accepted").entrySet()) {
-            if (field(component, key.getKey()) != null) {
-                continue;
-            }
-            JsonObject accepted = key.getValue().getAsJsonObject();
-            JsonObject field = new JsonObject();
-            field.addProperty("path", key.getKey());
-            JsonArray types = new JsonArray();
-            accepted.getAsJsonArray("types").forEach(t -> types.add(ModelFields.parseType(t.getAsString())));
-            field.add("types", types);
-            field.addProperty("required", false);
-            field.add("enumValues", new JsonArray());
-            if (accepted.has("minFormatVersion")) {
-                field.addProperty("minFormatVersion", accepted.get("minFormatVersion").getAsString());
-            }
-            field.add("examples", accepted.has("examples") ? accepted.get("examples") : new JsonArray());
-            field.addProperty("doc", "(bds-schema " + bdsVersion + ") BDS accepts this key; the creator docs do not list it."
-                + (accepted.has("minFormatVersion") ? " BDS names the format version " + accepted.get("minFormatVersion").getAsString() + " for it." : ""));
-            component.getAsJsonArray("fields").add(field);
-        }
     }
 
     private static JsonObject field(JsonObject component, String path) {

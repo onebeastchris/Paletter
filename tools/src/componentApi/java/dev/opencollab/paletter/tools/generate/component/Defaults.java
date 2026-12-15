@@ -65,7 +65,7 @@ final class Defaults {
                 continue;
             }
             if (hand.listed("noDefaults", c.id + ":" + f.path)) {
-                f.defaultNote = "The docs give the default " + render(d) + "; unset, BDS behaves differently (see api.json noDefaults).";
+                f.defaultNote = "The docs give the default " + render(d) + ", which is not filled in: the field stays unset (see api.json noDefaults).";
                 continue;
             }
             if (f.otherForm != null) {

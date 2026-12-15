@@ -84,7 +84,7 @@ public final class SpecCapture {
      * {@code update} leg never takes the fallback: {@code SpecStage} fails a run that extracted no schema.
      */
     static Fixtures fixtures(Path modelDir, String build, Schema runSchema) throws IOException {
-        Fixtures fixtures = Fixtures.read(modelDir).forBuild(build);
+        Fixtures fixtures = Fixtures.read(modelDir);
         return runSchema == null ? fixtures.withNewestSchema(build) : fixtures.withSchema(runSchema);
     }
 

@@ -581,15 +581,26 @@ public final class Schema {
     }
 
     /**
-     * Adds the members the schema has and the model lacks, below a field the model has (or one just added). Not the elements of
-     * lists and maps ({@code a[]}, {@code a{}}: the model keeps their enum values and element type on the list or map itself,
-     * and spells the members of free keys its own way), and not deprecated members.
+     * Adds the members the schema has and the model lacks, below a field the model has (or one just added). A member of the
+     * component's own free keys ({@code {}.x}) is added below every free key the model spells ({@code *.x}, {@code up.x}). Not
+     * the elements of lists and maps ({@code a[]}, {@code a{}}: the model keeps their enum values and element type on the list or
+     * map itself), and not deprecated members.
      */
     private void addMissing(List<Field> into, JsonObject definition) {
         JsonObject fields = definition.getAsJsonObject("fields");
         Set<String> known = new LinkedHashSet<>(into.stream().map(Field::path).toList());
+        List<String> freeKeys = fields.has("{}") ? known.stream().filter(p -> p.indexOf('.') < 0 && !fields.has(p)).toList() : List.of();
         for (String path : fields.keySet()) {
             JsonObject node = fields.getAsJsonObject(path);
+            if (path.startsWith("{}.") && path.indexOf('.', 3) < 0 && !path.endsWith("[]") && !path.endsWith("{}") && !node.has("deprecated")) {
+                for (String key : freeKeys) {
+                    String member = key + path.substring(2);
+                    if (known.add(member)) {
+                        into.add(added(member, node, path, fields));
+                    }
+                }
+                continue;
+            }
             int dot = path.lastIndexOf('.');
             String parent = dot < 0 ? "" : path.substring(0, dot);
             // [] is the component's own list (the boxes of collision_box)
@@ -597,12 +608,17 @@ public final class Schema {
             if (known.contains(path) || path.endsWith("[]") || path.contains("{}") || node.has("deprecated") || !parentKnown) {
                 continue;
             }
-            Range range = node.has("minimum") || node.has("maximum")
-                ? new Range(bound(node, "minimum"), bound(node, "maximum"), source() + "limits") : null;
-            into.add(new Field(path, types(node, path, fields), node.has("default") ? node.get("default") : null, node.has("required"),
-                enumValues(node, path, fields), range, null, List.of(), source() + "BDS accepts this key; the creator docs do not list it."));
+            into.add(added(path, node, path, fields));
             known.add(path);
         }
+    }
+
+    /** The field of a schema node the docs do not list. */
+    private Field added(String path, JsonObject node, String schemaPath, JsonObject fields) {
+        Range range = node.has("minimum") || node.has("maximum")
+            ? new Range(bound(node, "minimum"), bound(node, "maximum"), source() + "limits") : null;
+        return new Field(path, types(node, schemaPath, fields), node.has("default") ? node.get("default") : null, node.has("required"),
+            enumValues(node, schemaPath, fields), range, null, List.of(), source() + "BDS accepts this key; the creator docs do not list it.");
     }
 
     private static List<JsonElement> enumValues(JsonObject node, String path, JsonObject fields) {
