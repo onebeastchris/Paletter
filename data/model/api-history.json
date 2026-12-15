@@ -521,7 +521,7 @@
       "name": "entityStorage",
       "wire": [],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:chest_obstruction:obstruction_rule": {
       "name": "obstructionRule",
@@ -1185,7 +1185,7 @@
         "minecraft:material_instances.materials.*.tint_method"
       ],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:material_instances:*.ambient_occlusion": {
       "name": "ambientOcclusion",
@@ -1257,7 +1257,7 @@
         "minecraft:material_instances.materials.down.tint_method"
       ],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:material_instances:down.ambient_occlusion": {
       "name": "ambientOcclusion",
@@ -1329,7 +1329,7 @@
         "minecraft:material_instances.materials.east.tint_method"
       ],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:material_instances:east.ambient_occlusion": {
       "name": "ambientOcclusion",
@@ -1401,7 +1401,7 @@
         "minecraft:material_instances.materials.north.tint_method"
       ],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:material_instances:north.ambient_occlusion": {
       "name": "ambientOcclusion",
@@ -1473,7 +1473,7 @@
         "minecraft:material_instances.materials.south.tint_method"
       ],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:material_instances:south.ambient_occlusion": {
       "name": "ambientOcclusion",
@@ -1545,7 +1545,7 @@
         "minecraft:material_instances.materials.up.tint_method"
       ],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:material_instances:up.ambient_occlusion": {
       "name": "ambientOcclusion",
@@ -1617,7 +1617,7 @@
         "minecraft:material_instances.materials.west.tint_method"
       ],
       "type": "boolean",
-      "nullable": true
+      "default": false
     },
     "block:minecraft:material_instances:west.ambient_occlusion": {
       "name": "ambientOcclusion",
