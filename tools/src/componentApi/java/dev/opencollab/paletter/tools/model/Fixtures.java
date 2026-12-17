@@ -25,6 +25,9 @@ import java.util.Map;
  */
 public final class Fixtures {
     public final JsonObject json;
+    /** The start of the docs text of a field only an erratum names. */
+    static final String ERRATUM = "(erratum) ";
+
     public final String formatVersion;
     public final JsonObject filler;
 
@@ -361,13 +364,13 @@ public final class Fixtures {
 
     /**
      * The model every tool works from (the add-on generator, the mapping inference and the component API generator): the docs
-     * with the errata applied. Types, forms and fields are only ever added. First the hand written errata: an erratum's
-     * types come first (they are what BDS takes), the documented ones stay after them (each capture asks BDS again), a field
+     * with the errata applied. First the hand written errata: an erratum's
+     * types come first (they are what BDS takes), the documented ones stay after them, a field
      * an erratum makes a string gets the values its docs text lists ({@link DocValues}; the docs parser skips them where the
      * docs call the field a boolean), and a field only an erratum names gets its reason as docs text
      * ({@code (erratum) ...}). Then what BDS said ({@link BdsErrata}: the types its content log demands). Last and
-     * first in precedence, BDS's own schema ({@link Schema#apply}): the enum values, limits and required of every field it has,
-     * and the fields and components the docs lack. So the order of precedence is schema, feedback, errata, docs.
+     * first in precedence, BDS's own schema ({@link Schema#apply}): it decides the fields, types, required, values and limits of every
+     * component it has. So the order of precedence is schema, feedback, errata, docs.
      */
     public Model apply(Model model) {
         Map<String, Component> components = new LinkedHashMap<>();
@@ -402,7 +405,7 @@ public final class Fixtures {
                         throw new IllegalStateException("Erratum of " + id + " names " + path + ", whose parent is no field of the component: "
                             + "a mistyped path would add a new field instead of correcting one");
                     }
-                    fields.add(new Field(path, types, null, false, List.of(), null, null, List.of(), "(erratum) " + erratum.get("why").getAsString()));
+                    fields.add(new Field(path, types, null, false, List.of(), null, null, List.of(), ERRATUM + erratum.get("why").getAsString()));
                 } else {
                     List<JType> merged = new ArrayList<>(types);
                     existing.types().stream().filter(t -> merged.stream().noneMatch(m -> m.toString().equals(t.toString()))).forEach(merged::add);

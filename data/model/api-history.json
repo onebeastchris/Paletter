@@ -147,6 +147,7 @@
     "block:minecraft:connection_rule:accepts_connections_from": "AcceptsConnectionsFrom",
     "block:minecraft:connection_rule:enabled_directions": "EnabledDirections",
     "block:minecraft:destruction_particles:tint_method": "TintMethod",
+    "block:minecraft:flammable:lava_flammable": "LavaFlammable",
     "block:minecraft:instrument_sound:down": "Down",
     "block:minecraft:instrument_sound:up": "Up",
     "block:minecraft:liquid_detection:detection_rules[].liquid_type": "LiquidType",
@@ -198,6 +199,8 @@
     "block:minecraft:destruction_particles:tint_method=grass": "GRASS",
     "block:minecraft:destruction_particles:tint_method=none": "NONE",
     "block:minecraft:destruction_particles:tint_method=water": "WATER",
+    "block:minecraft:flammable:lava_flammable=always": "ALWAYS",
+    "block:minecraft:flammable:lava_flammable=never": "NEVER",
     "block:minecraft:instrument_sound:down=note.banjo": "NOTE_BANJO",
     "block:minecraft:instrument_sound:down=note.bassattack": "NOTE_BASSATTACK",
     "block:minecraft:instrument_sound:down=note.bd": "NOTE_BD",
@@ -864,8 +867,8 @@
     "block:minecraft:flammable:lava_flammable": {
       "name": "lavaFlammable",
       "wire": [],
-      "type": "boolean",
-      "default": false
+      "type": "enum:LavaFlammable",
+      "default": "never"
     },
     "block:minecraft:geometry:bone_visibility": {
       "name": "boneVisibility",
@@ -1233,7 +1236,7 @@
         "minecraft:material_instances.materials.*.tint_method"
       ],
       "type": "string",
-      "nullable": true
+      "default": "none"
     },
     "block:minecraft:material_instances:down": {
       "name": "down",
@@ -1305,7 +1308,7 @@
         "minecraft:material_instances.materials.down.tint_method"
       ],
       "type": "string",
-      "nullable": true
+      "default": "none"
     },
     "block:minecraft:material_instances:east": {
       "name": "east",
@@ -1377,7 +1380,7 @@
         "minecraft:material_instances.materials.east.tint_method"
       ],
       "type": "string",
-      "nullable": true
+      "default": "none"
     },
     "block:minecraft:material_instances:north": {
       "name": "north",
@@ -1449,7 +1452,7 @@
         "minecraft:material_instances.materials.north.tint_method"
       ],
       "type": "string",
-      "nullable": true
+      "default": "none"
     },
     "block:minecraft:material_instances:south": {
       "name": "south",
@@ -1521,7 +1524,7 @@
         "minecraft:material_instances.materials.south.tint_method"
       ],
       "type": "string",
-      "nullable": true
+      "default": "none"
     },
     "block:minecraft:material_instances:up": {
       "name": "up",
@@ -1593,7 +1596,7 @@
         "minecraft:material_instances.materials.up.tint_method"
       ],
       "type": "string",
-      "nullable": true
+      "default": "none"
     },
     "block:minecraft:material_instances:west": {
       "name": "west",
@@ -1665,7 +1668,7 @@
         "minecraft:material_instances.materials.west.tint_method"
       ],
       "type": "string",
-      "nullable": true
+      "default": "none"
     },
     "block:minecraft:movable:movement_type": {
       "name": "movementType",
@@ -3304,7 +3307,7 @@
         "minecraft:use_modifiers.start_using"
       ],
       "type": "enum:StartUsing",
-      "nullable": true
+      "default": "if_first"
     },
     "item:minecraft:use_modifiers:use_duration": {
       "name": "useDuration",

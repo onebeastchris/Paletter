@@ -384,7 +384,7 @@ public final class Schema {
     /**
      * What BDS says about a field: the schema's facts, then the content log's, except those of a family the schema covers
      * (the log's {@code range} next to the schema's {@code min} is the same kind of fact). The log's {@code required} stays: a field
-     * is required when the schema, the log or the docs say so. Where the log disagrees with the schema, see {@link #disputed}.
+     * is required when the schema or the log says so. Where the log disagrees with the schema, see {@link #disputed}.
      */
     public List<String> facts(String component, String path, List<String> feedback) {
         JsonObject definition = definition(component);
@@ -489,9 +489,11 @@ public final class Schema {
     // Merge
 
     /**
-     * The model with the schema's facts: the enum values, limits and required of every field the schema has (also those the
-     * docs call something else), the schema's types where the docs lack them, the fields only the schema knows and the
-     * components only the schema knows (not the deprecated ones). Types, forms and fields are only ever added.
+     * The model with the structure of the schema: its fields, types, forms, required, enum values and limits, and the components
+     * only it knows (not the deprecated ones). A documented field, type or form that no stable format of the component has is
+     * left out; one that only another format has stays ({@code min} and {@code max} of {@code collision_box}). What the schema does
+     * not say stays as documented: components it does not have or calls deprecated, the free keys a map is documented with, format
+     * versions, examples and text.
      */
     public Model apply(Model model) {
         if (this == NONE) {
@@ -500,7 +502,7 @@ public final class Schema {
         List<Component> components = new ArrayList<>();
         for (Component c : model.components()) {
             JsonObject definition = definition(c.id());
-            components.add(definition == null ? c : merge(c, definition));
+            components.add(definition == null ? c : merge(documented(c, definition), definition));
         }
         for (String kind : List.of("item", "block", "trait")) {
             if (!json.has(kind)) {
@@ -544,6 +546,44 @@ public final class Schema {
         return List.of(String.join(" ", words));
     }
 
+    /** The definitions of a component in the stable formats; those of beta for a component that has no other. */
+    private List<JsonObject> definitions(String id) {
+        List<JsonObject> all = json.getAsJsonObject(kind(id)).getAsJsonArray(name(id)).asList().stream().map(JsonElement::getAsJsonObject).toList();
+        List<JsonObject> stable = all.stream()
+            .filter(d -> d.getAsJsonArray("formats").asList().stream().anyMatch(f -> !f.getAsString().equals("beta"))).toList();
+        return stable.isEmpty() ? all : stable;
+    }
+
+    /** The documented component without the fields, types and forms that none of its stable formats has ({@link #apply}). */
+    private Component documented(Component c, JsonObject definition) {
+        if (definition.getAsJsonObject("root").has("deprecated")) {
+            return c;
+        }
+        List<JsonObject> definitions = definitions(c.id());
+        List<Field> fields = new ArrayList<>();
+        for (Field f : c.fields()) {
+            boolean freeKey = f.path().indexOf('.') < 0 && definitions.stream().anyMatch(d -> d.getAsJsonObject("fields").has("{}"));
+            if (freeKey || f.doc().startsWith(Fixtures.ERRATUM) || definitions.stream().anyMatch(d -> key(d, f.path()) != null)) {
+                fields.add(new Field(f.path(), taken(f.types(), definitions, f.path()), f.defaultValue(), f.required(), f.enumValues(), f.range(),
+                    f.minFormatVersion(), f.examples(), f.doc()));
+            }
+        }
+        return new Component(c.id(), c.kind(), c.category(), c.name(), c.status(), c.doc(), c.page(), c.minFormatVersion(), c.experiments(),
+            taken(c.forms(), definitions, ""), fields, c.notes());
+    }
+
+    /** The types the schema lists at a path in any of the definitions, by kind; all of them where it lists none. */
+    private static List<JType> taken(List<JType> types, List<JsonObject> definitions, String path) {
+        Set<String> kinds = new LinkedHashSet<>();
+        for (JsonObject definition : definitions) {
+            JsonObject node = node(definition, path);
+            if (node != null) {
+                types(node, key(definition, path), definition.getAsJsonObject("fields")).forEach(t -> kinds.add(kindOf(t)));
+            }
+        }
+        return kinds.isEmpty() ? types : types.stream().filter(t -> kinds.contains(kindOf(t))).toList();
+    }
+
     private Component merge(Component c, JsonObject definition) {
         JsonObject fields = definition.getAsJsonObject("fields");
         List<Field> merged = new ArrayList<>();
@@ -567,7 +607,7 @@ public final class Schema {
         List<JType> schemaTypes = types(node, path, fields);
         List<JType> types = new ArrayList<>(f.types());
         List<JType> added = schemaTypes.stream().filter(t -> types.stream().noneMatch(e -> kindOf(e).equals(kindOf(t)))).toList();
-        // BDS takes none of the documented types: what it takes comes first
+        // This format takes none of the types kept for another one: what it takes comes first
         boolean refused = !f.types().isEmpty() && !schemaTypes.isEmpty() && schemaTypes.stream().noneMatch(t -> kindOf(t).equals(kindOf(f.types().get(0))));
         types.addAll(refused ? 0 : types.size(), added);
         List<JsonElement> enums = enumValues(node, path, fields);
@@ -575,9 +615,19 @@ public final class Schema {
             ? new Range(node.has("minimum") ? bound(node, "minimum") : f.range() == null ? null : f.range().min(),
                 node.has("maximum") ? bound(node, "maximum") : f.range() == null ? null : f.range().max(), source() + "limits")
             : f.range();
-        // Required when the schema, the log (a fact, read by the generator) or the docs say so
-        return new Field(f.path(), types, f.defaultValue(), f.required() || node.has("required"), enums.isEmpty() ? f.enumValues() : enums, range,
+        // Required when the schema or the log (a fact, read by the generator) says so
+        return new Field(f.path(), types, defaultValue(f, node), node.has("required"), enums.isEmpty() ? f.enumValues() : enums, range,
             f.minFormatVersion(), f.examples(), f.doc());
+    }
+
+    /**
+     * The documented default, or the schema's where that says otherwise ({@code max_stack_size}: 64, BDS 1). A default only the schema
+     * has is not added: most are {@code ""}, which is "not set", and the add-on leaves a field with a default out of its base.
+     */
+    private static JsonElement defaultValue(Field f, JsonObject node) {
+        JsonElement bds = node.get("default");
+        boolean unset = bds == null || bds.isJsonPrimitive() && bds.getAsString().isEmpty();
+        return f.defaultValue() == null || unset || bds.equals(f.defaultValue()) ? f.defaultValue() : bds;
     }
 
     /**
@@ -676,19 +726,6 @@ public final class Schema {
 
     // ---------------------------------------------------------------------------------------------------------------
     // Reports
-
-    /** The fields of the model the schema's component does not have: stale docs (or older formats the schema no longer describes). */
-    public List<String> stale(Model model) {
-        List<String> stale = new ArrayList<>();
-        for (Component c : model.components()) {
-            JsonObject definition = definition(c.id());
-            if (definition != null) {
-                c.fields().stream().filter(f -> node(definition, f.path()) == null && !f.doc().startsWith(source()))
-                    .forEach(f -> stale.add(c.id() + " " + f.path()));
-            }
-        }
-        return stale;
-    }
 
     /** What changed from one schema to the next (components and fields added, removed or with other facts, formats), one line each. */
     public static List<String> diff(Schema before, Schema after) {

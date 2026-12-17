@@ -175,7 +175,9 @@ The custom item and block API mirrors the add-on components, built only from the
 ```
 
 - **Docs**: `DocsParser` reads the creator docs at a pinned commit into `components.json`; BDS's own JSON schema
-  (`SchemaExtract`) is merged in by `Fixtures#apply` (schema, then content log feedback, then errata, then docs).
+  (`SchemaExtract`) is merged in by `Fixtures#apply` (schema, then content log feedback, then errata, then docs). The schema
+  decides the fields, types, forms and required of every component it has; a documented one that no stable format has is left
+  out. The docs alone give format versions, examples, text, and the definition around the components.
 - **Variants**: the spec add-on has per component a control, a base and one variant per field value (limits and one
   past, enum values and an invalid one, samples from `fixtures.json`). `capture spec` and `infer` repeat until
   `bds-feedback.json` stops changing. Every content log line must name a variant or be a known phrasing.
@@ -204,8 +206,8 @@ only direct captures; the model learns every shape from a capture.
 - **Component API** (`generateComponentApi`): the component classes, the encoders per protocol window, `ComponentIndex`
   and `TraitStateTable`, from `data/model`. `api-history.json` locks every generated name and field shape: renames keep
   deprecated delegates, removals keep stand-ins (see [architecture.md](architecture.md#api-evolution)). Its rules:
-  - defaults are the documented ones, unless BDS sends something else for an omitted field (then the encoder writes
-    BDS's value); required fields are checked in `build()`, ranges and steps in the constructor;
+  - defaults are the documented ones, or the schema's where it says otherwise, unless BDS sends something else for an omitted
+    field (then the encoder writes BDS's value); required fields are checked in `build()`, ranges and steps in the constructor;
   - public Javadoc names Bedrock data versions, never BDS builds or `data/bds` paths (`Docs#bedrock`);
   - a field with no rule in a protocol window is dropped there with a report warning; one with no result in the newest
     window takes its API facts from the older window and is reported;

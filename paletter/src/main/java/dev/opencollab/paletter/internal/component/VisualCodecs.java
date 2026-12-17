@@ -380,7 +380,7 @@ public final class VisualCodecs {
                         .putByte("packed_bools", (byte) packed)
                         .putString("render_method", instance.renderMethod() == null ? "opaque" : instance.renderMethod().value())
                         .putString("texture", instance.texture() == null ? "" : instance.texture())
-                        .putString("tint_method", instance.tintMethod() == null ? "none" : instance.tintMethod())
+                        .putString("tint_method", instance.tintMethod())
                         .build());
                 }
                 default -> throw new IllegalArgumentException(value.toString());
@@ -410,7 +410,7 @@ public final class VisualCodecs {
         faces(c).forEach((face, instance) -> faces.putCompound(face, NbtMap.builder()
             .putString("texture", instance.texture() == null ? "" : instance.texture())
             .putString("render_method", instance.renderMethod() == null ? "opaque" : instance.renderMethod().value())
-            .putString("tint_method", instance.tintMethod() == null ? "none" : instance.tintMethod())
+            .putString("tint_method", instance.tintMethod())
             .putFloat("ambient_occlusion", instance.ambientOcclusion() == null ? 1f : instance.ambientOcclusion())
             .putByte("face_dimming", Wire.bool(instance.faceDimming() == null || instance.faceDimming()))
             .putByte("isotropic", Wire.bool(instance.isotropic()))

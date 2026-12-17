@@ -341,9 +341,9 @@ class SchemaTest {
         Model merged = schema.apply(docsModel());
         Component test = merged.component("item:minecraft:test");
 
-        // Limits and required of the schema replace the docs' (the docs call power a string: the schema's integer comes first)
+        // Types, limits and required of the schema replace the docs' (the docs call power a string)
         Field power = test.field("power");
-        assertEquals(List.of("integer", "string"), power.types().stream().map(Object::toString).toList());
+        assertEquals(List.of("integer"), power.types().stream().map(Object::toString).toList());
         assertEquals(0.0, power.range().min());
         assertEquals(15.0, power.range().max());
         assertTrue(power.required());
@@ -353,12 +353,12 @@ class SchemaTest {
         assertEquals("array<string>", faces.types().get(0).toString());
         assertEquals(2, faces.enumValues().size());
         assertNull(test.field("faces[]"), "the elements of a list are no fields of their own");
-        // A field only the schema knows, marked as such; a map's values; the docs' stale field is untouched and reported
+        // A field only the schema knows, marked as such; a map's values; the field only the docs know is gone
         assertTrue(test.field("bones").doc().startsWith("(bds-schema 1.26.99.1) "));
         assertEquals("map<boolean>", test.field("bones").types().get(0).toString());
         assertNull(test.field("bones{}"), "nor are the values of a map");
         assertEquals("rule.n", test.field("rule.n").path());
-        assertEquals(List.of("item:minecraft:test stale"), schema.stale(merged));
+        assertNull(test.field("stale"));
         // Components: the docs' own are kept, the schema's are added unless deprecated or beta only
         assertNotNull(merged.component("item:minecraft:other"));
         assertNotNull(merged.component("item:minecraft:same"));
@@ -366,8 +366,8 @@ class SchemaTest {
         assertNull(merged.component("item:minecraft:newer"));
         assertEquals("block:trait:minecraft:placement", merged.component("block:trait:minecraft:placement").id());
         assertEquals("trait", merged.component("block:trait:minecraft:placement").category());
-        // Nothing is removed
-        assertEquals(List.of("power", "kind", "stale"), test.fields().stream().map(Field::path).limit(3).toList());
+        // The documented order stays
+        assertEquals(List.of("power", "kind"), test.fields().stream().map(Field::path).limit(2).toList());
         Model docs = docsModel();
         assertSame(docs, Schema.NONE.apply(docs));
     }
@@ -402,8 +402,8 @@ class SchemaTest {
         assertEquals("[].origin.x", boxes.field("[].origin.x").path());
         assertEquals("array<number>", boxes.field("[].pair").types().getFirst().toString());
         assertEquals(List.of("vec3", "object"), boxes.field("[].min").types().stream().map(Object::toString).toList());
-        // The root's types the forms lack, after the documented forms; nothing of a deprecated root
-        assertEquals(List.of("object", "boolean", "string"), merged.component("item:minecraft:button").forms().stream().map(Object::toString).toList());
+        // The root's types are the forms, in the documented order; a deprecated root says nothing
+        assertEquals(List.of("boolean", "string"), merged.component("item:minecraft:button").forms().stream().map(Object::toString).toList());
         assertEquals(List.of("boolean", "array<object>"), boxes.forms().stream().map(Object::toString).toList());
         assertEquals(List.of("string"), merged.component("block:minecraft:gone").forms().stream().map(Object::toString).toList());
     }
@@ -476,11 +476,40 @@ class SchemaTest {
             assertEquals("vec3", with.component("block:minecraft:collision_box").field(box).types().getFirst().toString(), box);
         }
         assertTrue(with.component("item:minecraft:interact_button").forms().stream().map(Object::toString).toList().containsAll(List.of("boolean", "string")));
-        // The docs' fields and components all stay
-        assertTrue(with.components().size() >= without.components().size());
-        for (Component c : without.components()) {
-            assertTrue(with.component(c.id()).fields().size() >= c.fields().size(), c.id());
-        }
+        // The docs' components all stay, their fields only where BDS has them
+        without.components().forEach(c -> assertNotNull(with.component(c.id()), c.id()));
+        assertNull(with.component("item:minecraft:food").field("remove_effects"));
+        assertNotNull(with.component("block:minecraft:destructible_by_mining").field("seconds_to_destroy"));
+        assertEquals(1, with.component("item:minecraft:max_stack_size").field("value").defaultValue().getAsInt(), "the docs say 64");
+    }
+
+    /** What another stable format of the component has stays; what only the docs, or beta, have does not. Defaults, see {@code defaultValue}. */
+    @Test
+    void aDocumentedFieldStaysWhenAnyStableFormatHasIt() {
+        Schema schema = Schema.of(JsonParser.parseString("""
+            {"bdsVersion": "1.26.99.1", "formats": {"item": ["1.26.30", "1.26.70", "beta"]}, "item": {"minecraft:v": [
+              {"formats": ["1.26.30"], "root": {"types": ["object"]}, "fields": {"old": {"types": ["number"], "default": 1},
+                "same": {"types": ["number"], "default": 2.0}, "unset": {"types": ["string"], "default": ""}, "new": {"types": ["number"], "default": 3}}},
+              {"formats": ["1.26.70"], "root": {"types": ["object", "string"]}, "fields": {"newer": {"types": ["number"]}, "old": {"types": ["string"]}}},
+              {"formats": ["beta"], "root": {"types": ["object"]}, "fields": {"test": {"types": ["number"]}}}]}}""").getAsJsonObject()).forFormat("1.26.60");
+        Component docs = new Component("item:minecraft:v", "item", "component", "minecraft:v", "active", "", "p", null, List.of(),
+            List.of(Model.JType.of("object"), Model.JType.of("string"), Model.JType.of("boolean")),
+            List.of(documented("old", "string", 64, true), documented("same", "number", 2, false), documented("unset", "string", "x", false),
+                field("new", "number", "docs"), field("newer", "number", "docs"), field("test", "number", "docs"), field("gone", "number", "docs")), List.of());
+        Component v = schema.apply(new Model("s", "c", "l", java.util.Map.of(), List.of(docs), List.of())).component("item:minecraft:v");
+
+        assertEquals(List.of("old", "same", "unset", "new", "newer"), v.fields().stream().map(Field::path).toList());
+        assertEquals(List.of("object", "string"), v.forms().stream().map(Object::toString).toList());
+        assertEquals("[number, string]", v.field("old").types().toString(), "this format's type first");
+        assertFalse(v.field("old").required(), "only the docs say so");
+        assertEquals("1", v.field("old").defaultValue().toString());
+        assertEquals("2", v.field("same").defaultValue().toString(), "the same number keeps its spelling");
+        assertEquals("\"x\"", v.field("unset").defaultValue().toString());
+        assertNull(v.field("new").defaultValue());
+    }
+
+    private static Field documented(String path, String type, Object value, boolean required) {
+        return new Field(path, List.of(Model.JType.of(type)), Model.GSON.toJsonTree(value), required, List.of(), null, null, List.of(), "docs");
     }
 
 

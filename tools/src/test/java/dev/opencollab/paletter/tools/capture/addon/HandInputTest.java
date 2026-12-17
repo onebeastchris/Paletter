@@ -74,10 +74,10 @@ class HandInputTest {
         assertEquals("[string]", types(model, "mode.extra"));
     }
 
-    /** The schema of box takes angle as a string. */
+    /** The schema of box takes angle as a string, and has mode without its types. */
     private static final String SCHEMA = """
         {"bdsVersion": "1.26.99.1", "formats": {"block": ["1.26.60"]}, "block": {"minecraft:box": [{"formats": ["1.26.60"], "root": {"types": ["object"]},
-         "fields": {"angle": {"types": ["string"]}}}]}}""";
+         "fields": {"angle": {"types": ["string"]}, "mode": {}}}]}}""";
 
     private static List<String> redundant(Path root, String errata, boolean schema) throws IOException {
         Path model = Files.createDirectories(root.resolve("model"));
@@ -92,7 +92,7 @@ class HandInputTest {
 
     @Test
     void anErratumThatSaysWhatTheSchemaSaysIsRedundant(@TempDir Path root) throws IOException {
-        // angle: the schema gives string first already; mode: the schema says nothing of it
+        // angle: the schema gives string first already; mode: the schema does not give its types
         assertEquals(List.of("block:minecraft:box angle"), redundant(root, """
             [{"component": "block:minecraft:box", "path": "angle", "types": ["string"], "why": "x"},
              {"component": "block:minecraft:box", "path": "mode", "types": ["integer"], "why": "x"}]""", true));

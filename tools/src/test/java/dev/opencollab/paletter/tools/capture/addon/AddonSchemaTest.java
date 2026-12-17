@@ -38,6 +38,7 @@ class AddonSchemaTest {
     static final String SCHEMA = """
         {"bdsVersion": "1.26.99.1", "formats": {"block": ["1.26.60"]}, "block": {"minecraft:box": [{"formats": ["1.26.60"], "root": {"types": ["object"]},
          "fields": {"count": {"types": ["integer"], "minimum": 0.0, "maximum": 15.0},
+                    "mode": {"types": ["string"]},
                     "kind": {"types": ["string"], "enum": ["water", "lava"]}}}]}}""";
 
     private static AddonGenerator generator(Path root) throws IOException {

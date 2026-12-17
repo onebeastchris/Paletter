@@ -66,7 +66,6 @@
     }
   },
   "types": {
-    "block:minecraft:flammable:lava_flammable": "boolean",
     "block:minecraft:map_color:color": "string",
     "block:minecraft:geometry:bone_visibility": "map<molang>",
     "block:minecraft:embedded_visual:geometry.bone_visibility": "map<molang>",
@@ -301,13 +300,7 @@
     "block:minecraft:map_color:color",
     "block:minecraft:destructible_by_mining:seconds_to_destroy",
     "block:minecraft:destructible_by_explosion:explosion_resistance",
-    "block:minecraft:destructible_by_mining:item_specific_speeds[].item",
-    "item:minecraft:kinetic_weapon:damage_conditions.min_speed",
-    "item:minecraft:kinetic_weapon:damage_conditions.min_relative_speed",
-    "item:minecraft:kinetic_weapon:dismount_conditions.min_speed",
-    "item:minecraft:kinetic_weapon:dismount_conditions.min_relative_speed",
-    "item:minecraft:kinetic_weapon:knockback_conditions.min_speed",
-    "item:minecraft:kinetic_weapon:knockback_conditions.min_relative_speed"
+    "block:minecraft:destructible_by_mining:item_specific_speeds[].item"
   ],
   "newerFormatKeys": {
     "_comment": "A key a newer format of BDS's schema has for a field of the API, by <component>:<key> -> the API field's key. Read by the conformance test, which binds the add-on's variants of that format to the API and compares what BDS sent: the two keys reach the wire alike.",
