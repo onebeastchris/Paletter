@@ -32,7 +32,7 @@ What the captures show but no field explains:
 
 | status | docs fields | errata fields |
 |---|---|---|
-| documented | 394 | 6 |
+| documented | 381 | 6 |
 | accepted by BDS | 335 | 3 |
 | sent on wire | 296 | 3 |
 | inferred | 197 | 0 |
@@ -41,7 +41,7 @@ What the captures show but no field explains:
 | hand-rule | 99 | 3 |
 | dropped | 38 | 0 |
 | linked | 0 | 0 |
-| rejected | 43 | 3 |
+| rejected | 30 | 3 |
 | no-evidence | 1 | 0 |
 | not-generated | 16 | 0 |
 
@@ -107,11 +107,11 @@ together and capture again); `rejected`: every variant setting it was rejected;
 | `block:minecraft:custom_components` | deprecated | sent | minecraft:custom_components, permutations | 0 / 0 / 0 / 0 / 0 / 0 |
 | `block:minecraft:destroy_time` | legacy | rejected |  | 0 / 0 / 0 / 0 / 0 / 0 |
 | `block:minecraft:destructible_by_explosion` | active | server-only |  | 0 / 0 / 0 / 1 / 0 / 1 |
-| `block:minecraft:destructible_by_mining` | active | sent | minecraft:destructible_by_mining | 0 / 0 / 4 / 0 / 2 / 6 |
+| `block:minecraft:destructible_by_mining` | active | sent | minecraft:destructible_by_mining | 0 / 0 / 4 / 0 / 1 / 5 |
 | `block:minecraft:destruction_particles` | active | sent | minecraft:destruction_particles | 3 / 0 / 0 / 0 / 0 / 3 |
 | `block:minecraft:display_name` | active | sent | minecraft:display_name | 0 / 0 / 0 / 0 / 0 / 0 |
 | `block:minecraft:embedded_visual` | active | sent | minecraft:embedded_visual | 0 / 0 / 12 / 0 / 0 / 12 |
-| `block:minecraft:entity_fall_on` | active | server-only |  | 0 / 0 / 0 / 1 / 1 / 2 |
+| `block:minecraft:entity_fall_on` | active | server-only |  | 0 / 0 / 0 / 1 / 0 / 1 |
 | `block:minecraft:explosion_resistance` | legacy | rejected |  | 0 / 0 / 0 / 0 / 0 / 0 |
 | `block:minecraft:flammable` | active | server-only |  | 0 / 0 / 0 / 3 / 0 / 3 |
 | `block:minecraft:flower_pottable` | active | sent | minecraft:flower_pottable | 0 / 0 / 0 / 0 / 0 / 0 |
@@ -121,7 +121,7 @@ together and capture again); `rejected`: every variant setting it was rejected;
 | `block:minecraft:item_visual` | active | sent | minecraft:item_visual | 9 / 0 / 3 / 0 / 0 / 12 |
 | `block:minecraft:light_dampening` | active | sent | minecraft:light_dampening | 0 / 0 / 0 / 0 / 0 / 0 |
 | `block:minecraft:light_emission` | active | sent | minecraft:light_emission | 0 / 0 / 0 / 0 / 0 / 0 |
-| `block:minecraft:liquid_detection` | active | sent | minecraft:liquid_detection | 4 / 0 / 0 / 1 / 5 / 11 |
+| `block:minecraft:liquid_detection` | active | sent | minecraft:liquid_detection | 4 / 0 / 0 / 1 / 0 / 6 |
 | `block:minecraft:loot` | active | server-only |  | 0 / 0 / 0 / 0 / 0 / 0 |
 | `block:minecraft:map_color` | active | server-only |  | 0 / 0 / 0 / 2 / 0 / 2 |
 | `block:minecraft:material_instances` | active | sent | minecraft:material_instances | 0 / 0 / 49 / 0 / 0 / 56 |
@@ -161,18 +161,18 @@ together and capture again); `rejected`: every variant setting it was rejected;
 | `item:minecraft:digger` | active | sent | minecraft:digger | 7 / 0 / 0 / 0 / 0 / 7 |
 | `item:minecraft:display_name` | active | sent | minecraft:display_name | 1 / 0 / 0 / 0 / 0 / 1 |
 | `item:minecraft:durability` | active | sent | minecraft:durability | 3 / 0 / 0 / 1 / 0 / 4 |
-| `item:minecraft:durability_sensor` | active | server-only |  | 0 / 0 / 0 / 4 / 1 / 5 |
+| `item:minecraft:durability_sensor` | active | server-only |  | 0 / 0 / 0 / 4 / 0 / 4 |
 | `item:minecraft:dyeable` | active | sent | minecraft:dyeable | 0 / 0 / 1 / 0 / 0 / 1 |
 | `item:minecraft:enchantable` | active | sent | item_properties.enchantable_slot, item_properties.enchantable_value, minecraft:e... | 2 / 0 / 0 / 0 / 0 / 2 |
 | `item:minecraft:entity_placer` | active | sent | minecraft:entity_placer, minecraft:publisher_on_use_on | 9 / 0 / 0 / 0 / 0 / 9 |
 | `item:minecraft:fire_resistant` | active | sent | minecraft:fire_resistant | 1 / 0 / 0 / 0 / 0 / 1 |
-| `item:minecraft:food` | active | sent | minecraft:food | 3 / 0 / 1 / 0 / 1 / 5 |
+| `item:minecraft:food` | active | sent | minecraft:food | 3 / 0 / 1 / 0 / 0 / 4 |
 | `item:minecraft:fuel` | active | sent | minecraft:fuel | 1 / 0 / 0 / 0 / 0 / 1 |
 | `item:minecraft:glint` | active | sent | item_properties.foil, minecraft:glint | 1 / 0 / 0 / 0 / 0 / 1 |
 | `item:minecraft:hand_equipped` | active | sent | item_properties.hand_equipped, minecraft:hand_equipped | 1 / 0 / 0 / 0 / 0 / 1 |
 | `item:minecraft:hand_equippped` | unlisted | skipped |  | 0 / 0 / 0 / 0 / 0 / 1 |
 | `item:minecraft:hover_text_color` | active | sent | item_properties.hover_text_color, minecraft:hover_text_color | 0 / 0 / 1 / 0 / 0 / 1 |
-| `item:minecraft:icon` | active | sent | item_properties.minecraft:icon | 0 / 0 / 1 / 0 / 1 / 2 |
+| `item:minecraft:icon` | active | sent | item_properties.minecraft:icon | 0 / 0 / 1 / 0 / 0 / 1 |
 | `item:minecraft:interact_button` | active | sent | minecraft:interact_button | 0 / 0 / 0 / 0 / 0 / 0 |
 | `item:minecraft:kinetic_weapon` | active | sent | minecraft:kinetic_weapon | 21 / 0 / 0 / 1 / 0 / 22 |
 | `item:minecraft:liquid_clipped` | active | sent | item_properties.liquid_clipped, minecraft:liquid_clipped | 1 / 0 / 0 / 0 / 0 / 1 |
@@ -182,7 +182,7 @@ together and capture again); `rejected`: every variant setting it was rejected;
 | `item:minecraft:rarity` | active | sent | minecraft:rarity | 1 / 0 / 0 / 0 / 0 / 1 |
 | `item:minecraft:record` | active | sent | minecraft:record | 3 / 0 / 0 / 0 / 0 / 3 |
 | `item:minecraft:render_offsets` | deprecated | rejected |  | 0 / 0 / 0 / 0 / 2 / 2 |
-| `item:minecraft:repairable` | active | sent | minecraft:repairable | 0 / 0 / 5 / 0 / 2 / 7 |
+| `item:minecraft:repairable` | active | sent | minecraft:repairable | 0 / 0 / 5 / 0 / 0 / 5 |
 | `item:minecraft:seed` | active | rejected |  | 0 / 0 / 0 / 0 / 4 / 4 |
 | `item:minecraft:shooter` | active | sent | minecraft:shooter | 7 / 0 / 1 / 0 / 0 / 8 |
 | `item:minecraft:should_despawn` | active | sent | item_properties.should_despawn, minecraft:should_despawn | 1 / 0 / 0 / 0 / 0 / 1 |
@@ -198,7 +198,7 @@ together and capture again); `rejected`: every variant setting it was rejected;
 | `item:minecraft:use_duration` | deprecated | rejected |  | 0 / 0 / 0 / 0 / 1 / 1 |
 | `item:minecraft:use_modifiers` | active | sent | item_properties.use_duration, minecraft:use_modifiers | 5 / 0 / 0 / 0 / 0 / 5 |
 | `item:minecraft:weapon` | deprecated | rejected |  | 0 / 0 / 0 / 0 / 3 / 3 |
-| `item:minecraft:wearable` | active | sent | item_properties.allow_off_hand, item_properties.max_stack_size, minecraft:wearab... | 3 / 0 / 0 / 0 / 1 / 4 |
+| `item:minecraft:wearable` | active | sent | item_properties.allow_off_hand, item_properties.max_stack_size, minecraft:wearab... | 3 / 0 / 0 / 0 / 0 / 3 |
 | `block:minecraft:climbable` | active (exp.) | untestable |  | 0 / 0 / 0 / 0 / 0 / 2 |
 | `block:minecraft:enchantment_power_transmitter` | active | server-only |  | 0 / 0 / 0 / 0 / 0 / 0 |
 | `block:minecraft:jukebox_playlist_source` | active | rejected |  | 0 / 0 / 0 / 0 / 0 / 0 |
@@ -329,10 +329,9 @@ Wire values of `LookupCodecs` that no accepted variant sends, so the conformance
 22 of 22 transforms have accepted variants that set what they compile (`verified: {build, variants}` in `mappings.json`; the conformance suite reproduces those variants). Not verified:
 
 - `block:minecraft:collision_box:` (`collisionBox`): verified for the other fields, but BDS rejected every variant of `[].max`, `[].min`, `origin`, `size`, `[].origin.x`, `[].origin.z`
-- `block:minecraft:destructible_by_mining:` (`destructibleByMining`): verified for the other fields, but BDS rejected every variant of `base_time_to_destroy`, `item_specific_speeds[].item[].tags`
+- `block:minecraft:destructible_by_mining:` (`destructibleByMining`): verified for the other fields, but BDS rejected every variant of `base_time_to_destroy`
 - `block:minecraft:geometry:` (`geometry`): verified for the other fields, but BDS rejected every variant of `n_way_visual_rotation`, `n_way_visual_rotation.x`, `n_way_visual_rotation.y`, `n_way_visual_rotation.z`
 - `block:minecraft:selection_box:` (`selectionBox`): verified for the other fields, but BDS rejected every variant of `origin.x`, `origin.z`
-- `item:minecraft:icon:` (`iconTextures`): verified for the other fields, but BDS rejected every variant of `texture`
 
 ## Docs vs BDS
 
@@ -341,18 +340,9 @@ Fields BDS reports as "not present in the Schema" (docs describe them, BDS 1.26.
 - `block:minecraft:collision_box` `[].max`
 - `block:minecraft:collision_box` `[].min`
 - `block:minecraft:destructible_by_mining` `base_time_to_destroy`
-- `block:minecraft:entity_fall_on` `minimum_fall_distance`
-- `block:minecraft:liquid_detection` `can_contain_liquid`
-- `block:minecraft:liquid_detection` `liquid_type`
-- `block:minecraft:liquid_detection` `on_liquid_touches`
-- `block:minecraft:liquid_detection` `stops_liquid_flowing_from_direction`
-- `block:minecraft:liquid_detection` `use_liquid_clipping`
 - `block:permutations` `[].component`
 - `item:minecraft:chargeable` `movement_modifier`
 - `item:minecraft:chargeable` `on_complete`
-- `item:minecraft:durability_sensor` `sound_event`
-- `item:minecraft:food` `remove_effects`
-- `item:minecraft:icon` `texture`
 - `item:minecraft:render_offsets` `main_hand`
 - `item:minecraft:render_offsets` `off_hand`
 - `item:minecraft:seed` `crop_result`
@@ -363,7 +353,6 @@ Fields BDS reports as "not present in the Schema" (docs describe them, BDS 1.26.
 - `item:minecraft:weapon` `on_hit_block`
 - `item:minecraft:weapon` `on_hurt_entity`
 - `item:minecraft:weapon` `on_not_hurt_entity`
-- `item:minecraft:wearable` `dispensable`
 
 Numeric ranges BDS enforces (content log "accepted range") vs the docs. A bound the docs state and BDS's differs from is disputed: BDS's bounds beat the docs' in the add-on, which varies both:
 

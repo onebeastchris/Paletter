@@ -31,9 +31,8 @@ public final class MaxStackSize implements ItemComponent {
     }
 
     /**
-     * How many of an item that can be stacked together. Add-on JSON {@code value}. Default: <code>1</code>. The docs
-     * give the default <code>64</code>, but BDS sends what this default sends when the field is omitted. Range [1,
-     * 64] (Bedrock 26.60).
+     * How many of an item that can be stacked together. Add-on JSON {@code value}. Default: <code>1</code>. Range
+     * [1, 64] (Bedrock 26.60).
      *
      * @return the value
      */

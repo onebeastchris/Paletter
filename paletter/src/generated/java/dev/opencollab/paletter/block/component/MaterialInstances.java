@@ -341,16 +341,17 @@ public final class MaterialInstances implements BlockComponent {
 
         private final @Nullable String texture;
 
-        private final @Nullable String tintMethod;
+        private final @NonNull String tintMethod;
 
-        private final @Nullable Boolean alphaMaskedTint;
+        private final boolean alphaMaskedTint;
 
         private Instance(@Nullable Float ambientOcclusion, @Nullable Boolean faceDimming,
                 boolean isotropic, @Nullable RenderMethod renderMethod, @Nullable String texture,
-                @Nullable String tintMethod, @Nullable Boolean alphaMaskedTint) {
+                @NonNull String tintMethod, boolean alphaMaskedTint) {
             if (ambientOcclusion != null) {
                 Check.range("MaterialInstances.Instance.ambientOcclusion", ambientOcclusion, 0.0, 10.0);
             }
+            Objects.requireNonNull(tintMethod, "MaterialInstances.Instance.tintMethod");
             this.ambientOcclusion = ambientOcclusion;
             this.faceDimming = faceDimming;
             this.isotropic = isotropic;
@@ -414,24 +415,22 @@ public final class MaterialInstances implements BlockComponent {
          * Tint multiplied to the color. Tint method logic varies, but often refers to the "rain" and "temperature" of
          * the biome the block is placed in to compute the tint. Supported tint methods are "none", "default_foliage",
          * "birch_foliage", "evergreen_foliage", "dry_foliage", "grass" and "water" This item requires a format version
-         * of at least 1.21.80. Add-on JSON {@code tint_method}. Optional (null: not set). The docs give the default
-         * false, which is not a value of this type; unset, BDS's behaviour applies.
+         * of at least 1.21.80. Add-on JSON {@code tint_method}. Default: <code>"none"</code>.
          *
          * @return the value
          */
         @BedrockFormat("1.21.80")
-        public @Nullable String tintMethod() {
+        public @NonNull String tintMethod() {
             return tintMethod;
         }
 
         /**
-         * (bds-schema 26.60) BDS accepts this key; the creator docs do not list it. BDS names the format version
-         * 1.21.120 for it. Add-on JSON {@code alpha_masked_tint}. Optional (null: not set).
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code
+         * alpha_masked_tint}. Default: <code>false</code>.
          *
          * @return the value
          */
-        @BedrockFormat("1.21.120")
-        public @Nullable Boolean alphaMaskedTint() {
+        public boolean alphaMaskedTint() {
             return alphaMaskedTint;
         }
 
@@ -444,7 +443,7 @@ public final class MaterialInstances implements BlockComponent {
                     && Objects.equals(renderMethod, other.renderMethod)
                     && Objects.equals(texture, other.texture)
                     && Objects.equals(tintMethod, other.tintMethod)
-                    && Objects.equals(alphaMaskedTint, other.alphaMaskedTint);
+                    && alphaMaskedTint == other.alphaMaskedTint;
         }
 
         @Override
@@ -455,7 +454,7 @@ public final class MaterialInstances implements BlockComponent {
             h = 31 * h + Objects.hashCode(renderMethod);
             h = 31 * h + Objects.hashCode(texture);
             h = 31 * h + Objects.hashCode(tintMethod);
-            h = 31 * h + Objects.hashCode(alphaMaskedTint);
+            h = 31 * h + Boolean.hashCode(alphaMaskedTint);
             return h;
         }
 
@@ -504,9 +503,9 @@ public final class MaterialInstances implements BlockComponent {
 
             private @Nullable String texture;
 
-            private @Nullable String tintMethod;
+            private @Nullable String tintMethod = "none";
 
-            private @Nullable Boolean alphaMaskedTint;
+            private @Nullable Boolean alphaMaskedTint = false;
 
             private Builder() {
             }
@@ -571,9 +570,10 @@ public final class MaterialInstances implements BlockComponent {
              *
              * @param tintMethod the value
              * @return this builder
+             * @throws NullPointerException if the value is null
              */
-            public @NonNull Builder tintMethod(@Nullable String tintMethod) {
-                this.tintMethod = tintMethod;
+            public @NonNull Builder tintMethod(@NonNull String tintMethod) {
+                this.tintMethod = Objects.requireNonNull(tintMethod, "MaterialInstances.Instance.tintMethod");
                 return this;
             }
 
@@ -583,7 +583,7 @@ public final class MaterialInstances implements BlockComponent {
              * @param alphaMaskedTint the value
              * @return this builder
              */
-            public @NonNull Builder alphaMaskedTint(@Nullable Boolean alphaMaskedTint) {
+            public @NonNull Builder alphaMaskedTint(boolean alphaMaskedTint) {
                 this.alphaMaskedTint = alphaMaskedTint;
                 return this;
             }

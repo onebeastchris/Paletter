@@ -6,6 +6,8 @@ package dev.opencollab.paletter.block.component;
 import dev.opencollab.paletter.annotation.BedrockFormat;
 import dev.opencollab.paletter.annotation.ServerOnly;
 import dev.opencollab.paletter.internal.component.Check;
+import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -32,14 +34,15 @@ public final class Flammable implements BlockComponent {
 
     private final int destroyChanceModifier;
 
-    private final boolean lavaFlammable;
+    private final @NonNull LavaFlammable lavaFlammable;
 
     private final @Nullable Boolean enabled;
 
-    private Flammable(int catchChanceModifier, int destroyChanceModifier, boolean lavaFlammable,
-            @Nullable Boolean enabled) {
+    private Flammable(int catchChanceModifier, int destroyChanceModifier,
+            @NonNull LavaFlammable lavaFlammable, @Nullable Boolean enabled) {
         Check.range("Flammable.catchChanceModifier", catchChanceModifier, 0.0, null);
         Check.range("Flammable.destroyChanceModifier", destroyChanceModifier, 0.0, null);
+        Objects.requireNonNull(lavaFlammable, "Flammable.lavaFlammable");
         this.catchChanceModifier = catchChanceModifier;
         this.destroyChanceModifier = destroyChanceModifier;
         this.lavaFlammable = lavaFlammable;
@@ -53,7 +56,7 @@ public final class Flammable implements BlockComponent {
      * "destroy_chance_modifier" is 0). If the "catch_chance_modifier" is 0, and the block is directly ignited, the
      * fire will eventually burn out without destroying the block (or it will have a chance to be destroyed if
      * "destroy_chance_modifier" is greater than 0). The default value of 5 is the same as that of Planks. Add-on
-     * JSON {@code catch_chance_modifier}. Default: <code>5</code>. At least 0 (docs).
+     * JSON {@code catch_chance_modifier}. Default: <code>5</code>. At least 0 (Bedrock 26.60).
      *
      * @return the value
      */
@@ -66,7 +69,7 @@ public final class Flammable implements BlockComponent {
      * than or equal to 0, with a higher number meaning more likely to be destroyed by fire. For a
      * "destroy_chance_modifier" of 0, the block will never be destroyed by fire, and the fire will burn forever if
      * the "catch_chance_modifier" is greater than 0. The default value of 20 is the same as that of Planks. Add-on
-     * JSON {@code destroy_chance_modifier}. Default: <code>20</code>. At least 0 (docs).
+     * JSON {@code destroy_chance_modifier}. Default: <code>20</code>. At least 0 (Bedrock 26.60).
      *
      * @return the value
      */
@@ -78,12 +81,12 @@ public final class Flammable implements BlockComponent {
      * Whether the block can be ignited by adjacent lava. Defaults to false for backwards compatibility; set to true
      * to allow lava to set the block on fire the way it does Planks and other vanilla flammable blocks. This item
      * requires a format version of at least 1.26.30. Add-on JSON {@code lava_flammable}. Default:
-     * <code>false</code>.
+     * <code>"never"</code>.
      *
      * @return the value
      */
     @BedrockFormat("1.26.30")
-    public boolean lavaFlammable() {
+    public @NonNull LavaFlammable lavaFlammable() {
         return lavaFlammable;
     }
 
@@ -102,7 +105,7 @@ public final class Flammable implements BlockComponent {
         return this == o || o instanceof Flammable other
                 && catchChanceModifier == other.catchChanceModifier
                 && destroyChanceModifier == other.destroyChanceModifier
-                && lavaFlammable == other.lavaFlammable
+                && Objects.equals(lavaFlammable, other.lavaFlammable)
                 && Objects.equals(enabled, other.enabled);
     }
 
@@ -110,7 +113,7 @@ public final class Flammable implements BlockComponent {
     public int hashCode() {
         int h = catchChanceModifier;
         h = 31 * h + destroyChanceModifier;
-        h = 31 * h + Boolean.hashCode(lavaFlammable);
+        h = 31 * h + Objects.hashCode(lavaFlammable);
         h = 31 * h + Objects.hashCode(enabled);
         return h;
     }
@@ -166,7 +169,7 @@ public final class Flammable implements BlockComponent {
 
         private @Nullable Integer destroyChanceModifier = 20;
 
-        private @Nullable Boolean lavaFlammable = false;
+        private @Nullable LavaFlammable lavaFlammable = LavaFlammable.NEVER;
 
         private @Nullable Boolean enabled;
 
@@ -200,9 +203,10 @@ public final class Flammable implements BlockComponent {
          *
          * @param lavaFlammable the value
          * @return this builder
+         * @throws NullPointerException if the value is null
          */
-        public @NonNull Builder lavaFlammable(boolean lavaFlammable) {
-            this.lavaFlammable = lavaFlammable;
+        public @NonNull Builder lavaFlammable(@NonNull LavaFlammable lavaFlammable) {
+            this.lavaFlammable = Objects.requireNonNull(lavaFlammable, "Flammable.lavaFlammable");
             return this;
         }
 
@@ -226,6 +230,86 @@ public final class Flammable implements BlockComponent {
          */
         public @NonNull Flammable build() {
             return new Flammable(catchChanceModifier, destroyChanceModifier, lavaFlammable, enabled);
+        }
+    }
+
+    /**
+     * A value of an add-on JSON string: a constant per documented value, {@link #of} for any other.
+     * {@link #value()} is the add-on JSON string. Not an enum: Bedrock adds values, so a {@code switch} over
+     * {@link #value()} needs a {@code default}.
+     */
+    public static final class LavaFlammable {
+        /**
+         * {@code always}
+         */
+        public static final LavaFlammable ALWAYS = new LavaFlammable("always");
+
+        /**
+         * {@code never}
+         */
+        public static final LavaFlammable NEVER = new LavaFlammable("never");
+
+        private static final List<LavaFlammable> KNOWN = List.of(ALWAYS, NEVER);
+
+        private static final Map<String, LavaFlammable> BY_VALUE = Check.index(KNOWN, LavaFlammable::value);
+
+        private final String value;
+
+        private LavaFlammable(String value) {
+            this.value = value;
+        }
+
+        /**
+         * Returns the value of an add-on JSON string: the constant of a documented value, else a new value.
+         *
+         * @param value the value in add-on JSON
+         * @return the constant of the value, or a value Paletter does not know
+         */
+        public static @NonNull LavaFlammable of(@NonNull String value) {
+            LavaFlammable known = BY_VALUE.get(Objects.requireNonNull(value, "LavaFlammable.value"));
+            return known != null ? known : new LavaFlammable(value);
+        }
+
+        /**
+         * Returns the documented values, the constants of this class.
+         *
+         * @return the constants, in the order of the documentation
+         */
+        public static @NonNull List<LavaFlammable> known() {
+            return KNOWN;
+        }
+
+        /**
+         * Returns the value in add-on JSON.
+         *
+         * @return the value in add-on JSON
+         */
+        public @NonNull String value() {
+            return value;
+        }
+
+        /**
+         * Returns whether the value is documented, one of the constants.
+         *
+         * @return whether this is one of {@link #known()}
+         */
+        public boolean isKnown() {
+            return BY_VALUE.get(value) == this;
+        }
+
+        @Override
+        public boolean equals(Object o) {
+            return this == o || o instanceof LavaFlammable other && value.equals(other.value);
+        }
+
+        @Override
+        public int hashCode() {
+            return value.hashCode();
+        }
+
+        @Override
+        public String toString() {
+            return value;
         }
     }
 }

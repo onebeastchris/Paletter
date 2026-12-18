@@ -14,8 +14,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * not available for block permutations.
  * <p>
  * Add-on JSON: {@code "minecraft:redstone_consumer"}.
- * The creator docs name the experiment Upcoming Creator Features for it (in some format versions);
- * Not {@code @BedrockExperiment}: every bundled version takes it without the experiment.
+ * The creator docs name the experiment Upcoming Creator Features for it (in some format versions).
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_redstone_consumer?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:redstone_consumer</a>
  * @since 1.0.0
@@ -41,8 +40,7 @@ public final class RedstoneConsumer implements BlockComponent {
     /**
      * Optional minimum value for incoming signal strength. If signal strength is greater than or equal to this value
      * then the 'onRedstoneUpdate' event is sent to Scripts. Defaults to 0 meaning event is always emitted. Value
-     * must be &lt;= 15. Add-on JSON {@code min_power}. Default: <code>0</code>. At least 0 (docs). At most 15
-     * (Bedrock 26.60).
+     * must be &lt;= 15. Add-on JSON {@code min_power}. Default: <code>0</code>. Range [0, 15] (Bedrock 26.60).
      *
      * @return the value
      */

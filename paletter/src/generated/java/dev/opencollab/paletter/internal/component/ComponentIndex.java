@@ -134,8 +134,8 @@ public final class ComponentIndex {
     public static final Map<Class<?>, Map<String, String>> DESCRIPTORS = new LinkedHashMap<>();
 
     /**
-     * The components a captured BDS took only with an experiment toggle ({@code spec-gating}, or an experiment run of the
-     * spec capture): class -> first protocol of the capture window -> toggle id. A palette of such a window reports the
+     * The components a captured BDS took only with an experiment toggle (an experiment run of the spec
+     * capture): class -> first protocol of the capture window -> toggle id. A palette of such a window reports the
      * component when it does not enable the toggle.
      */
     public static final Map<Class<?>, Map<Integer, String>> GATED = new LinkedHashMap<>();

@@ -404,8 +404,9 @@ public final class Geometry implements BlockComponent {
         }
 
         /**
-         * (bds-schema 26.60) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code x}. Optional
-         * (null: not set).
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code x}. Optional
+         * (null: not set). The docs give the default <code>""</code>, which is not filled in: the field stays unset (see
+         * api.json noDefaults).
          *
          * @return the value
          */
@@ -414,8 +415,9 @@ public final class Geometry implements BlockComponent {
         }
 
         /**
-         * (bds-schema 26.60) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code y}. Optional
-         * (null: not set).
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code y}. Optional
+         * (null: not set). The docs give the default <code>""</code>, which is not filled in: the field stays unset (see
+         * api.json noDefaults).
          *
          * @return the value
          */
@@ -424,8 +426,9 @@ public final class Geometry implements BlockComponent {
         }
 
         /**
-         * (bds-schema 26.60) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code z}. Optional
-         * (null: not set).
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code z}. Optional
+         * (null: not set). The docs give the default <code>""</code>, which is not filled in: the field stays unset (see
+         * api.json noDefaults).
          *
          * @return the value
          */

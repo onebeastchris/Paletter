@@ -191,4 +191,20 @@ public final class ItemSourceSetters {
         values[VanillaVersion.index(ItemBehaviour.COMPOST_CHANCE)] = null;
         return this;
     }
+
+    /**
+     * {@link ItemBehaviour#RARITY}: one value for every state
+     */
+    public ItemSourceSetters rarity(Capture value) {
+        values[VanillaVersion.index(ItemBehaviour.RARITY)] = value;
+        return this;
+    }
+
+    /**
+     * {@link ItemBehaviour#RARITY}: the version's default capture (of the defaults: none)
+     */
+    public ItemSourceSetters rarityDefault() {
+        values[VanillaVersion.index(ItemBehaviour.RARITY)] = null;
+        return this;
+    }
 }

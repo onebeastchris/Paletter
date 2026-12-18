@@ -6,8 +6,10 @@ import dev.opencollab.paletter.annotation.Internal;
 import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.property.Properties;
 import java.util.List;
+import java.util.Locale;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.cloudburstmc.nbt.NbtMap;
@@ -57,6 +59,9 @@ public final class WireRules {
         }
         if (key == ItemBehaviour.USE_ANIMATION) {
             return List.of("minecraft:use_animation");
+        }
+        if (key == ItemBehaviour.RARITY) {
+            return List.of("minecraft:rarity");
         }
         return List.of();
     }
@@ -111,6 +116,10 @@ public final class WireRules {
             // minecraft:use_animation value -> item_properties.use_animation (enum-table): the engine's item property, read as sent
             return intOf(properties.component("item_properties"), "use_animation");
         }
+        if (key == ItemBehaviour.RARITY) {
+            // minecraft:rarity value -> minecraft:rarity.value (table): the rarity's name
+            return rarityOf(properties.component("minecraft:rarity"), "value");
+        }
         return null;
     }
 
@@ -120,5 +129,9 @@ public final class WireRules {
 
     private static @Nullable Integer intOf(@Nullable NbtMap map, String field) {
         return map != null && map.get(field) instanceof Number number ? number.intValue() : null;
+    }
+
+    private static @Nullable ItemRarity rarityOf(@Nullable NbtMap map, String field) {
+        return map != null && map.get(field) instanceof String name ? ItemRarity.valueOf(name.toUpperCase(Locale.ROOT)) : null;
     }
 }

@@ -32,15 +32,16 @@ public final class UseModifiers implements ItemComponent {
 
     private final @Nullable String startSound;
 
-    private final @Nullable StartUsing startUsing;
+    private final @NonNull StartUsing startUsing;
 
     private final float useDuration;
 
     private UseModifiers(boolean emitVibrations, @Nullable Float movementModifier,
-            @Nullable String startSound, @Nullable StartUsing startUsing, float useDuration) {
+            @Nullable String startSound, @NonNull StartUsing startUsing, float useDuration) {
         if (movementModifier != null) {
             Check.range("UseModifiers.movementModifier", movementModifier, 0.0, 1.0);
         }
+        Objects.requireNonNull(startUsing, "UseModifiers.startUsing");
         Check.range("UseModifiers.useDuration", useDuration, 0.0, null);
         this.emitVibrations = emitVibrations;
         this.movementModifier = movementModifier;
@@ -83,15 +84,13 @@ public final class UseModifiers implements ItemComponent {
     /**
      * When the player begins using the item. Use <code>always</code> to start as soon as the use action is triggered
      * (default), or <code>on_attack</code> to start using only when an attack input is received while the item is
-     * selected. This item requires a format version of at least 1.26.30. Add-on JSON {@code start_using}. Optional
-     * (null: not set). The docs give the default <code>"always"</code>, but BDS sends
-     * minecraft:use_modifiers.start_using = if_first (string) when it is omitted; so it is unset by default, and the
-     * encoder sends what BDS sends then.
+     * selected. This item requires a format version of at least 1.26.30. Add-on JSON {@code start_using}. Default:
+     * <code>"if_first"</code>.
      *
      * @return the value
      */
     @BedrockFormat("1.26.30")
-    public @Nullable StartUsing startUsing() {
+    public @NonNull StartUsing startUsing() {
         return startUsing;
     }
 
@@ -169,7 +168,7 @@ public final class UseModifiers implements ItemComponent {
 
         private @Nullable String startSound;
 
-        private @Nullable StartUsing startUsing;
+        private @Nullable StartUsing startUsing = StartUsing.IF_FIRST;
 
         private @Nullable Float useDuration = 0.0f;
 
@@ -214,9 +213,10 @@ public final class UseModifiers implements ItemComponent {
          *
          * @param startUsing the value
          * @return this builder
+         * @throws NullPointerException if the value is null
          */
-        public @NonNull Builder startUsing(@Nullable StartUsing startUsing) {
-            this.startUsing = startUsing;
+        public @NonNull Builder startUsing(@NonNull StartUsing startUsing) {
+            this.startUsing = Objects.requireNonNull(startUsing, "UseModifiers.startUsing");
             return this;
         }
 

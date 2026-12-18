@@ -43,7 +43,7 @@ public final class DestructionParticles implements BlockComponent {
 
     /**
      * Sets number of particles to spawn on block destruction. Value must be &lt;= 255. Add-on JSON {@code
-     * particle_count}. Default: <code>100</code>. Range [0, 255] (docs).
+     * particle_count}. Default: <code>100</code>. Range [0, 255] (Bedrock 26.60).
      *
      * @return the value
      */

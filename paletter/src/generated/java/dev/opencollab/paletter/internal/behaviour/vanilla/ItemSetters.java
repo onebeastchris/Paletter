@@ -3,6 +3,7 @@
 package dev.opencollab.paletter.internal.behaviour.vanilla;
 
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.internal.behaviour.VanillaVersion;
 
 /**
@@ -188,6 +189,22 @@ public final class ItemSetters {
      */
     public ItemSetters compostChanceUnknown() {
         values[VanillaVersion.index(ItemBehaviour.COMPOST_CHANCE)] = null;
+        return this;
+    }
+
+    /**
+     * {@link ItemBehaviour#RARITY}: one value for every state
+     */
+    public ItemSetters rarity(ItemRarity value) {
+        values[VanillaVersion.index(ItemBehaviour.RARITY)] = value;
+        return this;
+    }
+
+    /**
+     * {@link ItemBehaviour#RARITY}: no value is known
+     */
+    public ItemSetters rarityUnknown() {
+        values[VanillaVersion.index(ItemBehaviour.RARITY)] = null;
         return this;
     }
 }

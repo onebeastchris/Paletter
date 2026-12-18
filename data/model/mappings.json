@@ -4310,9 +4310,6 @@
                 }
               ]
             },
-            "item_specific_speeds[].item[].tags": {
-              "status": "rejected"
-            },
             "seconds_to_destroy": {
               "transform": "destructibleByMining",
               "status": "hand-rule",
@@ -4336,8 +4333,7 @@
                 "variants": 24
               },
               "rejectedFields": [
-                "base_time_to_destroy",
-                "item_specific_speeds[].item[].tags"
+                "base_time_to_destroy"
               ]
             }
           }
@@ -6258,10 +6254,6 @@
           "fields": {
             "min_fall_distance": {
               "status": "dropped"
-            },
-            "minimum_fall_distance": {
-              "unknownToBds": true,
-              "status": "rejected"
             }
           }
         }
@@ -9024,10 +9016,6 @@
           ],
           "status": "sent",
           "fields": {
-            "can_contain_liquid": {
-              "unknownToBds": true,
-              "status": "rejected"
-            },
             "detection_rules": {
               "status": "no-evidence"
             },
@@ -9106,22 +9094,6 @@
               "whenAbsent": {
                 "minecraft:liquid_detection.detectionRules[].use_liquid_clipping": "0 (byte)"
               }
-            },
-            "liquid_type": {
-              "unknownToBds": true,
-              "status": "rejected"
-            },
-            "on_liquid_touches": {
-              "unknownToBds": true,
-              "status": "rejected"
-            },
-            "stops_liquid_flowing_from_direction": {
-              "unknownToBds": true,
-              "status": "rejected"
-            },
-            "use_liquid_clipping": {
-              "unknownToBds": true,
-              "status": "rejected"
             }
           },
           "constants": {
@@ -17876,10 +17848,6 @@
             },
             "durability_thresholds[].sound_event": {
               "status": "dropped"
-            },
-            "sound_event": {
-              "unknownToBds": true,
-              "status": "rejected"
             }
           }
         }
@@ -18582,10 +18550,6 @@
                 "minecraft:food.using_converts_to": "{} (compound)",
                 "minecraft:food.using_converts_to.name": "omitted"
               }
-            },
-            "remove_effects": {
-              "unknownToBds": true,
-              "status": "rejected"
             }
           },
           "transforms": {
@@ -18934,10 +18898,6 @@
                 "item_properties.minecraft:icon.textures.default": "omitted",
                 "item_properties.minecraft:icon.textures.default_2": "omitted"
               }
-            },
-            "texture": {
-              "unknownToBds": true,
-              "status": "rejected"
             }
           },
           "transforms": {
@@ -18945,10 +18905,7 @@
               "verified": {
                 "build": "1.26.36.1",
                 "variants": 9
-              },
-              "rejectedFields": [
-                "texture"
-              ]
+              }
             }
           }
         }
@@ -18974,6 +18931,9 @@
           "status": "sent",
           "baseRejected": "minecraft:interact_button: invalid numeric value; minecraft:interact_button: invalid string; [Item]  Error Parsing Item <id>:",
           "forms": {
+            "base": {
+              "status": "rejected"
+            },
             "boolean": {
               "status": "inferred",
               "rules": [
@@ -20113,12 +20073,6 @@
                 "minecraft:repairable.repair_items[].repair_amount.version": "omitted"
               }
             },
-            "repair_items.items": {
-              "status": "rejected"
-            },
-            "repair_items.repair_amount": {
-              "status": "rejected"
-            },
             "repair_items[].items": {
               "transform": "itemDescriptorList",
               "status": "hand-rule",
@@ -20369,12 +20323,6 @@
                 "minecraft:repairable.repair_items[].items[].name": "omitted",
                 "minecraft:repairable.repair_items[].repair_amount": "omitted"
               }
-            },
-            "repair_items.items": {
-              "status": "rejected"
-            },
-            "repair_items.repair_amount": {
-              "status": "rejected"
             },
             "repair_items[].items": {
               "transform": "itemDescriptorList",
@@ -22763,10 +22711,6 @@
                   "wire": "minecraft:wearable.slot"
                 }
               ]
-            },
-            "dispensable": {
-              "unknownToBds": true,
-              "status": "rejected"
             }
           }
         },
@@ -22865,10 +22809,6 @@
                   "wire": "minecraft:wearable.slot"
                 }
               ]
-            },
-            "dispensable": {
-              "unknownToBds": true,
-              "status": "rejected"
             }
           },
           "experiments": {
@@ -22943,10 +22883,6 @@
                       "wire": "minecraft:wearable.slot"
                     }
                   ]
-                },
-                "dispensable": {
-                  "unknownToBds": true,
-                  "status": "rejected"
                 }
               }
             }

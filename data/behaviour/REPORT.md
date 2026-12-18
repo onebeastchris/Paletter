@@ -57,6 +57,7 @@ Each key is a BDS property (`BehaviourKeys` in tools, checked against the newest
 | `item:cooldown_category` | `SAPI:ItemCooldownComponent.cooldownCategory` |  |
 | `item:cooldown_ticks` | `SAPI:ItemCooldownComponent.cooldownTicks` |  |
 | `item:compost_chance` | `SAPI:ItemCompostableComponent.compostingChance` |  |
+| `item:rarity` | `BINARY:Item.getBaseRarity` |  |
 
 Script API properties that are no key, and why:
 
@@ -196,9 +197,11 @@ Per key and version: who decides the values of the version's block states / item
 | `item:cooldown_category` | SCRIPT_API 12<br>none 1921<br> | SCRIPT_API 12<br>none 1964<br> | SCRIPT_API 12<br>none 2064<br> | SCRIPT_API 12<br>none 2068<br> | SCRIPT_API 13<br>none 2096<br> |
 | `item:cooldown_ticks` | SCRIPT_API 12<br>none 1921<br> | SCRIPT_API 12<br>none 1964<br> | SCRIPT_API 12<br>none 2064<br> | SCRIPT_API 12<br>none 2068<br> | SCRIPT_API 13<br>none 2096<br> |
 | `item:compost_chance` | SCRIPT_API 116<br>none 1817<br> | SCRIPT_API 116<br>none 1860<br> | SCRIPT_API 123<br>none 1953<br> | SCRIPT_API 123<br>none 1957<br> | SCRIPT_API 123<br>none 1986<br> |
+| `item:rarity` | none 1933<br> | none 1976<br> | none 2076<br> | none 2080<br> | none 2109<br> |
 
 Keys no dump has:
 
+- `item:rarity`: read at runtime from the component data (WIRE) of component based items; native items need the native capture
 - `item:use_animation`: read at runtime from the component data (WIRE) of component based items; native items need the native capture
 - `item:use_duration`: read at runtime from the component data (WIRE) of component based items; native items need the native capture
 

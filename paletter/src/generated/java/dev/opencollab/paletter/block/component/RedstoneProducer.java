@@ -58,8 +58,8 @@ public final class RedstoneProducer implements BlockComponent {
 
     /**
      * The strength of the redstone signal produced by this block. Valid values are from 0 to 15, where 0 means no
-     * signal and 15 is the maximum signal strength. Value must be &lt;= 15. Add-on JSON {@code power}. Required. At
-     * least 0 (docs). At most 15 (Bedrock 26.60).
+     * signal and 15 is the maximum signal strength. Value must be &lt;= 15. Add-on JSON {@code power}. Required.
+     * Range [0, 15] (Bedrock 26.60).
      *
      * @return the value
      */
@@ -81,8 +81,7 @@ public final class RedstoneProducer implements BlockComponent {
     /**
      * If true, the <code>strongly_powered_face</code> and <code>connected_faces</code> properties will be rotated
      * according to the 'minecraft:transformation' component. Add-on JSON {@code transform_relative}. Default:
-     * <code>true</code>. The docs give the default <code>false</code>, but BDS sends what this default sends when
-     * the field is omitted.
+     * <code>true</code>.
      *
      * @return the value
      */

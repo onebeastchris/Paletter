@@ -12,9 +12,7 @@ import org.checkerframework.checker.nullness.qual.NonNull;
  * Experimental toggles required: Upcoming Creator Features (in format versions before 1.21.60).
  * <p>
  * Add-on JSON: {@code "minecraft:replaceable"}.
- * The creator docs name the experiment Upcoming Creator Features for it (in some format versions);
- * BDS takes it without any experiment since 26.50: the docs' gating does not hold there.
- * Not {@code @BedrockExperiment}: every bundled version takes it without the experiment.
+ * The creator docs name the experiment Upcoming Creator Features for it (in some format versions).
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_replaceable?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:replaceable</a>
  * @since 1.0.0

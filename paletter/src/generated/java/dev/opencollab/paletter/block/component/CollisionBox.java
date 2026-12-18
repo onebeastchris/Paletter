@@ -18,10 +18,7 @@ import org.cloudburstmc.math.vector.Vector3f;
  * through. If this component is omitted, default values are used.
  * <p>
  * Add-on JSON: {@code "minecraft:collision_box"}.
- * The creator docs name the experiments Holiday Creator Features, Upcoming Creator Features for it (in some format versions);
- * BDS rejects it even with the experiments on since 26.30.
- * Not {@code @BedrockExperiment}: every bundled version takes it without the experiment.
- * Unverified: the creator docs name experiment "Holiday Creator Features", which is in no capture.
+ * The creator docs name the experiments Holiday Creator Features, Upcoming Creator Features for it (in some format versions).
  * Compiled by the hand codec {@code HandCodecs.collisionBox}.
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_collision_box?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:collision_box</a>
@@ -258,8 +255,8 @@ public final class CollisionBox implements BlockComponent {
         /**
          * Maximum position of the bounds of the collision box. "max" is specified as [x, y, z] and must be in the range
          * (0, 0, 0) to (16, 24, 16), inclusive. Add-on JSON {@code max}. Optional (null: not set). The docs give the
-         * default <code>[16,24,16]</code>; unset, BDS behaves differently (see api.json noDefaults). Not together with
-         * {@code origin} or {@code size} (BDS rejects the two forms together).
+         * default <code>[16,24,16]</code>, which is not filled in: the field stays unset (see api.json noDefaults). Not
+         * together with {@code origin} or {@code size} (BDS rejects the two forms together).
          *
          * @return the value
          */
@@ -270,8 +267,8 @@ public final class CollisionBox implements BlockComponent {
         /**
          * Minimal position of the bounds of the collision box. "min" is specified as [x, y, z] and must be in the range
          * (0, 0, 0) to (16, 24, 16), inclusive. Add-on JSON {@code min}. Optional (null: not set). The docs give the
-         * default <code>[0,0,0]</code>; unset, BDS behaves differently (see api.json noDefaults). Not together with
-         * {@code origin} or {@code size} (BDS rejects the two forms together).
+         * default <code>[0,0,0]</code>, which is not filled in: the field stays unset (see api.json noDefaults). Not
+         * together with {@code origin} or {@code size} (BDS rejects the two forms together).
          *
          * @return the value
          */

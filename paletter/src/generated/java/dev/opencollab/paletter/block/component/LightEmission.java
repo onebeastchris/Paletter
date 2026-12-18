@@ -26,13 +26,13 @@ public final class LightEmission implements BlockComponent {
     private final int value;
 
     private LightEmission(int value) {
-        Check.range("LightEmission.value", value, null, 15.0);
+        Check.range("LightEmission.value", value, 0.0, 15.0);
         this.value = value;
     }
 
     /**
-     * The integer form of the component (add-on JSON {@code "minecraft:light_emission": <integer>}). Required. At
-     * most 15 (Bedrock 26.60).
+     * The integer form of the component (add-on JSON {@code "minecraft:light_emission": <integer>}). Required. Range
+     * [0, 15] (Bedrock 26.60).
      *
      * @return the value
      */

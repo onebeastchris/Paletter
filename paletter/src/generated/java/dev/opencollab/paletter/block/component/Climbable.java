@@ -12,8 +12,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * (bds-schema 26.70) BDS has this component in its schema; the creator docs do not list it.
  * <p>
  * Add-on JSON: {@code "minecraft:climbable"}.
- * The creator docs name the experiment Upcoming Creator Features for it (in some format versions);
- * BDS-verified: in a world without experiments BDS rejects it since 26.70.
+ * The creator docs name the experiment Upcoming Creator Features for it (in some format versions).
+ * BDS sends it only with the experiment toggle {@code upcoming_creator_features} on in Bedrock 26.70.
  *
  * @since 1.0.0
  */

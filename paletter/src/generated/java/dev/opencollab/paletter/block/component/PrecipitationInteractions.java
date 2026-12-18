@@ -16,9 +16,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * obstruct_rain_accumulate_snow and none.
  * <p>
  * Add-on JSON: {@code "minecraft:precipitation_interactions"}.
- * The creator docs name the experiment Upcoming Creator Features for it (in some format versions);
- * BDS rejects it even with the experiments on since 26.30.
- * Not {@code @BedrockExperiment}: every bundled version takes it without the experiment.
+ * The creator docs name the experiment Upcoming Creator Features for it (in some format versions).
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_precipitation_interactions?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:precipitation_interactions</a>
  * @since 1.0.0

@@ -21,9 +21,8 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * experimental toggle "Upcoming Creator Features" is required.
  * <p>
  * Add-on JSON: {@code "minecraft:multi_block"}.
- * The creator docs name the experiment Upcoming Creator Features for it (in some format versions);
- * BDS-verified: in a world without experiments BDS rejects it in 26.30.
- * BDS takes it without any experiment since 26.40: the docs' gating does not hold there.
+ * The creator docs name the experiment Upcoming Creator Features for it (in some format versions).
+ * BDS sends it only with the experiment toggle {@code upcoming_creator_features} on in Bedrock 26.30.
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/traits/multi_block?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:multi_block</a>
  * @since 1.0.0

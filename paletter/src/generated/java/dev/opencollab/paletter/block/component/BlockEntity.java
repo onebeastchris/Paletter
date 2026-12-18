@@ -3,6 +3,7 @@
 // data/model/ATTRIBUTION.md.
 package dev.opencollab.paletter.block.component;
 
+import dev.opencollab.paletter.annotation.BedrockExperiment;
 import dev.opencollab.paletter.annotation.ServerOnly;
 import dev.opencollab.paletter.annotation.SincePreview;
 import dev.opencollab.paletter.internal.component.Check;
@@ -14,10 +15,12 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * Adds per-instance metadata for this block.
  * <p>
  * Add-on JSON: {@code "minecraft:block_entity"}.
+ * BDS sends it only with the experiment toggle {@code upcoming_creator_features} on in Bedrock 26.50, 26.60.
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_block_entity?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:block_entity</a>
  * @since 1.0.0
  */
+@BedrockExperiment("upcoming_creator_features")
 @ServerOnly(
         until = "26.50"
 )
@@ -31,10 +34,10 @@ public final class BlockEntity implements BlockComponent {
 
     private final boolean dynamicProperties;
 
-    private final @Nullable Boolean entityStorage;
+    private final boolean entityStorage;
 
     private BlockEntity(@Nullable Container container, boolean dynamicProperties,
-            @Nullable Boolean entityStorage) {
+            boolean entityStorage) {
         this.container = container;
         this.dynamicProperties = dynamicProperties;
         this.entityStorage = entityStorage;
@@ -61,12 +64,12 @@ public final class BlockEntity implements BlockComponent {
     }
 
     /**
-     * (bds-schema 26.60) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code entity_storage}.
-     * Optional (null: not set).
+     * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code entity_storage}.
+     * Default: <code>false</code>.
      *
      * @return the value
      */
-    public @Nullable Boolean entityStorage() {
+    public boolean entityStorage() {
         return entityStorage;
     }
 
@@ -75,14 +78,14 @@ public final class BlockEntity implements BlockComponent {
         return this == o || o instanceof BlockEntity other
                 && Objects.equals(container, other.container)
                 && dynamicProperties == other.dynamicProperties
-                && Objects.equals(entityStorage, other.entityStorage);
+                && entityStorage == other.entityStorage;
     }
 
     @Override
     public int hashCode() {
         int h = Objects.hashCode(container);
         h = 31 * h + Boolean.hashCode(dynamicProperties);
-        h = 31 * h + Objects.hashCode(entityStorage);
+        h = 31 * h + Boolean.hashCode(entityStorage);
         return h;
     }
 
@@ -126,7 +129,7 @@ public final class BlockEntity implements BlockComponent {
 
         private @Nullable Boolean dynamicProperties = false;
 
-        private @Nullable Boolean entityStorage;
+        private @Nullable Boolean entityStorage = false;
 
         private Builder() {
         }
@@ -159,7 +162,7 @@ public final class BlockEntity implements BlockComponent {
          * @param entityStorage the value
          * @return this builder
          */
-        public @NonNull Builder entityStorage(@Nullable Boolean entityStorage) {
+        public @NonNull Builder entityStorage(boolean entityStorage) {
             this.entityStorage = entityStorage;
             return this;
         }

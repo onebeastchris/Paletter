@@ -36,7 +36,7 @@ public final class ItemMenuCategory {
     /**
      * The creative category that this item belongs to. Options include "construction", "nature", "equipment",
      * "items", and "none" Add-on JSON {@code category}. Optional (null: {@code none}). The docs give the default
-     * <code>"items"</code>; unset, BDS behaves differently (see api.json noDefaults).
+     * <code>"items"</code>, which is not filled in: the field stays unset (see api.json noDefaults).
      *
      * @return the value
      */

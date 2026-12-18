@@ -60,11 +60,12 @@ public enum BehaviourGroup {
     MAP,
 
     /**
-     * The basic properties of item types: stack size, durability and bundle weight.
+     * The basic properties of item types: stack size, durability, bundle weight and rarity.
      * <p>
      * Keys: {@link ItemBehaviour#MAX_STACK_SIZE},
-     * {@link ItemBehaviour#MAX_DURABILITY}
-     * and {@link ItemBehaviour#WEIGHT}.
+     * {@link ItemBehaviour#MAX_DURABILITY},
+     * {@link ItemBehaviour#WEIGHT}
+     * and {@link ItemBehaviour#RARITY}.
      */
     ITEM,
 

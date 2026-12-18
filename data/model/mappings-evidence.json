@@ -2107,28 +2107,6 @@
                 "[Item] block_definitions | behavior_packs/paletter_spec | blocks/b_destructible_by_mining_25.json | ItemDescriptor missing key to reconstruct from (expression tags, item name or item tag)"
               ]
             },
-            "item_specific_speeds[].item[].tags": {
-              "accepted": 0,
-              "rejected": 11,
-              "rejectedValues": [
-                "array<number>:[]",
-                "array<number>:[wrong type]",
-                "array<number>:[3]",
-                "array<number>:[3,7]",
-                "array<number>:[90,180,270]",
-                "array<number>:[180,270,0]",
-                "array<number>:[1,2,3]",
-                "array<number>:[0.5,0.25,2]",
-                "array<number>:[-90,450,720]",
-                "array<number>:[45,135,-45]",
-                "array<number>:[2x]"
-              ],
-              "bdsErrors": [
-                "item: invalid string",
-                "item[0]: expected a key/value object",
-                "minecraft:destructible_by_mining: invalid numeric value"
-              ]
-            },
             "seconds_to_destroy": {
               "accepted": 5,
               "rejected": 2,
@@ -3019,21 +2997,6 @@
             "min_fall_distance": {
               "accepted": 6,
               "rejected": 0
-            },
-            "minimum_fall_distance": {
-              "accepted": 0,
-              "rejected": 6,
-              "rejectedValues": [
-                "number:1",
-                "number:0",
-                "number:0.5",
-                "number:2.25",
-                "number:30",
-                "number:-1"
-              ],
-              "bdsErrors": [
-                "minimum_fall_distance: this member was found in the input, but is not present in the Schema"
-              ]
             }
           }
         }
@@ -5009,17 +4972,6 @@
             2259
           ],
           "fields": {
-            "can_contain_liquid": {
-              "accepted": 0,
-              "rejected": 2,
-              "rejectedValues": [
-                "boolean:true",
-                "boolean:false"
-              ],
-              "bdsErrors": [
-                "can_contain_liquid: this member was found in the input, but is not present in the Schema"
-              ]
-            },
             "detection_rules": {
               "accepted": 1,
               "rejected": 3,
@@ -5075,62 +5027,6 @@
             "detection_rules[].use_liquid_clipping": {
               "accepted": 2,
               "rejected": 0
-            },
-            "liquid_type": {
-              "accepted": 0,
-              "rejected": 5,
-              "rejectedValues": [
-                "string:paletter_a",
-                "string:paletter_b",
-                "string:",
-                "string:minecraft:paletter_a",
-                "string:minecraft:paletter_unknown"
-              ],
-              "bdsErrors": [
-                "liquid_type: this member was found in the input, but is not present in the Schema"
-              ]
-            },
-            "on_liquid_touches": {
-              "accepted": 0,
-              "rejected": 1,
-              "rejectedValues": [
-                "object:{}"
-              ],
-              "bdsErrors": [
-                "on_liquid_touches: this member was found in the input, but is not present in the Schema"
-              ]
-            },
-            "stops_liquid_flowing_from_direction": {
-              "accepted": 0,
-              "rejected": 12,
-              "rejectedValues": [
-                "array<string>:[]",
-                "array<string>:[wrong type]",
-                "array<string>:[up]",
-                "array<string>:[down]",
-                "array<string>:[north]",
-                "array<string>:[south]",
-                "array<string>:[east]",
-                "array<string>:[west]",
-                "array<string>:[up,down]",
-                "array<string>:[all]",
-                "array<string>:[all reversed]",
-                "array<string>:[2x]"
-              ],
-              "bdsErrors": [
-                "stops_liquid_flowing_from_direction: this member was found in the input, but is not present in the Schema"
-              ]
-            },
-            "use_liquid_clipping": {
-              "accepted": 0,
-              "rejected": 2,
-              "rejectedValues": [
-                "boolean:true",
-                "boolean:false"
-              ],
-              "bdsErrors": [
-                "use_liquid_clipping: this member was found in the input, but is not present in the Schema"
-              ]
             }
           }
         }
@@ -9338,21 +9234,6 @@
                 "sound_event: This value is bound to LevelSoundEvent and expects one of the following strings: item.use.on, hit, step, ... (564 others). Found: paletter_invalid",
                 "[Item]  Error Parsing Item <id>:"
               ]
-            },
-            "sound_event": {
-              "accepted": 0,
-              "rejected": 5,
-              "rejectedValues": [
-                "string:break",
-                "string:paletter_b",
-                "string:",
-                "string:minecraft:break",
-                "string:minecraft:paletter_unknown"
-              ],
-              "bdsErrors": [
-                "sound_event: this member was found in the input, but is not present in the Schema",
-                "[Item]  Error Parsing Item <id>:"
-              ]
             }
           }
         }
@@ -9694,21 +9575,6 @@
                   ]
                 }
               ]
-            },
-            "remove_effects": {
-              "accepted": 0,
-              "rejected": 5,
-              "rejectedValues": [
-                "array<string>:[]",
-                "array<string>:[wrong type]",
-                "array<string>:[1]",
-                "array<string>:[2]",
-                "array<string>:[2x]"
-              ],
-              "bdsErrors": [
-                "remove_effects: this member was found in the input, but is not present in the Schema",
-                "[Item]  Error Parsing Item <id>:"
-              ]
             }
           }
         }
@@ -9860,24 +9726,6 @@
             "textures": {
               "accepted": 4,
               "rejected": 0
-            },
-            "texture": {
-              "accepted": 0,
-              "rejected": 7,
-              "rejectedValues": [
-                "string:paletter_icon",
-                "string:apple",
-                "string:breeze_rod",
-                "string:paletter_tex_alt",
-                "string:",
-                "string:minecraft:paletter_icon",
-                "string:minecraft:paletter_unknown"
-              ],
-              "bdsErrors": [
-                "texture: this member was found in the input, but is not present in the Schema",
-                "minecraft:icon: invalid string",
-                "[Item]  Error Parsing Item <id>:"
-              ]
             }
           },
           "forms": {
@@ -9900,6 +9748,18 @@
             2259
           ],
           "forms": {
+            "base": {
+              "accepted": 0,
+              "rejected": 1,
+              "rejectedValues": [
+                "base"
+              ],
+              "bdsErrors": [
+                "minecraft:interact_button: invalid numeric value",
+                "minecraft:interact_button: invalid string",
+                "[Item]  Error Parsing Item <id>:"
+              ]
+            },
             "boolean": {
               "accepted": 2,
               "rejected": 0
@@ -10372,45 +10232,6 @@
                 "[Item]  Error Parsing Item <id>:"
               ]
             },
-            "repair_items.items": {
-              "accepted": 0,
-              "rejected": 9,
-              "rejectedValues": [
-                "string:paletter_a",
-                "string:paletter_b",
-                "string:",
-                "string:minecraft:paletter_a",
-                "string:minecraft:paletter_unknown",
-                "map<string>:{}",
-                "map<string>:{1}",
-                "map<string>:{2}",
-                "map<string>:{unknown key}"
-              ],
-              "bdsErrors": [
-                "repair_items: expected an array",
-                "[Item]  Error Parsing Item <id>:"
-              ]
-            },
-            "repair_items.repair_amount": {
-              "accepted": 0,
-              "rejected": 10,
-              "rejectedValues": [
-                "map<string>:{}",
-                "map<string>:{1}",
-                "map<string>:{2}",
-                "map<string>:{unknown key}",
-                "number:0",
-                "number:0.5",
-                "number:1",
-                "number:2.25",
-                "number:30",
-                "number:-1"
-              ],
-              "bdsErrors": [
-                "repair_items: expected an array",
-                "[Item]  Error Parsing Item <id>:"
-              ]
-            },
             "repair_items[].items": {
               "accepted": 4,
               "rejected": 1,
@@ -10523,45 +10344,6 @@
                 "string:minecraft:paletter_unknown",
                 "object:{}",
                 "object:minimal"
-              ],
-              "bdsErrors": [
-                "repair_items: expected an array",
-                "[Item]  Error Parsing Item <id>:"
-              ]
-            },
-            "repair_items.items": {
-              "accepted": 0,
-              "rejected": 9,
-              "rejectedValues": [
-                "string:paletter_a",
-                "string:paletter_b",
-                "string:",
-                "string:minecraft:paletter_a",
-                "string:minecraft:paletter_unknown",
-                "map<string>:{}",
-                "map<string>:{1}",
-                "map<string>:{2}",
-                "map<string>:{unknown key}"
-              ],
-              "bdsErrors": [
-                "repair_items: expected an array",
-                "[Item]  Error Parsing Item <id>:"
-              ]
-            },
-            "repair_items.repair_amount": {
-              "accepted": 0,
-              "rejected": 10,
-              "rejectedValues": [
-                "map<string>:{}",
-                "map<string>:{1}",
-                "map<string>:{2}",
-                "map<string>:{unknown key}",
-                "number:0",
-                "number:0.5",
-                "number:1",
-                "number:2.25",
-                "number:30",
-                "number:-1"
               ],
               "bdsErrors": [
                 "repair_items: expected an array",
@@ -11368,18 +11150,6 @@
                 "[Item]  Error Parsing Item <id>:",
                 "slot: This value is bound to EquipmentSlot and expects one of the following strings: slot.weapon.mainhand, slot.weapon.offhand, slot.armor.head, ... (4 others). Found: paletter_invalid"
               ]
-            },
-            "dispensable": {
-              "accepted": 0,
-              "rejected": 2,
-              "rejectedValues": [
-                "boolean:true",
-                "boolean:false"
-              ],
-              "bdsErrors": [
-                "dispensable: this member was found in the input, but is not present in the Schema",
-                "[Item]  Error Parsing Item <id>:"
-              ]
             }
           }
         },
@@ -11417,18 +11187,6 @@
                 "[Item]  Error Parsing Item <id>:",
                 "slot: This value is bound to EquipmentSlot and expects one of the following strings: slot.weapon.mainhand, slot.weapon.offhand, slot.armor.head, ... (4 others). Found: paletter_invalid"
               ]
-            },
-            "dispensable": {
-              "accepted": 0,
-              "rejected": 2,
-              "rejectedValues": [
-                "boolean:true",
-                "boolean:false"
-              ],
-              "bdsErrors": [
-                "dispensable: this member was found in the input, but is not present in the Schema",
-                "[Item]  Error Parsing Item <id>:"
-              ]
             }
           },
           "experiments": {
@@ -11462,18 +11220,6 @@
                     "slot: missing required field",
                     "[Item]  Error Parsing Item <id>:",
                     "slot: This value is bound to EquipmentSlot and expects one of the following strings: slot.weapon.mainhand, slot.weapon.offhand, slot.armor.head, ... (4 others). Found: paletter_invalid"
-                  ]
-                },
-                "dispensable": {
-                  "accepted": 0,
-                  "rejected": 2,
-                  "rejectedValues": [
-                    "boolean:true",
-                    "boolean:false"
-                  ],
-                  "bdsErrors": [
-                    "dispensable: this member was found in the input, but is not present in the Schema",
-                    "[Item]  Error Parsing Item <id>:"
                   ]
                 }
               }

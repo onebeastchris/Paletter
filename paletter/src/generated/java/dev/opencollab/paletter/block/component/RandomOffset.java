@@ -332,7 +332,7 @@ public final class RandomOffset implements BlockComponent {
 
         /**
          * The number of steps between the range. Specify 0 for all possible values between the range. Add-on JSON {@code
-         * steps}. Default: <code>0</code>. At least 0 (docs).
+         * steps}. Default: <code>0</code>. At least 0 (Bedrock 26.60).
          *
          * @return the value
          */

@@ -16,8 +16,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * This defines how a block reacts to a chest being opened underneath it.
  * <p>
  * Add-on JSON: {@code "minecraft:chest_obstruction"}.
- * The creator docs name the experiment Upcoming Creator Features for it (in some format versions);
- * Not {@code @BedrockExperiment}: every bundled version takes it without the experiment.
+ * The creator docs name the experiment Upcoming Creator Features for it (in some format versions).
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_chest_obstruction?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:chest_obstruction</a>
  * @since 1.0.0

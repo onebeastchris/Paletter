@@ -3,6 +3,7 @@
 // data/model/ATTRIBUTION.md.
 package dev.opencollab.paletter.block.component;
 
+import dev.opencollab.paletter.annotation.BedrockExperiment;
 import dev.opencollab.paletter.annotation.BedrockSince;
 import java.util.Objects;
 import org.checkerframework.checker.nullness.qual.NonNull;
@@ -14,9 +15,11 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * Add-on JSON: {@code "minecraft:sound"}.
  * Bedrock 26.40 is the first bundled version with it: the schemas of older captured BDS builds do not have it,
  * so their palettes leave it out and add a report warning.
+ * BDS sends it only with the experiment toggle {@code upcoming_creator_features} on in some captured versions.
  *
  * @since 1.0.0
  */
+@BedrockExperiment("upcoming_creator_features")
 @BedrockSince("26.40")
 public final class Sound implements BlockComponent {
     /**

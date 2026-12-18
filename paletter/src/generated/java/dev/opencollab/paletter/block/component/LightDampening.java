@@ -26,13 +26,13 @@ public final class LightDampening implements BlockComponent {
     private final int value;
 
     private LightDampening(int value) {
-        Check.range("LightDampening.value", value, null, 15.0);
+        Check.range("LightDampening.value", value, 0.0, 15.0);
         this.value = value;
     }
 
     /**
-     * The integer form of the component (add-on JSON {@code "minecraft:light_dampening": <integer>}). Required. At
-     * most 15 (Bedrock 26.60).
+     * The integer form of the component (add-on JSON {@code "minecraft:light_dampening": <integer>}). Required.
+     * Range [0, 15] (Bedrock 26.60).
      *
      * @return the value
      */

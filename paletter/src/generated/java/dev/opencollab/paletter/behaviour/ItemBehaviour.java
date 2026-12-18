@@ -98,9 +98,19 @@ public final class ItemBehaviour {
      */
     public static final IntKey<ItemValues> COMPOST_CHANCE = new IntKey<>("compost_chance", BehaviourKey.Owner.ITEM, 38, BehaviourGroup.MISC);
 
+    /**
+     * The base rarity, before the rules of a stack ({@link ItemValues#rarity}). Not known for items whose
+     * name BDS builds at run time (no name static in the binary).
+     * <p>
+     * BDS: {@code Item.getBaseRarity}, read from the server binary.
+     * <p>
+     * Custom items set it with {@code minecraft:rarity}.
+     */
+    public static final ObjectKey<ItemValues, ItemRarity> RARITY = new ObjectKey<>("rarity", BehaviourKey.Owner.ITEM, 39, BehaviourGroup.ITEM, ItemRarity.class);
+
     private static final List<BehaviourKey<?>> KEYS = List.of(MAX_STACK_SIZE, MAX_DURABILITY,
             USE_DURATION, USE_ANIMATION, WEIGHT, FOOD_NUTRITION, FOOD_SATURATION_MODIFIER,
-            FOOD_CAN_ALWAYS_EAT, COOLDOWN_CATEGORY, COOLDOWN_TICKS, COMPOST_CHANCE);
+            FOOD_CAN_ALWAYS_EAT, COOLDOWN_CATEGORY, COOLDOWN_TICKS, COMPOST_CHANCE, RARITY);
 
     private ItemBehaviour() {
     }

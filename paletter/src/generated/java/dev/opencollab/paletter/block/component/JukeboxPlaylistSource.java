@@ -3,6 +3,7 @@
 // data/model/ATTRIBUTION.md.
 package dev.opencollab.paletter.block.component;
 
+import dev.opencollab.paletter.annotation.BedrockExperiment;
 import dev.opencollab.paletter.annotation.SincePreview;
 import org.checkerframework.checker.nullness.qual.NonNull;
 
@@ -10,9 +11,11 @@ import org.checkerframework.checker.nullness.qual.NonNull;
  * (bds-schema 26.70) BDS has this component in its schema; the creator docs do not list it.
  * <p>
  * Add-on JSON: {@code "minecraft:jukebox_playlist_source"}.
+ * BDS sends it only with the experiment toggle {@code upcoming_creator_features} on in Bedrock 26.70.
  *
  * @since 1.0.0
  */
+@BedrockExperiment("upcoming_creator_features")
 @SincePreview("26.70")
 public final class JukeboxPlaylistSource implements BlockComponent {
     /**

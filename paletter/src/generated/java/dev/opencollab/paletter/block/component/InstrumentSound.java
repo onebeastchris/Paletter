@@ -19,9 +19,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * component to be valid. "note.none" can be used to specify no sound for a face.
  * <p>
  * Add-on JSON: {@code "minecraft:instrument_sound"}.
- * The creator docs name the experiment experimental (toggle not named) for it (in some format versions);
- * BDS rejects it even with the experiments on since 26.30.
- * Unverified: the creator docs name experiment "experimental (toggle not named)", which is in no capture.
+ * The creator docs name the experiment experimental (toggle not named) for it (in some format versions).
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_instrument_sound?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:instrument_sound</a>
  * @since 1.0.0

@@ -58,7 +58,7 @@ public final class BlockEntityCodec {
                 o0.drop("container.title does not exist in this Bedrock version", x1, x -> x.title() != null);
                 return o0.build(x1, b2::build);
             });
-            ops.drop("entity_storage has no known wire mapping", c, x -> x.entityStorage() != null);
+            ops.drop("entity_storage has no known wire mapping", c, x -> x.entityStorage() != false);
         });
         ops.when(until(V26_50), () -> {
             ops.drop("is not sent to clients (BDS: rejected)");

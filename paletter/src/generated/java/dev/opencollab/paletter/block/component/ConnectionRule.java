@@ -17,9 +17,7 @@ import org.checkerframework.checker.nullness.qual.Nullable;
  * block.
  * <p>
  * Add-on JSON: {@code "minecraft:connection_rule"}.
- * The creator docs name the experiment Upcoming Creator Features for it (in some format versions);
- * BDS takes it without any experiment since 26.30: the docs' gating does not hold there.
- * Not {@code @BedrockExperiment}: every bundled version takes it without the experiment.
+ * The creator docs name the experiment Upcoming Creator Features for it (in some format versions).
  *
  * @see <a href="https://learn.microsoft.com/en-us/minecraft/creator/reference/content/blockreference/examples/blockcomponents/minecraftblock_connection_rule?view=minecraft-bedrock-stable">Microsoft Learn: minecraft:connection_rule</a>
  * @since 1.0.0
