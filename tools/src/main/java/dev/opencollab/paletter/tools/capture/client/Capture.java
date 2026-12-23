@@ -186,8 +186,18 @@ public final class Capture {
         awaitConnectable(address, netherNet, CONNECT_SECONDS);
         System.out.println("Connecting to " + address + (netherNet ? " over NetherNet" : " over RakNet") + " with protocol " + protocol
             + (codecProtocol != protocol ? " (decoded with the " + codecProtocol + " codec)" : ""));
-        CaptureClient.Result result = new CaptureClient(codec, address, netherNet)
-            .give(give ? GiveCapture.identifiers(reference.blockItems()) : List.of(), reference.blockItems()).run(timeoutSeconds);
+        CaptureClient.Result result;
+        try {
+            result = new CaptureClient(codec, address, netherNet)
+                .give(give ? GiveCapture.identifiers(reference.blockItems()) : List.of(), reference.blockItems()).run(timeoutSeconds);
+        } catch (java.util.concurrent.ExecutionException e) {
+            if (codecProtocol != protocol && e.getCause() instanceof java.util.concurrent.TimeoutException) {
+                throw new IOException("BDS speaks protocol " + protocol + ", which the protocol library has no codec for: the " + codecProtocol
+                    + " codec got no answer to its login (" + e.getCause().getMessage() + "). Bump `protocol` in gradle/libs.versions.toml once"
+                    + " CloudburstMC/Protocol has Bedrock_v" + protocol, e);
+            }
+            throw e;
+        }
         CaptureWriter writer = new CaptureWriter(result, reference, bdsVersion, platform, protocol).withCodecProtocol(codecProtocol);
         if (give) {
             writer.withGives();
