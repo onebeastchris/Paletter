@@ -47,6 +47,11 @@ tasks.withType<Test>().configureEach {
     maxHeapSize = "1G"
     // JOL cannot read the fields of records through Unsafe without this
     jvmArgs("-Djol.magicFieldOffset=true")
+    // CI keeps no test reports: the log says why a test failed
+    testLogging {
+        events("failed")
+        exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+    }
     // Tests read the repository through the paletter.root system property. The path itself is no input (a cache entry
     // must not depend on where the checkout is); what is read under it is, so a cache hit never skips a test whose
     // data changed
