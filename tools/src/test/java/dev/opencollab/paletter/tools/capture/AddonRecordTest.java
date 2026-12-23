@@ -8,8 +8,11 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Instant;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -80,13 +83,33 @@ class AddonRecordTest {
         assertFalse(AddonRecord.Kind.OVERRIDE.addon(ROOT, "1.26.63.1").keySet().stream().anyMatch(path -> !path.startsWith("behavior_pack/")));
     }
 
-    /** A probe pinned to a build that left data/bds would go unnoticed: the recapture captures only committed builds. */
+    /** A probe pinned to a data version that left data/bds would go unnoticed: the recapture captures only committed builds. */
     @Test
-    void everyPinnedProbeIsOfACommittedBuild() {
-        for (PinnedProbes.Probe probe : PinnedProbes.ALL) {
-            assertTrue(Files.isRegularFile(ROOT.resolve(Layout.BDS).resolve(probe.build()).resolve("spec/capture.json")),
-                probe.directory() + " is pinned to " + probe.build() + ", which has no captures: pin it to another build (PinnedProbes)");
+    void everyPinnedProbeIsOfACommittedBuild() throws Exception {
+        Set<PinnedProbes.Probe> committed = new HashSet<>();
+        try (Stream<Path> builds = Files.list(ROOT.resolve(Layout.BDS))) {
+            for (Path build : builds.filter(dir -> Files.isRegularFile(dir.resolve("spec/capture.json"))).toList()) {
+                committed.addAll(PinnedProbes.of(ROOT, build.getFileName().toString()));
+            }
         }
+        for (PinnedProbes.Probe probe : PinnedProbes.ALL) {
+            assertTrue(committed.contains(probe),
+                probe.directory() + " is pinned to " + probe.version() + ", which no build with captures is of: pin it to another data version (PinnedProbes)");
+        }
+    }
+
+    /** The release of a preview takes over its probes; a hotfix that a history check kept is not the build of its data version. */
+    @Test
+    void aPinnedProbeGoesWithTheBuildOfItsDataVersion(@TempDir Path root) throws Exception {
+        Files.createDirectories(root.resolve(Layout.BDS));
+        Files.writeString(root.resolve(Layout.BDS).resolve("builds.json"), """
+            {"builds": {"1.26.72.1": {"protocol": 2259, "keptBy": "history check"}}}
+            """);
+        PinnedProbes.Probe tags = PinnedProbes.ALL.stream().filter(probe -> probe.kind() == AddonRecord.Kind.PERMUTATION_TAGS).findFirst().orElseThrow();
+        assertTrue(PinnedProbes.of(root, "1.26.70.26").contains(tags), "the preview");
+        assertTrue(PinnedProbes.of(root, "1.26.71.1").contains(tags), "its release");
+        assertFalse(PinnedProbes.of(root, "1.26.72.1").contains(tags), "a hotfix kept by a history check");
+        assertFalse(PinnedProbes.of(root, "1.26.80.20").contains(tags), "a build of another data version");
     }
 
     @Test

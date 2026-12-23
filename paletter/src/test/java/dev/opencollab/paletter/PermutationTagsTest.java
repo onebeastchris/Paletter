@@ -15,11 +15,12 @@ import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Block tags in a permutation against what BDS 1.26.70.26 sent (data/bds/1.26.70.26/permutation-tags) for the probe add-on data/addons/permutation-tags:
+ * Block tags in a permutation against what BDS sent (data/bds/BUILD/permutation-tags, the build tools PinnedProbes pins it to) for the probe add-on data/addons/permutation-tags:
  * the permutation's own {@code blockTags}, no {@code components} when it has only tags; a tag with a '.' as any other.
  */
 class PermutationTagsTest {
@@ -54,8 +55,12 @@ class PermutationTagsTest {
     }
 
     private static List<NbtMap> captured() throws IOException {
-        Path capture = Path.of(System.getProperty("paletter.root", ".."))
-            .resolve("data/bds/1.26.70.26/permutation-tags/custom_block_properties.nbt");
+        List<Path> captures;
+        try (Stream<Path> builds = Files.list(Path.of(System.getProperty("paletter.root", "..")).resolve("data/bds"))) {
+            captures = builds.map(build -> build.resolve("permutation-tags/custom_block_properties.nbt")).filter(Files::isRegularFile).toList();
+        }
+        assertEquals(1, captures.size(), "the probe is captured on one build: " + captures);
+        Path capture = captures.getFirst();
         try (InputStream stream = Files.newInputStream(capture); NBTInputStream input = NbtUtils.createGZIPReader(stream)) {
             return ((NbtMap) input.readTag()).getList("blocks", NbtType.COMPOUND);
         }

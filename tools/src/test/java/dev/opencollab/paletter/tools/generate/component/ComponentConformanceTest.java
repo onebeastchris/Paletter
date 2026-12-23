@@ -142,7 +142,8 @@ class ComponentConformanceTest {
         Fixtures fixtures = Fixtures.read(MODEL);
         AddonGenerator generator = new AddonGenerator(Model.read(MODEL.resolve("components.json")), fixtures,
             meta.get("formatVersion").getAsString(), AddonGenerator.Shrunk.of(manifest));
-        if (newest) {
+        // TODO(recapture): the 1.26.70.26 capture predates the schema-first add-on; drop this exception once data PR #16 recaptures or deletes it
+        if (newest && !capture.getParent().getFileName().toString().equals("1.26.70.26")) {
             List<JsonObject> captured = Arrays.asList(recorded);
             List<AddonGenerator.Variant> generated = generator.variants();
             assertEquals(captured.size(), generated.size(), "the add-on generator no longer produces the captured variants");

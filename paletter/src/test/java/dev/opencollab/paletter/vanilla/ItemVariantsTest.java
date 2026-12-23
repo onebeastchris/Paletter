@@ -77,8 +77,10 @@ class ItemVariantsTest {
         public static void main(String[] args) {
             BedrockItemVariant bed = BedrockItems.BED.base();
             BedrockItemVariant potion = BedrockItems.POTION.variant(19);
-            BedrockItemVariant preview = BedrockItems.BRITTLE_ICE.base();
-            BedrockItemVariant previewDamaged = BedrockItems.BRITTLE_ICE.variant(3);
+            // A type the data lacks, as a preview's constant is without previews; made here, as the bundled data need not have a preview
+            BedrockItemType absent = VanillaTypes.item("PALETTER_TEST_ABSENT_ITEM", "minecraft:paletter_test_absent_item");
+            BedrockItemVariant preview = absent.base();
+            BedrockItemVariant previewDamaged = absent.variant(3);
 
             Paletter paletter = Paletter.bundled();
             dev.opencollab.paletter.Palette palette = paletter.palette(paletter.newest().protocolVersion());
@@ -86,12 +88,12 @@ class ItemVariantsTest {
             check(bed == BedrockItems.BED.base(), "BED.variant() is stable");
             check(potion == BedrockItems.POTION.withEffect(BedrockPotionTypes.WATER_BREATHING), "POTION.variant(19) is the named variant");
             check(potion == BedrockItems.POTION.variant(19), "POTION.variant(19) is stable");
-            check(preview == BedrockItems.BRITTLE_ICE.base(), "an absent type's base is stable");
-            check(previewDamaged.type() == BedrockItems.BRITTLE_ICE, "variants are of their own type, not the fallback's");
+            check(preview == absent.base(), "an absent type's base is stable");
+            check(previewDamaged.type() == absent, "variants are of their own type, not the fallback's");
             check(palette.resolve(bed).equals(palette.resolve(BedrockItems.BED.base())), "bed resolves like its type");
             check(palette.resolve(potion).equals(palette.resolve(BedrockItems.POTION.variant(19))), "potion resolves like after loading");
-            check(palette.resolve(preview).equals(palette.resolve(BedrockItems.BRITTLE_ICE.base())), "absent type resolves like its type");
-            check(palette.resolve(previewDamaged).equals(palette.resolve(BedrockItems.BRITTLE_ICE.variant(3))), "absent variant resolves like after loading");
+            check(palette.resolve(preview).equals(palette.resolve(absent.base())), "absent type resolves like its type");
+            check(palette.resolve(previewDamaged).equals(palette.resolve(absent.variant(3))), "absent variant resolves like after loading");
             System.out.println("PRELOAD OK");
         }
     }
@@ -126,7 +128,8 @@ class ItemVariantsTest {
         // A variant the data does not have has none
         assertEquals(-1, BedrockItems.POTION.variant(9999).canonicalIn(canonical));
         // An absent type's variants have no id where the data lacks the item: they resolve through the fallbacks
-        BedrockItemType absent = BedrockItems.BRITTLE_ICE;
+        // Made as the generator makes a preview's item, as the bundled data need not have a preview
+        BedrockItemType absent = VanillaTypes.item("PALETTER_TEST_PREVIEW_ITEM", "minecraft:paletter_test_preview_item");
         assertFalse(absent.isAvailable());
         assertEquals(-1, absent.base().canonicalIn(canonical));
         assertEquals(absent, absent.variant(3).type());

@@ -80,7 +80,7 @@ public final class BlockCompiler {
      * {@code "0.000000"}; {@code "false"} and the other number shapes are unverified as conditions.
      * <p>
      * {@code minecraft:tags} is the entry's own {@code blockTags}, as at the top level, and an entry with only tags has no
-     * {@code components} (BDS 1.26.70.26, data/bds/1.26.70.26/permutation-tags). Tags next to other components were not
+     * {@code components} (BDS 26.70, the probe data/addons/permutation-tags). Tags next to other components were not
      * captured: both keys are written.
      *
      * @param out the block property data

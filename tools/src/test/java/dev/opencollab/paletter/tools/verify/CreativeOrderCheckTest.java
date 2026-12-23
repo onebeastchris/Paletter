@@ -24,6 +24,7 @@ import org.junit.jupiter.params.provider.MethodSource;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Stream;
 
@@ -135,14 +136,24 @@ class CreativeOrderCheckTest {
 
     @Test
     void previewProtocolIsComparedWithThePreviewLayout(@TempDir Path directory) throws Exception {
-        Paletter previews = CreativeOrderCheck.withPreviews(DATA, CreativeOrdering.BDS, PaletteLayer.builder("none").build());
+        // Synthetic: the bundled data with its newest version marked a preview, so no preview need be bundled
+        Path data = Files.createDirectories(directory.resolve("data"));
+        try (Stream<Path> files = Files.list(DATA)) {
+            for (Path file : files.toList()) {
+                Files.copy(file, data.resolve(file.getFileName().toString()));
+            }
+        }
+        List<String> index = new ArrayList<>(Files.readAllLines(data.resolve("versions.txt")));
+        index.set(index.size() - 1, index.getLast().strip().replace(" preview", "") + " preview");
+        Files.write(data.resolve("versions.txt"), index);
+        Paletter previews = CreativeOrderCheck.withPreviews(data, CreativeOrdering.BDS, PaletteLayer.builder("none").build());
         DataVersion preview = previews.versions().getLast();
-        assertTrue(preview.protocolVersion() > 2225, "no preview bundled");
+        assertTrue(preview.isPreview() && preview.protocolVersion() > 2225, "no preview in " + previews.versions());
         Path creative = directory.resolve("creative_items.json");
         Files.writeString(creative, creativeItems(previews.palette(preview.protocolVersion())));
         Path empty = directory.resolve("empty.nbt");
         Nbt.writeGzip(empty, NbtMap.builder().putList("items", NbtType.COMPOUND).putList("blocks", NbtType.COMPOUND).build());
-        CreativeOrderCheck.Result result = CreativeOrderCheck.check(preview.protocolVersion(), DATA, creative, empty, empty);
+        CreativeOrderCheck.Result result = CreativeOrderCheck.check(preview.protocolVersion(), data, creative, empty, empty);
         assertTrue(result.matches(), String.join("\n", result.differences()));
         assertFalse(CreativeOrderCheck.check(2225, DATA, creative, empty, empty).matches(), "the 26.60 layout should differ");
     }

@@ -3,7 +3,13 @@ package dev.opencollab.paletter;
 import org.cloudburstmc.nbt.NbtMap;
 import dev.opencollab.paletter.annotation.SincePreview;
 import dev.opencollab.paletter.block.ResolvedBlock;
+import dev.opencollab.paletter.creative.CreativeCategory;
+import dev.opencollab.paletter.data.DataVersion;
+import dev.opencollab.paletter.data.PaletteDataSource;
 import dev.opencollab.paletter.internal.CanonicalBlocks;
+import dev.opencollab.paletter.internal.creative.RawLayout;
+import dev.opencollab.paletter.internal.creative.RawNode;
+import dev.opencollab.paletter.internal.creative.RawStack;
 import dev.opencollab.paletter.internal.data.VanillaData;
 import dev.opencollab.paletter.internal.data.VanillaItem;
 import dev.opencollab.paletter.item.ResolvedItem;
@@ -16,6 +22,7 @@ import dev.opencollab.paletter.vanilla.BedrockItems;
 
 import java.lang.reflect.Field;
 import java.util.ArrayList;
+import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -32,12 +39,70 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assumptions.assumeFalse;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
-/** In a Paletter with previews, content only the preview has is reached by the public lookups like any other. */
+/**
+ * In a Paletter with previews, content only the preview has is reached by the public lookups like any other. The preview
+ * is the newest bundled release with content the release lacks ({@link #withPreviewContent}), so no preview need be
+ * bundled. The generated {@code @SincePreview} constants are of the bundled preview: their tests run while one is bundled.
+ */
 class PreviewHandlesTest {
-    private final Paletter paletter = Paletter.builder().previews(true).build();
-    private final Palette palette = paletter.vanilla(paletter.newest());
-    private final VanillaData data = paletter.vanillaData(paletter.newest());
+    private static final String WHEAT = "minecraft:wheat";
+    /** A block only the preview has: the states of wheat under a name of its own, with an item and a creative stack. */
+    private static final String CROP = "minecraft:paletter_test_crop";
+    private static final Paletter PALETTER = Paletter.builder().data(PreviewDataTest.newestAsPreview(PreviewHandlesTest::withPreviewContent))
+        .previews(true).versions(DataVersion::isPreview).behaviour(false).build();
+    private final Palette palette = PALETTER.vanilla(PALETTER.newest());
+    private final VanillaData data = PALETTER.vanillaData(PALETTER.newest());
+
+    /**
+     * The data of the newest release with what a preview brings: a block it lacks ({@link #CROP}, with its default state,
+     * item and creative stack) and a state of a block it has (wheat grown one step further), so wheat changed.
+     */
+    private static VanillaData withPreviewContent(VanillaData release) {
+        List<NbtMap> states = new ArrayList<>(release.blockStates());
+        List<NbtMap> wheat = states.stream().filter(state -> state.getString("name").equals(WHEAT)).toList();
+        NbtMap last = wheat.getLast();
+        // A growth the release lacks (it has 0 to 7), next to the other states of wheat
+        states.add(states.indexOf(last) + 1, last.toBuilder().putCompound("states", last.getCompound("states").toBuilder().putInt("growth", 8).build()).build());
+        wheat.forEach(state -> states.add(state.toBuilder().putString("name", CROP).build()));
+
+        Map<String, NbtMap> defaults = new HashMap<>(release.blockDefaults());
+        NbtMap cropDefault = defaults.getOrDefault(WHEAT, wheat.getFirst()).toBuilder().putString("name", CROP).build();
+        defaults.put(CROP, cropDefault);
+        VanillaItem stone = release.items().stream().filter(item -> item.identifier().equals("minecraft:stone")).findFirst().orElseThrow();
+        List<VanillaItem> items = new ArrayList<>(release.items());
+        items.add(new VanillaItem(CROP, release.items().stream().mapToInt(VanillaItem::runtimeId).max().orElseThrow() + 1, stone.version(),
+            stone.componentBased(), stone.componentData()));
+        Map<String, String> blockItems = new HashMap<>(release.blockItems());
+        blockItems.put(CROP, CROP);
+        Map<CreativeCategory, List<RawNode>> creative = new EnumMap<>(CreativeCategory.class);
+        for (CreativeCategory category : CreativeCategory.values()) {
+            creative.put(category, new ArrayList<>(release.creative().nodes(category)));
+        }
+        creative.get(CreativeCategory.NATURE).add(RawStack.of(CROP).withBlockState(cropDefault));
+        return new VanillaData(release.version(), states, items, release.dataDrivenBlocks(), RawLayout.of(creative), release.itemTags(),
+            release.fallbacks(), defaults, release.experiments(), blockItems);
+    }
+
+    /** A Paletter of the bundled preview, whose content the {@code @SincePreview} constants are; none is bundled once its release is. */
+    private static Paletter bundledPreview() {
+        assumeTrue(PaletteDataSource.bundled().versions().stream().anyMatch(DataVersion::isPreview), "no preview is bundled");
+        return Paletter.builder().previews(true).build();
+    }
+
+    /** The {@code @SincePreview} constants of a constants class: those of the bundled preview, none without one. */
+    private static <T> List<T> sincePreview(Class<?> constants, Class<T> type) throws IllegalAccessException {
+        List<T> found = new ArrayList<>();
+        for (Field field : constants.getFields()) {
+            if (field.isAnnotationPresent(SincePreview.class)) {
+                found.add(type.cast(field.get(null)));
+            }
+        }
+        assumeFalse(found.isEmpty(), "no preview is bundled, so no constant of " + constants.getSimpleName() + " is @SincePreview");
+        return found;
+    }
 
     @Test
     void everyBlockStateOfThePreviewHasAHandle() {
@@ -52,8 +117,7 @@ class PreviewHandlesTest {
 
     @Test
     void previewOnlyStatesRoundTrip() {
-        NbtMap state = data.blockStates().stream().filter(s -> s.getString("name").equals("minecraft:polished_calcite"))
-            .findFirst().orElseThrow();
+        NbtMap state = data.blockStates().stream().filter(s -> s.getString("name").equals(CROP)).findFirst().orElseThrow();
         BedrockBlockState handle = palette.blockState(state, Lookup.EXACT);
         assertNotNull(handle);
         CanonicalBlocks canonical = palette.blocks().canonical();
@@ -82,12 +146,15 @@ class PreviewHandlesTest {
     }
 
     /**
-     * Every item of the preview has a generated constant, and its keys are that constant: the handle of its canonical id,
+     * Every item of the bundled preview has a generated constant, and its keys are that constant: the handle of its canonical id,
      * the key of its definition, the type of its identifier. One object, so it is a map key whichever way it was
      * obtained, and each way sends the item itself.
      */
     @Test
     void theKeysOfAPreviewItemAreItsConstant() {
+        Paletter previews = bundledPreview();
+        Palette palette = previews.vanilla(previews.newest());
+        VanillaData data = previews.vanillaData(previews.newest());
         Map<BedrockItemType, String> byKey = new HashMap<>();
         for (VanillaItem item : data.items()) {
             BedrockItemType constant = BedrockItemType.byIdentifier(item.identifier());
@@ -108,6 +175,7 @@ class PreviewHandlesTest {
     /** The item of every block of the preview sends the item itself, also for the blocks only the preview has. */
     @Test
     void theItemOfAPreviewBlockResolvesToItself() {
+        assertEquals(CROP, data.blockItems().get(CROP));
         data.blockItems().forEach((block, item) -> {
             BedrockBlockType type = palette.blockType(block, Lookup.EXACT);
             assertNotNull(type, block);
@@ -123,78 +191,73 @@ class PreviewHandlesTest {
      */
     @Test
     void previewItemConstantsResolvePerPalette() throws IllegalAccessException {
+        List<BedrockItemType> constants = sincePreview(BedrockItems.class, BedrockItemType.class);
+        Paletter previews = bundledPreview();
+        Palette palette = previews.vanilla(previews.newest());
         Paletter releases = Paletter.builder().build();
         Palette release = releases.vanilla(releases.newest());
-        int checked = 0;
-        for (Field field : BedrockItems.class.getFields()) {
-            if (!field.isAnnotationPresent(SincePreview.class)) {
-                continue;
-            }
-            BedrockItemType constant = (BedrockItemType) field.get(null);
-            assertFalse(constant.isAvailable(), field.getName());
-            assertEquals("minecraft:unknown", release.items().resolve(constant.base()).definition().getIdentifier(), field.getName());
-            assertEquals(constant.identifier(), palette.items().resolve(constant.base()).definition().getIdentifier(), field.getName());
-            checked++;
+        for (BedrockItemType constant : constants) {
+            assertFalse(constant.isAvailable(), constant.identifier());
+            assertEquals("minecraft:unknown", release.items().resolve(constant.base()).definition().getIdentifier(), constant.identifier());
+            assertEquals(constant.identifier(), palette.items().resolve(constant.base()).definition().getIdentifier(), constant.identifier());
         }
-        assertTrue(checked > 0);
     }
 
     /** Without previews, a preview item constant resolves through the fallback policy like any item a version lacks. */
     @Test
-    void aReleasePaletteSendsThePolicyFallbackOfAPreviewItem() {
-        Paletter withEntry = Paletter.builder().fallbacks(Fallbacks.builder().itemType(BedrockItems.BRITTLE_ICE, BedrockItems.ICE).build()).build();
-        ResolvedItem ice = withEntry.vanilla(withEntry.newest()).items().resolve(BedrockItems.BRITTLE_ICE.base());
+    void aReleasePaletteSendsThePolicyFallbackOfAPreviewItem() throws IllegalAccessException {
+        BedrockItemType preview = sincePreview(BedrockItems.class, BedrockItemType.class).getFirst();
+        Paletter withEntry = Paletter.builder().fallbacks(Fallbacks.builder().itemType(preview, BedrockItems.ICE).build()).build();
+        ResolvedItem ice = withEntry.vanilla(withEntry.newest()).items().resolve(preview.base());
         assertEquals("minecraft:ice", ice.definition().getIdentifier());
         assertTrue(ice.fallback());
 
         Paletter withoutEntry = Paletter.builder().build();
-        ResolvedItem unknown = withoutEntry.vanilla(withoutEntry.newest()).items().resolve(BedrockItems.BRITTLE_ICE.base());
+        ResolvedItem unknown = withoutEntry.vanilla(withoutEntry.newest()).items().resolve(preview.base());
         assertEquals("minecraft:unknown", unknown.definition().getIdentifier());
         assertTrue(unknown.fallback());
 
         Paletter none = Paletter.builder().fallbacks(Fallbacks.NONE).build();
-        assertNull(none.vanilla(none.newest()).items().resolve(BedrockItems.BRITTLE_ICE.base()));
+        assertNull(none.vanilla(none.newest()).items().resolve(preview.base()));
     }
 
     /** With previews, a release that lacks a preview item sends what the fallback policy gives for it. */
     @Test
-    void anOlderVersionSendsThePolicyFallbackOfAPreviewItem() {
+    void anOlderVersionSendsThePolicyFallbackOfAPreviewItem() throws IllegalAccessException {
+        BedrockItemType preview = sincePreview(BedrockItems.class, BedrockItemType.class).getFirst();
         Paletter previews = Paletter.builder().previews(true)
-            .fallbacks(Fallbacks.builder().itemType(BedrockItems.BRITTLE_ICE, BedrockItems.ICE).build()).build();
+            .fallbacks(Fallbacks.builder().itemType(preview, BedrockItems.ICE).build()).build();
         Palette newestRelease = previews.vanilla(Paletter.builder().build().newest());
-        assertEquals("minecraft:ice", newestRelease.items().resolve(BedrockItems.BRITTLE_ICE.base()).definition().getIdentifier());
-        assertEquals("minecraft:brittle_ice", previews.vanilla(previews.newest()).items().resolve(BedrockItems.BRITTLE_ICE.base())
-            .definition().getIdentifier());
+        assertEquals("minecraft:ice", newestRelease.items().resolve(preview.base()).definition().getIdentifier());
+        assertEquals(preview.identifier(), previews.vanilla(previews.newest()).items().resolve(preview.base()).definition().getIdentifier());
     }
 
-    /** The {@code @SincePreview} block constants: one for each block of the preview that the newest release lacks. */
-    private List<BedrockBlockType> previewBlockConstants() throws IllegalAccessException {
-        List<BedrockBlockType> constants = new ArrayList<>();
-        for (Field field : BedrockBlocks.class.getFields()) {
-            if (field.isAnnotationPresent(SincePreview.class)) {
-                constants.add((BedrockBlockType) field.get(null));
-            }
-        }
+    /** The {@code @SincePreview} block constants: one for each block of the bundled preview that the newest release lacks. */
+    private static List<BedrockBlockType> previewBlockConstants(Paletter previews) throws IllegalAccessException {
+        List<BedrockBlockType> constants = sincePreview(BedrockBlocks.class, BedrockBlockType.class);
         Paletter releases = Paletter.builder().build();
         Set<String> release = new HashSet<>();
         releases.vanillaData(releases.newest()).blockStates().forEach(state -> release.add(state.getString("name")));
         Set<String> previewOnly = new TreeSet<>();
-        data.blockStates().forEach(state -> previewOnly.add(state.getString("name")));
+        previews.vanillaData(previews.newest()).blockStates().forEach(state -> previewOnly.add(state.getString("name")));
         previewOnly.removeAll(release);
         assertEquals(previewOnly, new TreeSet<>(constants.stream().map(BedrockBlockType::identifier).toList()));
         return constants;
     }
 
     /**
-     * A block only the preview has is its constant: the constant has the preview's states, in the preview's order, and
+     * A block only the bundled preview has is its constant: the constant has the preview's states, in the preview's order, and
      * every one of them is the palette's handle of that state and sends the preview's block itself. One block and one
      * set of values is one state object, so constant and palette type are the same.
      */
     @Test
     void everyStateOfAPreviewBlockIsItsConstantsState() throws IllegalAccessException {
+        Paletter previews = bundledPreview();
+        Palette palette = previews.vanilla(previews.newest());
+        VanillaData data = previews.vanillaData(previews.newest());
         CanonicalBlocks canonical = palette.blocks().canonical();
         int checked = 0;
-        for (BedrockBlockType constant : previewBlockConstants()) {
+        for (BedrockBlockType constant : previewBlockConstants(previews)) {
             assertFalse(constant.isAvailable(), constant.identifier());
             assertSame(constant, palette.blockType(constant.identifier(), Lookup.EXACT), constant.identifier());
             List<NbtMap> expected = data.blockStates().stream().filter(s -> s.getString("name").equals(constant.identifier())).toList();
@@ -228,14 +291,16 @@ class PreviewHandlesTest {
      */
     @Test
     void aReleasePaletteSendsThePolicyFallbackOfEveryPreviewBlockState() throws IllegalAccessException {
-        Paletter withEntry = Paletter.builder().fallbacks(Fallbacks.builder().block(BedrockBlocks.BRITTLE_ICE, BedrockBlocks.ICE).build()).build();
+        List<BedrockBlockType> constants = previewBlockConstants(bundledPreview());
+        BedrockBlockType withFallback = constants.getFirst();
+        Paletter withEntry = Paletter.builder().fallbacks(Fallbacks.builder().block(withFallback, BedrockBlocks.ICE).build()).build();
         Palette entry = withEntry.vanilla(withEntry.newest());
         Palette unknown = Paletter.builder().build().vanilla(withEntry.newest());
         Paletter none = Paletter.builder().fallbacks(Fallbacks.NONE).build();
         Palette air = none.vanilla(none.newest());
         int checked = 0;
-        for (BedrockBlockType constant : previewBlockConstants()) {
-            String expected = constant == BedrockBlocks.BRITTLE_ICE ? "minecraft:ice" : "minecraft:unknown";
+        for (BedrockBlockType constant : constants) {
+            String expected = constant == withFallback ? "minecraft:ice" : "minecraft:unknown";
             for (BedrockBlockState state : constant.states()) {
                 assertEquals(-1, state.canonicalIn(entry.blocks().canonical()), state.toString());
                 ResolvedBlock resolved = entry.resolve(state);
@@ -257,35 +322,34 @@ class PreviewHandlesTest {
 
     /** With previews, a release that lacks a preview block sends what the fallback policy gives for it. */
     @Test
-    void anOlderVersionSendsThePolicyFallbackOfAPreviewBlock() {
+    void anOlderVersionSendsThePolicyFallbackOfAPreviewBlock() throws IllegalAccessException {
+        BedrockBlockType preview = sincePreview(BedrockBlocks.class, BedrockBlockType.class).getFirst();
         Paletter previews = Paletter.builder().previews(true)
-            .fallbacks(Fallbacks.builder().block(BedrockBlocks.BRITTLE_ICE, BedrockBlocks.ICE).build()).build();
+            .fallbacks(Fallbacks.builder().block(preview, BedrockBlocks.ICE).build()).build();
         Palette newestRelease = previews.vanilla(Paletter.builder().build().newest());
-        BedrockBlockState state = BedrockBlocks.BRITTLE_ICE.defaultState();
+        BedrockBlockState state = preview.defaultState();
         assertEquals("minecraft:ice", newestRelease.resolve(state).definition().getState().getString("name"));
         assertTrue(newestRelease.resolve(state).fallback());
-        assertEquals("minecraft:brittle_ice", previews.vanilla(previews.newest()).resolve(state).definition().getState().getString("name"));
+        assertEquals(preview.identifier(), previews.vanilla(previews.newest()).resolve(state).definition().getState().getString("name"));
     }
 
     /** The resolution of a preview item constant a palette lacks is made once per palette, like those of its own items. */
     @Test
-    void aReleasePaletteResolvesAPreviewItemOnce() {
-        Paletter withEntry = Paletter.builder().fallbacks(Fallbacks.builder().itemType(BedrockItems.BRITTLE_ICE, BedrockItems.ICE).build()).build();
+    void aReleasePaletteResolvesAPreviewItemOnce() throws IllegalAccessException {
+        BedrockItemType preview = sincePreview(BedrockItems.class, BedrockItemType.class).getFirst();
+        Paletter withEntry = Paletter.builder().fallbacks(Fallbacks.builder().itemType(preview, BedrockItems.ICE).build()).build();
         Palette release = withEntry.vanilla(withEntry.newest());
-        ResolvedItem first = release.items().resolve(BedrockItems.BRITTLE_ICE.base());
-        assertSame(first, release.items().resolve(BedrockItems.BRITTLE_ICE.base()));
-        assertSame(first, release.items().resolve(BedrockItems.BRITTLE_ICE.base()));
+        ResolvedItem first = release.items().resolve(preview.base());
+        assertSame(first, release.items().resolve(preview.base()));
+        assertSame(first, release.items().resolve(preview.base()));
     }
 
-    /**
-     * The creative inventory sends what the preview's data lists, also the items only the preview has. BDS 1.26.70.26
-     * sends {@code minecraft:polished_calcite_wall} in its creative inventory (the bundled 26.70 is its capture), an item 26.60 does not have.
-     */
+    /** The creative inventory sends what the preview's data lists, also the items only the preview has ({@link #CROP}). */
     @Test
     void creativeInventorySendsThePreviewItems() {
         List<String> sent = palette.creative().items().stream().map(item -> item.getItem().getDefinition().getIdentifier()).toList();
         assertFalse(sent.contains("minecraft:unknown"), "the creative inventory sends minecraft:unknown");
-        assertTrue(sent.contains("minecraft:polished_calcite_wall"));
+        assertTrue(sent.contains(CROP));
     }
 
     @Test
@@ -315,11 +379,11 @@ class PreviewHandlesTest {
                 }
             }
         }
-        BedrockBlockState scaffolding = palette.blockState(
-            data.blockStates().stream().filter(s -> s.getString("name").equals("minecraft:scaffolding")).findFirst().orElseThrow(),
-            Lookup.EXACT);
-        assertNotSame(BedrockBlocks.SCAFFOLDING, scaffolding.type());
-        assertEquals(BedrockBlocks.SCAFFOLDING, scaffolding.type());
+        // Wheat changed in the preview: a type of its own, equal to the constant
+        BedrockBlockState wheat = palette.blockState(
+            data.blockStates().stream().filter(s -> s.getString("name").equals(WHEAT)).findFirst().orElseThrow(), Lookup.EXACT);
+        assertNotSame(BedrockBlocks.WHEAT, wheat.type());
+        assertEquals(BedrockBlocks.WHEAT, wheat.type());
     }
 
     @Test

@@ -19,6 +19,7 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Function;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -39,6 +40,37 @@ class ExperimentStatusesTest {
         return PREVIEWS.versions().stream().filter(v -> v.name().equals(name)).findFirst().orElseThrow();
     }
 
+    /** The bundled data with the experiment statuses {@code statuses} gives each version (null: none recorded). */
+    private static PaletteDataSource bundledWith(Function<DataVersion, ExperimentStatuses> statuses) {
+        DataLoader bundled = PaletteDataSource.loader(PaletteDataSource.bundled());
+        return PaletteDataSource.of(new DataLoader() {
+            @Override
+            public List<DataVersion> versions() {
+                return bundled.versions();
+            }
+
+            @Override
+            public ExperimentStatuses experimentStatuses(DataVersion version) {
+                return statuses.apply(version);
+            }
+
+            @Override
+            public VanillaData load(DataVersion version) throws IOException {
+                return bundled.load(version);
+            }
+
+            @Override
+            public Renames renames() {
+                return bundled.renames();
+            }
+
+            @Override
+            public VoxelShapeStore voxelShapes() {
+                return bundled.voxelShapes();
+            }
+        });
+    }
+
     @Test
     void everyBundledVersionHasItsStatuses() {
         for (DataVersion version : PaletteDataSource.bundled().versions()) {
@@ -48,55 +80,60 @@ class ExperimentStatusesTest {
         }
     }
 
-    /** data/bds/1.26.70.26/experiments.json: one toggle always on, eight current; data/bds/1.26.63.1: none always on. */
+    /**
+     * data/bds/1.26.63.1/experiments.json: none always on. 26.70: what every 26.70 build captured so far (1.26.70.3,
+     * 1.26.70.26) has; only the preview 1.26.70.26 had a toggle always on and deferred_technical_preview.
+     */
     @Test
     void theStatusesAreThoseOfTheCapture() {
-        ExperimentStatuses preview = PREVIEWS.experimentStatuses(version("26.70"));
-        assertNotNull(preview);
-        assertEquals(List.of(ALWAYS_ON), preview.alwaysOn());
-        assertEquals(List.of("deferred_technical_preview", "experimental_creator_cameras", "gametest", "nether_spawning_balance",
-            "offhand_parity", "upcoming_creator_features", "villager_trades_rebalance", "voxel_shapes"), preview.current());
-        assertTrue(preview.retired().containsAll(List.of("data_driven_items", "experimental_molang_features", "y_2026_drop_4")));
-        assertTrue(preview.exists(ALWAYS_ON));
-        assertTrue(preview.exists(BedrockExperiments.OFFHAND_PARITY));
-        assertFalse(preview.exists("data_driven_items"), "retired");
-        assertFalse(preview.exists("no_such_toggle"));
+        ExperimentStatuses newest = PREVIEWS.experimentStatuses(version("26.70"));
+        assertNotNull(newest);
+        assertTrue(newest.current().containsAll(List.of("offhand_parity", BedrockExperiments.UPCOMING_CREATOR_FEATURES,
+            BedrockExperiments.VOXEL_SHAPES)), newest.toString());
+        assertTrue(newest.retired().containsAll(List.of("data_driven_items", "experimental_molang_features", "y_2026_drop_4")), newest.toString());
+        assertTrue(newest.exists("offhand_parity"));
+        assertFalse(newest.exists("data_driven_items"), "retired");
+        assertFalse(newest.exists("no_such_toggle"));
 
         ExperimentStatuses release = PREVIEWS.experimentStatuses(version("26.60"));
         assertNotNull(release);
         assertEquals(List.of(), release.alwaysOn());
         assertTrue(release.exists(BedrockExperiments.Y_2026_DROP_4));
-        assertFalse(release.exists(BedrockExperiments.OFFHAND_PARITY));
+        assertFalse(release.exists("offhand_parity"));
         assertEquals(release, PREVIEWS.palette(version("26.60").protocolVersion()).experimentStatuses());
     }
 
     /**
      * What Geyser asked for so far: upcoming_creator_features with two toggles every bundled version has retired. Each
      * palette sends what is always on in its version and the enabled toggles current there; the retired ones are dropped
-     * with a report line.
+     * with a report line. 26.60 gets the toggle the 1.26.70 preview had always on, as no bundled release has one.
      */
     @Test
     void aPaletteSendsTheAlwaysOnAndTheEnabledCurrentToggles() {
-        Paletter paletter = Paletter.builder().previews(true)
+        ExperimentStatuses captured = PREVIEWS.experimentStatuses(version("26.60"));
+        ExperimentStatuses withAlwaysOn = ExperimentStatuses.of(List.of(ALWAYS_ON), captured.current(), captured.retired());
+        assertTrue(withAlwaysOn.exists(ALWAYS_ON));
+        PaletteDataSource data = bundledWith(v -> v.name().equals("26.60") ? withAlwaysOn : PREVIEWS.experimentStatuses(v));
+        Paletter paletter = Paletter.builder().data(data)
             .experiments(BedrockExperiments.UPCOMING_CREATOR_FEATURES, "data_driven_items", "experimental_molang_features").build();
-        Palette preview = paletter.palette(version("26.70").protocolVersion());
-        assertEquals(List.of(ALWAYS_ON, BedrockExperiments.UPCOMING_CREATOR_FEATURES), preview.sentExperiments());
+        Palette alwaysOn = paletter.palette(version("26.60").protocolVersion());
+        assertEquals(List.of(ALWAYS_ON, BedrockExperiments.UPCOMING_CREATOR_FEATURES), alwaysOn.sentExperiments());
         Palette release = paletter.palette(version("26.30").protocolVersion());
         assertEquals(List.of(BedrockExperiments.UPCOMING_CREATOR_FEATURES), release.sentExperiments());
         assertTrue(release.report().entries().stream().anyMatch(e -> e.message().equals(
             "26.30: the experiment `data_driven_items` is retired in this version: not sent")), release.report().entries().toString());
 
         StartGamePacket start = new StartGamePacket();
-        preview.applyTo(start);
-        preview.applyTo(start);
+        alwaysOn.applyTo(start);
+        alwaysOn.applyTo(start);
         assertEquals(List.of(new ExperimentData(ALWAYS_ON, true), new ExperimentData(BedrockExperiments.UPCOMING_CREATOR_FEATURES, true)),
             start.getExperiments());
         ResourcePackStackPacket stack = new ResourcePackStackPacket();
-        preview.applyTo(stack);
+        alwaysOn.applyTo(stack);
         assertEquals(start.getExperiments(), stack.getExperiments());
 
         // Without any toggle enabled: only what is always on
-        assertEquals(List.of(ALWAYS_ON), PREVIEWS.palette(version("26.70").protocolVersion()).sentExperiments());
+        assertEquals(List.of(ALWAYS_ON), Paletter.builder().data(data).build().palette(version("26.60").protocolVersion()).sentExperiments());
         assertEquals(List.of(), PREVIEWS.palette(version("26.60").protocolVersion()).sentExperiments());
     }
 
@@ -122,28 +159,7 @@ class ExperimentStatusesTest {
     /** A data source that records no statuses: nothing is guessed, the palette cannot tell what to send. */
     @Test
     void withoutStatusesThePaletteCannotTellWhatToSend() {
-        DataLoader bundled = PaletteDataSource.loader(PaletteDataSource.bundled());
-        Paletter paletter = Paletter.builder().data(PaletteDataSource.of(new DataLoader() {
-            @Override
-            public List<DataVersion> versions() {
-                return bundled.versions();
-            }
-
-            @Override
-            public VanillaData load(DataVersion version) throws IOException {
-                return bundled.load(version);
-            }
-
-            @Override
-            public Renames renames() {
-                return bundled.renames();
-            }
-
-            @Override
-            public VoxelShapeStore voxelShapes() {
-                return bundled.voxelShapes();
-            }
-        })).build();
+        Paletter paletter = Paletter.builder().data(bundledWith(v -> null)).build();
         Palette palette = paletter.palette(paletter.newest().protocolVersion());
         assertNull(paletter.experimentStatuses(palette.version()));
         assertNull(palette.experimentStatuses());

@@ -35,7 +35,10 @@ class RarityBinaryTest {
     private static JsonObject read(String server, String build, String itemsOf) throws IOException {
         Path binary = binary(server);
         assumeTrue(Files.isRegularFile(binary), binary + " is not cached");
-        return Rarity.read(Image.load(binary), Rarity.items(ROOT.resolve(Layout.BDS).resolve(itemsOf)), build);
+        Path items = ROOT.resolve(Layout.BDS).resolve(itemsOf);
+        // The counts are of that dump's items: once its build is replaced (1.26.70.26 by 1.26.71.1), there is nothing to read them against
+        assumeTrue(Files.isDirectory(items), items + " is no longer committed");
+        return Rarity.read(Image.load(binary), Rarity.items(items), build);
     }
 
     private static Map<String, Integer> counts(JsonObject rarity) {

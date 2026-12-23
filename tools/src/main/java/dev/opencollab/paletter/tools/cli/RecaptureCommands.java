@@ -10,7 +10,9 @@ import picocli.CommandLine.Option;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.StandardOpenOption;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.Callable;
 
 /** The two halves of a full recapture around its capture legs (docs/data-pipeline.md, "Full recapture"): {@code recapture plan|assemble}. */
@@ -45,16 +47,20 @@ final class RecaptureCommands {
                 }
                 StringBuilder list = new StringBuilder();
                 for (RecapturePlan.Leg leg : legs) {
-                    List<String> pinned = PinnedProbes.of(leg.build()).stream().map(PinnedProbes.Probe::directory).toList();
+                    List<String> pinned = PinnedProbes.of(root(), leg.build()).stream().map(PinnedProbes.Probe::directory).toList();
                     list.append("- ").append(leg.build()).append(" (").append(leg.channel())
                         .append(RecapturePlan.historyCheck(root(), leg.build()) ? ", kept by a history check" : "").append(")")
                         .append(pinned.isEmpty() ? "" : "; pinned probes: " + String.join(", ", pinned)).append('\n');
                 }
-                // A probe pinned to a build the recapture does not capture would go with that build's directory
+                // A probe no build of the recapture is captured on would go with the directory of the build it was captured on
+                Set<PinnedProbes.Probe> planned = new HashSet<>();
+                for (RecapturePlan.Leg leg : all) {
+                    planned.addAll(PinnedProbes.of(root(), leg.build()));
+                }
                 for (PinnedProbes.Probe probe : PinnedProbes.ALL) {
-                    if (all.stream().noneMatch(leg -> leg.build().equals(probe.build()))) {
-                        list.append("- WARNING the probe ").append(probe.directory()).append(" is pinned to ").append(probe.build())
-                            .append(", which is no build of the plan: pin it to another one (PinnedProbes)\n");
+                    if (!planned.contains(probe)) {
+                        list.append("- WARNING the probe ").append(probe.directory()).append(" is pinned to ").append(probe.version())
+                            .append(", which no build of the plan is of: pin it to another data version (PinnedProbes)\n");
                     }
                 }
                 RecapturePlan.frozen(root()).forEach(line -> list.append("- SKIPPED ").append(line).append('\n'));

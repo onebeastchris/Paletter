@@ -458,6 +458,8 @@ public final class Update {
             // After the data is in place: the inference puts each capture into the window of its bundled version
             if (runs.protocol != null) {
                 spec.specCapture(distribution, work, runs);
+                // The release of a preview takes over the probes pinned to its data version, which went with the preview's directory
+                new PinnedProbes(ctx).run(distribution, work, runs);
             }
             // After the captures, which the white-box facts are checked against and compared with
             new WhiteboxStage(ctx).whitebox(cache, distribution);

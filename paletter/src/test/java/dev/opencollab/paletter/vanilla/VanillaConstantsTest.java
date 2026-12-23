@@ -256,8 +256,10 @@ class VanillaConstantsTest {
         Paletter withEntry = Paletter.builder().fallbacks(Fallbacks.builder().block(removed, BedrockBlocks.STONE).build()).build();
         assertEquals("minecraft:stone", withEntry.vanilla(withEntry.newest()).blockDefinition(own).getState().getString("name"));
 
-        // A preview block constant has the preview's properties, generated into it, and states of its own
-        BedrockBlockType preview = BedrockBlocks.BRITTLE_ICE;
+        // A preview block constant has the preview's properties, generated into it, and states of its own; made as the generator
+        // makes one (BRITTLE_ICE of the 26.70 preview), as the bundled data need not have a preview
+        BedrockBlockType preview = VanillaTypes.blockWithStates("PALETTER_TEST_PREVIEW_BLOCK", "minecraft:paletter_test_preview_block", 0,
+            VanillaTypes.property("age", 0, 1, 2, 3));
         assertFalse(preview.isAvailable());
         assertEquals(List.of(BedrockStates.AGE), preview.properties());
         assertEquals(4, preview.stateCount());

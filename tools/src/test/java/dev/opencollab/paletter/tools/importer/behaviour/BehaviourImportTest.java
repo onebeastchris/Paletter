@@ -67,9 +67,16 @@ class BehaviourImportTest {
     }
 
     @Test
-    void aBundledPreviewIsAVersionOfItsOwn() throws IOException {
+    void aBundledPreviewIsAVersionOfItsOwn(@TempDir Path resources) throws IOException {
         // Else the captures of a preview build would be those of the newest release before it
-        Path resources = Path.of(System.getProperty("paletter.root", "..")).resolve("paletter/src/main/resources/paletter");
+        Path bundled = Path.of(System.getProperty("paletter.root", "..")).resolve("paletter/src/main/resources/paletter");
+        // Synthetic: the two oldest bundled versions, the second marked a preview, so no preview need be bundled
+        List<DataVersion> real = dev.opencollab.paletter.data.PaletteDataSource.directory(bundled).versions();
+        Files.writeString(resources.resolve("versions.txt"), real.get(0).name() + " " + real.get(0).protocolVersion() + "\n"
+            + real.get(1).name() + " " + real.get(1).protocolVersion() + " preview\n");
+        for (DataVersion version : real.subList(0, 2)) {
+            Files.copy(bundled.resolve(version.name() + ".nbt"), resources.resolve(version.name() + ".nbt"));
+        }
         List<DataVersion> versions = BehaviourImport.bundled(resources).stream().map(BehaviourImport.Bundled::version).toList();
         assertEquals(dev.opencollab.paletter.data.PaletteDataSource.directory(resources).versions(), versions);
         assertTrue(versions.stream().anyMatch(DataVersion::isPreview), "a preview is bundled: " + versions);

@@ -114,7 +114,7 @@ hand (Actions > Recapture, `builds` and `dry-run` to rehearse one leg) or by the
 1. `plan`: every kept release build and the newest preview with captures; frozen builds are skipped. A preview is
    captured like a release, every stage.
 2. `capture`: one Windows job per build, `update --capture-only <dir>`: every file of `data/bds/<build>` (unchanged
-   captures as committed, white-box facts, `addons.json`) and the probes pinned to the build (`PinnedProbes`: probes
+   captures as committed, white-box facts, `addons.json`) and the probes pinned to the build's data version (`PinnedProbes`: probes
    whose evidence needs one build, with add-ons from the tools or `data/addons`), nothing written to the repository.
 3. `assemble`: validates every artifact, replaces `data/bds/<build>/` with it (a file the tools no longer write goes; the
    leg's report is `update-report.md`), fetches the third-party
