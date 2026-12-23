@@ -207,6 +207,23 @@ public final class Fixtures {
         return skip.has(key) ? skip.get(key).getAsString() : null;
     }
 
+    /** Whether no add-on sets the field: its component, the field or a field it is part of is in {@code skip}. */
+    public boolean skipped(String component, String path) {
+        if (skip(component, null) != null) {
+            return true;
+        }
+        for (String p = path; ; ) {
+            if (skip(component, p) != null) {
+                return true;
+            }
+            int cut = Math.max(p.lastIndexOf('.'), Math.max(p.lastIndexOf("[]"), p.lastIndexOf("{}")));
+            if (cut <= 0) {
+                return false;
+            }
+            p = p.substring(0, cut);
+        }
+    }
+
     /** The custom blocks of {@code hashCollision}, chosen so their network hashes collide; empty without the table. */
     public List<String> hashCollision() {
         List<String> blocks = new ArrayList<>();

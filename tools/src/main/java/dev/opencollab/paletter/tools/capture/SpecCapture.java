@@ -501,7 +501,9 @@ public final class SpecCapture {
         "ERROR \\[Item\\]  -> components -> [a-z_:>\\- ]+: failed to copy/move from source type '[^']+' to destination type '[^']+'",
         // Format sweep in a world without experiments (1.26.36.1 to 1.26.70.26): about its custom_components item of format 1.21.0,
         // which BDS sends without the component
-        "ERROR \\[Item\\] To use item component 'minecraft:[a-z_]+' in json formats earlier than [0-9.]+, turn on the 'Beta APIs' toggle in settings")
+        "ERROR \\[Item\\] To use item component 'minecraft:[a-z_]+' in json formats earlier than [0-9.]+, turn on the 'Beta APIs' toggle in settings",
+        // Format sweep from 1.26.71.1: a component asked below the format BDS allows it; BDS names no item, the wire shows it is dropped
+        "ERROR \\[Item\\] To use item component 'minecraft:[a-z_]+', use json format version [0-9.]+ or higher")
         .map(java.util.regex.Pattern::compile).toList();
 
     /** Content log lines that name no variant of the add-on, or are in a phrasing {@link #UNATTRIBUTED} does not know. */

@@ -38,11 +38,12 @@ class SpecCaptureTest {
         List<String> console = List.of("ERROR [Item] Error Parsing Item 'paletter:a':",
             "ERROR [Item] Failed to parse field x",
             "ERROR [Json] Damage Source not found: paletter_b",
+            "ERROR [Item] To use item component 'minecraft:food', use json format version 1.20.30 or higher",
             "ERROR [Components] failed in blocks/b_one.json");
         Map<String, List<String>> log = SpecCapture.logByVariant(SpecCapture.attribute(console), List.of("paletter:a", "paletter:b_one"));
         assertEquals(List.of("paletter:a", "paletter:b_one"), List.copyOf(log.keySet()).stream().sorted().toList());
         assertEquals(2, log.get("paletter:a").size(), "the field error carries the item name");
-        assertTrue(log.values().stream().flatMap(List::stream).noneMatch(line -> line.contains("Damage Source")));
+        assertTrue(log.values().stream().flatMap(List::stream).noneMatch(line -> line.contains("Damage Source") || line.contains("json format version")));
     }
 
     /** A reworded error that names no variant, or one about a name the add-on lacks, fails the capture with the line quoted. */

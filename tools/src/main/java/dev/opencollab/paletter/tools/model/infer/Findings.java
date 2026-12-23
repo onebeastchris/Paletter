@@ -92,7 +92,7 @@ final class Findings {
                         JsonObject change = leaf.getValue().getAsJsonObject();
                         if (change.has("differingBits")) {
                             String name = leaf.getKey().substring(leaf.getKey().lastIndexOf('.') + 1);
-                            out.merge(component.getKey() + " " + name, Long.parseLong(change.get("differingBits").getAsString(), 2), (a, b) -> a | b);
+                            out.merge(component.getKey() + " " + name, Long.parseUnsignedLong(change.get("differingBits").getAsString(), 2), (a, b) -> a | b);
                         }
                     });
                 });

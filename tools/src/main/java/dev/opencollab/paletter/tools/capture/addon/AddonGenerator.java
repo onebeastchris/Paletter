@@ -275,7 +275,7 @@ public final class AddonGenerator {
         }
         // Fields
         for (Field field : c.fields()) {
-            if (fixtures.skip(c.id(), field.path()) != null || skippedParent(c, field.path())) {
+            if (fixtures.skipped(c.id(), field.path())) {
                 continue;
             }
             if (JsonPath.get(base, field.path()) != null && !field.path().endsWith("[]") && !field.path().endsWith("{}")) {
@@ -378,20 +378,6 @@ public final class AddonGenerator {
             JsonElement json = entry.get("json");
             String format = entry.has("format") ? entry.get("format").getAsString() : null;
             variant(c, "script", "", json.toString(), null, json, format);
-        }
-    }
-
-    private boolean skippedParent(Component c, String path) {
-        String p = path;
-        while (true) {
-            int cut = Math.max(p.lastIndexOf('.'), Math.max(p.lastIndexOf("[]"), p.lastIndexOf("{}")));
-            if (cut <= 0) {
-                return false;
-            }
-            p = p.substring(0, cut);
-            if (fixtures.skip(c.id(), p) != null) {
-                return true;
-            }
         }
     }
 

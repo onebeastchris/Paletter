@@ -88,6 +88,9 @@ final class FormatSweep {
         Model model = generator.model();
         List<Search> searches = new ArrayList<>();
         for (Component c : model.components()) {
+            if (fixtures.skip(c.id(), null) != null) {
+                continue;
+            }
             if (rejected(fixtures, c)) {
                 for (String format : versions) {
                     generator.atFormat(c.id(), format, "", null);
@@ -100,7 +103,8 @@ final class FormatSweep {
                 generator.atFormat(c.id(), format, "", null);
             }
             for (Field f : c.fields()) {
-                if (f.types().stream().noneMatch(t -> t.type().equals("object") || t.type().equals("map"))) {
+                // as in the spec add-on: a skipped field (every variant's identifier) would only be noise in the log
+                if (!fixtures.skipped(c.id(), f.path()) && f.types().stream().noneMatch(t -> t.type().equals("object") || t.type().equals("map"))) {
                     searches.add(new Search(c.id(), f.path(), versions));
                 }
             }

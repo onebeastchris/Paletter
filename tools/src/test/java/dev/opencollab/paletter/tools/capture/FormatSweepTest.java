@@ -40,9 +40,13 @@ class FormatSweepTest {
     private static final List<String> VERSIONS = List.of("1.14.0", "1.16.0", "1.19.0", "1.20.50", "1.26.60");
 
     private static AddonGenerator generator(Path root, Fixtures[] fixtures) throws IOException {
+        return generator(root, fixtures, FIXTURES);
+    }
+
+    private static AddonGenerator generator(Path root, Fixtures[] fixtures, String fixturesJson) throws IOException {
         Path model = Files.createDirectories(root.resolve("model"));
         Files.writeString(model.resolve("components.json"), MODEL);
-        Files.writeString(model.resolve("fixtures.json"), FIXTURES);
+        Files.writeString(model.resolve("fixtures.json"), fixturesJson);
         Files.writeString(model.resolve("bds-feedback.json"), FEEDBACK);
         fixtures[0] = Fixtures.read(model);
         return AddonGenerator.empty(Model.read(model.resolve("components.json")), fixtures[0], "1.26.60");
@@ -89,6 +93,19 @@ class FormatSweepTest {
         // the field: asked at both ends first
         assertEquals(1, searches.size());
         assertEquals(List.of("1.14.0", "1.26.60"), generator.variants().stream().filter(v -> v.path().equals("n")).map(AddonGenerator.Variant::format).toList());
+    }
+
+    @Test
+    void whatTheFixturesSkipIsNotSwept(@TempDir Path root) throws IOException {
+        Fixtures[] fixtures = new Fixtures[1];
+        AddonGenerator generator = generator(root, fixtures, FIXTURES.replace("\"skip\": {}",
+            "\"skip\": {\"block:minecraft:kept:n\": \"the identifier of every variant\", \"block:minecraft:custom_components\": \"t\"}"));
+
+        List<FormatSweep.Search> searches = FormatSweep.plan(generator, fixtures[0], VERSIONS);
+
+        assertTrue(searches.isEmpty(), "no search for a skipped field");
+        assertTrue(generator.variants().stream().noneMatch(v -> v.componentId().equals("block:minecraft:custom_components")), "nor a skipped component");
+        assertTrue(generator.variants().stream().anyMatch(v -> v.componentId().equals("block:minecraft:kept")), "the component itself is still swept");
     }
 
     @Test
