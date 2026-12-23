@@ -125,9 +125,16 @@ class PreviewHandlesTest {
         assertEquals(canonical.index(state), canonical.index(handle.toNbt()));
     }
 
+    /** The preview's items a palette without experiments has: an item behind a toggle (frostbite_spawn_egg in 26.60) is not. */
+    private List<VanillaItem> itemsWithoutExperiments() {
+        Set<String> gated = new HashSet<>();
+        data.experiments().values().forEach(content -> gated.addAll(content.items()));
+        return data.items().stream().filter(item -> !gated.contains(item.identifier())).toList();
+    }
+
     @Test
     void everyItemOfThePreviewHasAHandle() {
-        for (VanillaItem item : data.items()) {
+        for (VanillaItem item : itemsWithoutExperiments()) {
             BedrockItemVariant variant = palette.itemVariant(item.identifier(), 0, Lookup.EXACT);
             assertNotNull(variant, item.toString());
             assertEquals(item.identifier(), variant.type().identifier());
@@ -139,7 +146,7 @@ class PreviewHandlesTest {
     /** The handles of the preview's items send the item itself, not the fallback of its constant (minecraft:unknown). */
     @Test
     void everyItemOfThePreviewResolvesToItself() {
-        for (VanillaItem item : data.items()) {
+        for (VanillaItem item : itemsWithoutExperiments()) {
             BedrockItemVariant variant = palette.itemVariant(item.identifier(), 0, Lookup.EXACT);
             assertEquals(item.identifier(), palette.items().resolve(variant).definition().getIdentifier(), item.toString());
         }
