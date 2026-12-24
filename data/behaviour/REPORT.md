@@ -8,13 +8,13 @@
 
 Values come from BDS directly wherever possible; third-party dumps rank below and are marked (`explain` says "third party"). Strongest first:
 
-1. Paletter's own captures of BDS: native capture (`NATIVE`, none yet), Script API dumps (`SCRIPT_API`), experiments on BDS (`BDS_PROBE`: `capture behaviour-probe`, the collision of doors and climbing) and what BDS sends clients (`WIRE`, ranked at runtime from the component data of the palette).
+1. Paletter's own captures of BDS: Script API dumps (`SCRIPT_API`), experiments on BDS (`BDS_PROBE`: `capture behaviour-probe`, the collision of doors and climbing) and what BDS sends clients (`WIRE`, ranked at runtime from the component data of the palette).
 2. `CLOUDBURST_DATA`: CloudburstMC/Data (Apache-2.0), a native BDS dump. Third party. It post-processes some values (see Post-processed values).
 A value a direct capture gave is never replaced by a dump (see Version changes to check).
 
 ## Keys
 
-Each key is a BDS property (`BehaviourKeys` in tools, checked against the newest captures when the keys are generated). `SAPI:` the Script API (`capture behaviour-dump`), `PROBE:` measured by `capture behaviour-probe`, `NATIVE:` BDS's own member (no Paletter capture yet: filled from the third-party dumps).
+Each key is a BDS property (`BehaviourKeys` in tools, checked against the newest captures when the keys are generated). `SAPI:` the Script API (`capture behaviour-dump`), `PROBE:` measured by `capture behaviour-probe`, `NATIVE:` BDS's own member (no Paletter capture: filled from the third-party dumps).
 
 | Key | BDS property, strongest first | Conversion |
 |---|---|---|
@@ -201,9 +201,9 @@ Per key and version: who decides the values of the version's block states / item
 
 Keys no dump has:
 
-- `item:rarity`: read at runtime from the component data (WIRE) of component based items; native items need the native capture
-- `item:use_animation`: read at runtime from the component data (WIRE) of component based items; native items need the native capture
-- `item:use_duration`: read at runtime from the component data (WIRE) of component based items; native items need the native capture
+- `item:rarity`: read at runtime from the component data (WIRE) of component based items; native items have no source
+- `item:use_animation`: read at runtime from the component data (WIRE) of component based items; native items have no source
+- `item:use_duration`: read at runtime from the component data (WIRE) of component based items; native items have no source
 
 ## Version changes to check
 
