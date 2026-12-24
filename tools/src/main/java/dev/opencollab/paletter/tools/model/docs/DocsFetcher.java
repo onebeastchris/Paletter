@@ -11,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Downloads the docs pages the parser reads at a pinned commit of MicrosoftDocs/minecraft-creator, into a cache
@@ -92,8 +93,12 @@ public final class DocsFetcher implements DocsParser.DocsSource {
     }
 
     private static String get(String url) throws IOException {
+        // CI's runners share their address: unauthenticated API calls hit GitHub's rate limit there (HTTP 403)
+        String token = System.getenv("GITHUB_TOKEN");
+        Map<String, String> headers = url.startsWith("https://api.github.com/") && token != null && !token.isEmpty()
+            ? Map.of("Authorization", "Bearer " + token) : Map.of();
         try {
-            return Http.DEFAULT.get(url);
+            return Http.DEFAULT.get(url, headers);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IOException(e);

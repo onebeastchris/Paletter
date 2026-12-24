@@ -55,6 +55,9 @@ jobs:
       # DocsFetcher.PINNED_COMMIT, downloaded) and the inference changed. Until the behaviour data is regenerated,
       # -Pregenerating leaves it out of the build: it may be stale against the component API
       - name: Regenerate
+        env:
+          # model docs lists the creator docs through the GitHub API (read-only)
+          GITHUB_TOKEN: ${{ github.token }}
         run: |
           set -e
           ./gradlew :tools:generateComponentApi
