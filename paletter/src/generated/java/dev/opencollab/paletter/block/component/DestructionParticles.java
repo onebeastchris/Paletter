@@ -43,7 +43,7 @@ public final class DestructionParticles implements BlockComponent {
 
     /**
      * Sets number of particles to spawn on block destruction. Value must be &lt;= 255. Add-on JSON {@code
-     * particle_count}. Default: <code>100</code>. Range [0, 255] (Bedrock 26.60).
+     * particle_count}. Default: <code>100</code>. Range [0, 255] (every bundled version).
      *
      * @return the value
      */
@@ -52,7 +52,8 @@ public final class DestructionParticles implements BlockComponent {
     }
 
     /**
-     * The texture name used for the particle. Add-on JSON {@code texture}. Optional (null: not set).
+     * The texture name used for the particle. Add-on JSON {@code texture}. Left out: every bundled version sends the
+     * same as <code>""</code>.
      *
      * @return the value
      */
@@ -98,24 +99,29 @@ public final class DestructionParticles implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.particleCount = particleCount;
+        if (particleCount != 100) {
+            builder.particleCount = particleCount;
+        }
         builder.texture = texture;
-        builder.tintMethod = tintMethod;
+        if (!Objects.equals(tintMethod, TintMethod.NONE)) {
+            builder.tintMethod = tintMethod;
+        }
         return builder;
     }
 
@@ -123,11 +129,11 @@ public final class DestructionParticles implements BlockComponent {
      * Builds {@link DestructionParticles}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer particleCount = 100;
+        private @Nullable Integer particleCount;
 
         private @Nullable String texture;
 
-        private @Nullable TintMethod tintMethod = TintMethod.NONE;
+        private @Nullable TintMethod tintMethod;
 
         private Builder() {
         }
@@ -174,7 +180,7 @@ public final class DestructionParticles implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull DestructionParticles build() {
-            return new DestructionParticles(particleCount, texture, tintMethod);
+            return new DestructionParticles(particleCount != null ? particleCount : 100, texture, tintMethod != null ? tintMethod : TintMethod.NONE);
         }
     }
 

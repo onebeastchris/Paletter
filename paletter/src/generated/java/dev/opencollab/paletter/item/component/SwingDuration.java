@@ -34,7 +34,7 @@ public final class SwingDuration implements ItemComponent {
     /**
      * Duration, in seconds, of the item's swing animation played when mining or attacking. Affects visuals only and
      * does not impact attack frequency or other gameplay mechanics. Add-on JSON {@code value}. Default:
-     * <code>0.30000001192092896</code>. At least 0 (Bedrock 26.60).
+     * <code>0.30000001192092896</code>. At least 0 (every bundled version).
      *
      * @return the value
      */
@@ -75,22 +75,25 @@ public final class SwingDuration implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.value = value;
+        if (Float.compare(value, 0.3f) != 0) {
+            builder.value = value;
+        }
         return builder;
     }
 
@@ -98,7 +101,7 @@ public final class SwingDuration implements ItemComponent {
      * Builds {@link SwingDuration}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Float value = 0.3f;
+        private @Nullable Float value;
 
         private Builder() {
         }
@@ -122,7 +125,7 @@ public final class SwingDuration implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull SwingDuration build() {
-            return new SwingDuration(value);
+            return new SwingDuration(value != null ? value : 0.3f);
         }
     }
 }

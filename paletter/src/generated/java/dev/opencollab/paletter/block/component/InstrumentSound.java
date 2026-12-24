@@ -89,23 +89,28 @@ public final class InstrumentSound implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.down = down;
-        builder.up = up;
+        if (!Objects.equals(down, Down.NOTE_NONE)) {
+            builder.down = down;
+        }
+        if (!Objects.equals(up, Up.NOTE_HARP)) {
+            builder.up = up;
+        }
         return builder;
     }
 
@@ -113,9 +118,9 @@ public final class InstrumentSound implements BlockComponent {
      * Builds {@link InstrumentSound}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Down down = Down.NOTE_NONE;
+        private @Nullable Down down;
 
-        private @Nullable Up up = Up.NOTE_HARP;
+        private @Nullable Up up;
 
         private Builder() {
         }
@@ -152,7 +157,7 @@ public final class InstrumentSound implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull InstrumentSound build() {
-            return new InstrumentSound(down, up);
+            return new InstrumentSound(down != null ? down : Down.NOTE_NONE, up != null ? up : Up.NOTE_HARP);
         }
     }
 

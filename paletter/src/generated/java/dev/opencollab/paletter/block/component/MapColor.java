@@ -44,7 +44,8 @@ public final class MapColor implements BlockComponent {
     }
 
     /**
-     * The entries of the component (add-on JSON: the component's value is this list). Default: <code>[]</code>.
+     * The entries of the component (add-on JSON: the component's value is this list). Default: <code>[]</code>. A
+     * value form of its own: set it or the other fields, not both.
      *
      * @return the value
      */
@@ -54,7 +55,7 @@ public final class MapColor implements BlockComponent {
 
     /**
      * The color is represented as a hex value in the format "#RRGGBB". May also be expressed as an array of [R, G,
-     * B] from 0 to 255. Add-on JSON {@code color}. Optional (null: not set).
+     * B] from 0 to 255. Add-on JSON {@code color}. Optional (null: not set). The {@code rgb} form does not set it.
      *
      * @return the value
      */
@@ -66,7 +67,7 @@ public final class MapColor implements BlockComponent {
      * Tint multiplier applied to the map color. Typically references the biome's "rain" and "temperature" to compute
      * the tint. Supported values: "none", "default_foliage", "birch_foliage", "evergreen_foliage", "dry_foliage",
      * "grass", "water". This item requires a format version of at least 1.21.80. Add-on JSON {@code tint_method}.
-     * Optional (null: not set).
+     * Optional (null: not set). The {@code rgb} form does not set it.
      *
      * @return the value
      */
@@ -112,22 +113,25 @@ public final class MapColor implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.rgb = rgb;
+        if (!Objects.equals(rgb, List.of())) {
+            builder.rgb = rgb;
+        }
         builder.color = color;
         builder.tintMethod = tintMethod;
         return builder;
@@ -137,7 +141,7 @@ public final class MapColor implements BlockComponent {
      * Builds {@link MapColor}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<Integer> rgb = List.of();
+        private @Nullable List<Integer> rgb;
 
         private @Nullable String color;
 
@@ -201,10 +205,11 @@ public final class MapColor implements BlockComponent {
          *
          * @return the value
          * @throws IllegalStateException if a required field is not set
-         * @throws IllegalArgumentException if a value is out of range
+         * @throws IllegalArgumentException if a value is out of range, or a value form is set with a field it excludes
          */
         public @NonNull MapColor build() {
-            return new MapColor(rgb, color, tintMethod);
+            Check.oneForm("MapColor", "rgb", (rgb != null && !rgb.isEmpty()), color != null || tintMethod != null);
+            return new MapColor(rgb != null ? rgb : List.of(), color, tintMethod);
         }
     }
 

@@ -32,7 +32,8 @@ public final class StorageWeightModifier implements ItemComponent {
 
     /**
      * The weight of this item when inside another Storage Item. Default is 4. 0 means item is not allowed in another
-     * Storage Item. Add-on JSON {@code weight_in_storage_item}. Default: <code>4</code>. At least 0 (Bedrock 26.60).
+     * Storage Item. Add-on JSON {@code weight_in_storage_item}. Default: <code>4</code>. At least 0 (every bundled
+     * version).
      *
      * @return the value
      */
@@ -73,22 +74,25 @@ public final class StorageWeightModifier implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.weightInStorageItem = weightInStorageItem;
+        if (weightInStorageItem != 4) {
+            builder.weightInStorageItem = weightInStorageItem;
+        }
         return builder;
     }
 
@@ -96,7 +100,7 @@ public final class StorageWeightModifier implements ItemComponent {
      * Builds {@link StorageWeightModifier}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer weightInStorageItem = 4;
+        private @Nullable Integer weightInStorageItem;
 
         private Builder() {
         }
@@ -120,7 +124,7 @@ public final class StorageWeightModifier implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull StorageWeightModifier build() {
-            return new StorageWeightModifier(weightInStorageItem);
+            return new StorageWeightModifier(weightInStorageItem != null ? weightInStorageItem : 4);
         }
     }
 }

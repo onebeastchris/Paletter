@@ -58,7 +58,8 @@ public final class EntityPlacer implements ItemComponent {
     /**
      * The entity to be placed in the world. Value must match a regular expression pattern of
      * "^(?:&#92;w+(?:&#92;.&#92;w+)*:(?=&#92;w))?(?:&#92;w+(?:&#92;.&#92;w+)*)(?:&lt;((?:&#92;w+(?:&#92;.&#92;w+)*:(?=&#92;w))?&#92;w+(?:&#92;.&#92;w+)*)*&gt;)?$".
-     * Add-on JSON {@code entity}. Optional (null: not set).
+     * Add-on JSON {@code entity}. Left out: every bundled version sends {@code minecraft:entity_placer.entity =
+     * minecraft:<> (string)}.
      *
      * @return the value
      */
@@ -103,24 +104,29 @@ public final class EntityPlacer implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.dispenseOn = dispenseOn;
+        if (!Objects.equals(dispenseOn, List.of())) {
+            builder.dispenseOn = dispenseOn;
+        }
         builder.entity = entity;
-        builder.useOn = useOn;
+        if (!Objects.equals(useOn, List.of())) {
+            builder.useOn = useOn;
+        }
         return builder;
     }
 
@@ -128,11 +134,11 @@ public final class EntityPlacer implements ItemComponent {
      * Builds {@link EntityPlacer}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<UseOn> dispenseOn = List.of();
+        private @Nullable List<UseOn> dispenseOn;
 
         private @Nullable String entity;
 
-        private @Nullable List<UseOn> useOn = List.of();
+        private @Nullable List<UseOn> useOn;
 
         private Builder() {
         }
@@ -212,7 +218,7 @@ public final class EntityPlacer implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull EntityPlacer build() {
-            return new EntityPlacer(dispenseOn, entity, useOn);
+            return new EntityPlacer(dispenseOn != null ? dispenseOn : List.of(), entity, useOn != null ? useOn : List.of());
         }
     }
 
@@ -238,7 +244,7 @@ public final class EntityPlacer implements ItemComponent {
         }
 
         /**
-         * Add-on JSON {@code name}. Optional (null: not set).
+         * Add-on JSON {@code name}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -256,7 +262,7 @@ public final class EntityPlacer implements ItemComponent {
         }
 
         /**
-         * Add-on JSON {@code tags}. Optional (null: not set).
+         * Add-on JSON {@code tags}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -306,23 +312,26 @@ public final class EntityPlacer implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
             builder.name = name;
-            builder.states = states;
+            if (!Objects.equals(states, Map.of())) {
+                builder.states = states;
+            }
             builder.tags = tags;
             return builder;
         }
@@ -333,7 +342,7 @@ public final class EntityPlacer implements ItemComponent {
         public static final class Builder {
             private @Nullable String name;
 
-            private @Nullable Map<String, Object> states = Map.of();
+            private @Nullable Map<String, Object> states;
 
             private @Nullable String tags;
 
@@ -382,7 +391,7 @@ public final class EntityPlacer implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull UseOn build() {
-                return new UseOn(name, states, tags);
+                return new UseOn(name, states != null ? states : Map.of(), tags);
             }
         }
     }

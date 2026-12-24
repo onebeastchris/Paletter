@@ -85,23 +85,28 @@ public final class Digger implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.destroySpeeds = destroySpeeds;
-        builder.useEfficiency = useEfficiency;
+        if (!Objects.equals(destroySpeeds, List.of())) {
+            builder.destroySpeeds = destroySpeeds;
+        }
+        if (useEfficiency) {
+            builder.useEfficiency = useEfficiency;
+        }
         return builder;
     }
 
@@ -109,9 +114,9 @@ public final class Digger implements ItemComponent {
      * Builds {@link Digger}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<DestroySpeeds> destroySpeeds = List.of();
+        private @Nullable List<DestroySpeeds> destroySpeeds;
 
-        private @Nullable Boolean useEfficiency = false;
+        private @Nullable Boolean useEfficiency;
 
         private Builder() {
         }
@@ -164,7 +169,7 @@ public final class Digger implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull Digger build() {
-            return new Digger(destroySpeeds, useEfficiency);
+            return new Digger(destroySpeeds != null ? destroySpeeds : List.of(), useEfficiency != null ? useEfficiency : false);
         }
     }
 
@@ -189,7 +194,7 @@ public final class Digger implements ItemComponent {
         }
 
         /**
-         * Add-on JSON {@code name}. Optional (null: not set).
+         * Add-on JSON {@code name}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -207,7 +212,7 @@ public final class Digger implements ItemComponent {
         }
 
         /**
-         * Add-on JSON {@code tags}. Optional (null: not set).
+         * Add-on JSON {@code tags}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -267,23 +272,26 @@ public final class Digger implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
             builder.name = name;
-            builder.states = states;
+            if (!Objects.equals(states, Map.of())) {
+                builder.states = states;
+            }
             builder.tags = tags;
             return builder;
         }
@@ -294,7 +302,7 @@ public final class Digger implements ItemComponent {
         public static final class Builder {
             private @Nullable String name;
 
-            private @Nullable Map<String, Object> states = Map.of();
+            private @Nullable Map<String, Object> states;
 
             private @Nullable String tags;
 
@@ -343,7 +351,7 @@ public final class Digger implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull Block build() {
-                return new Block(name, states, tags);
+                return new Block(name, states != null ? states : Map.of(), tags);
             }
         }
     }
@@ -402,17 +410,18 @@ public final class Digger implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every optional field at its default; required fields must be set before
-         * {@code build()}.
+         * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+         * applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */

@@ -130,26 +130,33 @@ public final class BlockPlacer implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.alignedPlacement = alignedPlacement;
+        if (alignedPlacement) {
+            builder.alignedPlacement = alignedPlacement;
+        }
         builder.block = block;
-        builder.replaceBlockItem = replaceBlockItem;
-        builder.useOn = useOn;
+        if (replaceBlockItem) {
+            builder.replaceBlockItem = replaceBlockItem;
+        }
+        if (!Objects.equals(useOn, List.of())) {
+            builder.useOn = useOn;
+        }
         return builder;
     }
 
@@ -157,13 +164,13 @@ public final class BlockPlacer implements ItemComponent {
      * Builds {@link BlockPlacer}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Boolean alignedPlacement = false;
+        private @Nullable Boolean alignedPlacement;
 
         private @Nullable String block;
 
-        private @Nullable Boolean replaceBlockItem = false;
+        private @Nullable Boolean replaceBlockItem;
 
-        private @Nullable List<UseOn> useOn = List.of();
+        private @Nullable List<UseOn> useOn;
 
         private Builder() {
         }
@@ -251,7 +258,7 @@ public final class BlockPlacer implements ItemComponent {
             if (block == null) {
                 throw new IllegalStateException("BlockPlacer.block is required");
             }
-            return new BlockPlacer(alignedPlacement, block, replaceBlockItem, useOn);
+            return new BlockPlacer(alignedPlacement != null ? alignedPlacement : false, block, replaceBlockItem != null ? replaceBlockItem : false, useOn != null ? useOn : List.of());
         }
     }
 
@@ -277,7 +284,7 @@ public final class BlockPlacer implements ItemComponent {
         }
 
         /**
-         * Add-on JSON {@code name}. Optional (null: not set).
+         * Add-on JSON {@code name}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -295,7 +302,7 @@ public final class BlockPlacer implements ItemComponent {
         }
 
         /**
-         * Add-on JSON {@code tags}. Optional (null: not set).
+         * Add-on JSON {@code tags}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -345,23 +352,26 @@ public final class BlockPlacer implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
             builder.name = name;
-            builder.states = states;
+            if (!Objects.equals(states, Map.of())) {
+                builder.states = states;
+            }
             builder.tags = tags;
             return builder;
         }
@@ -372,7 +382,7 @@ public final class BlockPlacer implements ItemComponent {
         public static final class Builder {
             private @Nullable String name;
 
-            private @Nullable Map<String, Object> states = Map.of();
+            private @Nullable Map<String, Object> states;
 
             private @Nullable String tags;
 
@@ -421,7 +431,7 @@ public final class BlockPlacer implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull UseOn build() {
-                return new UseOn(name, states, tags);
+                return new UseOn(name, states != null ? states : Map.of(), tags);
             }
         }
     }

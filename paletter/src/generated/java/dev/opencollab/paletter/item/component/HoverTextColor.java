@@ -30,8 +30,8 @@ public final class HoverTextColor implements ItemComponent {
     }
 
     /**
-     * The color of the item hover text. Add-on JSON {@code value}. Optional (null: not set). Compiled by the hand
-     * codec {@code LookupCodecs.formattingCode}.
+     * The color of the item hover text. Add-on JSON {@code value}. Left out: every bundled version sends the same as
+     * <code>""</code>. Compiled by the hand codec {@code LookupCodecs.formattingCode}.
      *
      * @return the value
      */
@@ -72,16 +72,17 @@ public final class HoverTextColor implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */

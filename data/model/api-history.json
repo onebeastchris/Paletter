@@ -660,8 +660,7 @@
         "minecraft:destructible_by_mining.item_specific_speeds[].item.Aux",
         "minecraft:destructible_by_mining.item_specific_speeds[].item.Name"
       ],
-      "type": "string",
-      "nullable": true
+      "type": "string"
     },
     "block:minecraft:destructible_by_mining:seconds_to_destroy": {
       "name": "secondsToDestroy",

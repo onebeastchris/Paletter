@@ -99,24 +99,31 @@ public final class RandomOffset implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.x = x;
-        builder.y = y;
-        builder.z = z;
+        if (!Objects.equals(x, Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build())) {
+            builder.x = x;
+        }
+        if (!Objects.equals(y, Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build())) {
+            builder.y = y;
+        }
+        if (!Objects.equals(z, Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build())) {
+            builder.z = z;
+        }
         return builder;
     }
 
@@ -124,11 +131,11 @@ public final class RandomOffset implements BlockComponent {
      * Builds {@link RandomOffset}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Axis x = Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build();
+        private @Nullable Axis x;
 
-        private @Nullable Axis y = Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build();
+        private @Nullable Axis y;
 
-        private @Nullable Axis z = Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build();
+        private @Nullable Axis z;
 
         private Builder() {
         }
@@ -177,7 +184,7 @@ public final class RandomOffset implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull RandomOffset build() {
-            return new RandomOffset(x, y, z);
+            return new RandomOffset(x != null ? x : Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build(), y != null ? y : Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build(), z != null ? z : Axis.builder().range(Range.builder().max(0.0f).min(0.0f).build()).steps(0).build());
         }
     }
 
@@ -238,23 +245,28 @@ public final class RandomOffset implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.max = max;
-            builder.min = min;
+            if (Float.compare(max, 0.0f) != 0) {
+                builder.max = max;
+            }
+            if (Float.compare(min, 0.0f) != 0) {
+                builder.min = min;
+            }
             return builder;
         }
 
@@ -262,9 +274,9 @@ public final class RandomOffset implements BlockComponent {
          * Builds {@link Range}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Float max = 0.0f;
+            private @Nullable Float max;
 
-            private @Nullable Float min = 0.0f;
+            private @Nullable Float min;
 
             private Builder() {
             }
@@ -299,7 +311,7 @@ public final class RandomOffset implements BlockComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull Range build() {
-                return new Range(max, min);
+                return new Range(max != null ? max : 0.0f, min != null ? min : 0.0f);
             }
         }
     }
@@ -332,7 +344,7 @@ public final class RandomOffset implements BlockComponent {
 
         /**
          * The number of steps between the range. Specify 0 for all possible values between the range. Add-on JSON {@code
-         * steps}. Default: <code>0</code>. At least 0 (Bedrock 26.60).
+         * steps}. Default: <code>0</code>. At least 0 (every bundled version).
          *
          * @return the value
          */
@@ -360,24 +372,27 @@ public final class RandomOffset implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every optional field at its default; required fields must be set before
-         * {@code build()}.
+         * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+         * applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
             builder.range = range;
-            builder.steps = steps;
+            if (steps != 0) {
+                builder.steps = steps;
+            }
             return builder;
         }
 
@@ -387,7 +402,7 @@ public final class RandomOffset implements BlockComponent {
         public static final class Builder {
             private @Nullable Range range;
 
-            private @Nullable Integer steps = 0;
+            private @Nullable Integer steps;
 
             private Builder() {
             }
@@ -426,7 +441,7 @@ public final class RandomOffset implements BlockComponent {
                 if (range == null) {
                     throw new IllegalStateException("RandomOffset.Axis.range is required");
                 }
-                return new Axis(range, steps);
+                return new Axis(range, steps != null ? steps : 0);
             }
         }
     }

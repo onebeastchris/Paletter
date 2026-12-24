@@ -5,6 +5,7 @@ package dev.opencollab.paletter.block.component;
 
 import dev.opencollab.paletter.annotation.BedrockFormat;
 import dev.opencollab.paletter.internal.component.Check;
+import dev.opencollab.paletter.vanilla.BedrockItemType;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -33,13 +34,14 @@ public final class DestructibleByMining implements BlockComponent {
 
     private final float secondsToDestroy;
 
-    private final @Nullable Boolean enabled;
+    private final boolean enabled;
 
     private DestructibleByMining(@Nullable List<ItemSpecificSpeeds> itemSpecificSpeeds,
-            float secondsToDestroy, @Nullable Boolean enabled) {
+            float secondsToDestroy, boolean enabled) {
         itemSpecificSpeeds = itemSpecificSpeeds == null ? null : List.copyOf(itemSpecificSpeeds);
-        Check.range("DestructibleByMining.secondsToDestroy", secondsToDestroy, 0.0, null);
-        Check.oneForm("DestructibleByMining", "enabled", enabled != null, itemSpecificSpeeds != null && !itemSpecificSpeeds.isEmpty());
+        if (!Boolean.FALSE.equals(enabled)) {
+            Check.range("DestructibleByMining.secondsToDestroy", secondsToDestroy, 0.0, null);
+        }
         this.itemSpecificSpeeds = itemSpecificSpeeds;
         this.secondsToDestroy = secondsToDestroy;
         this.enabled = enabled;
@@ -58,8 +60,8 @@ public final class DestructibleByMining implements BlockComponent {
 
     /**
      * Sets the number of seconds it takes to destroy the block with base equipment. Greater numbers result in
-     * greater mining times. Add-on JSON {@code seconds_to_destroy}. Default: <code>0</code>. At least 0 (Bedrock
-     * 26.60).
+     * greater mining times. Add-on JSON {@code seconds_to_destroy}. Default: <code>0</code>. While {@code enabled}
+     * is {@code false}: <code>-1.0</code>, what BDS sends. At least 0 (every bundled version).
      *
      * @return the value
      */
@@ -68,12 +70,13 @@ public final class DestructibleByMining implements BlockComponent {
     }
 
     /**
-     * The boolean form of the component (add-on JSON {@code "minecraft:destructible_by_mining": <boolean>}).
-     * Optional (null: not set).
+     * The boolean form: {@code false} makes the block indestructible by mining (BDS sends -1 as its seconds to
+     * destroy); {@code true} is the default. Default: <code>true</code>. Set it or {@code secondsToDestroy}, not
+     * both: they share a leaf. The other fields are sent beside it as set.
      *
      * @return the value
      */
-    public @Nullable Boolean enabled() {
+    public boolean enabled() {
         return enabled;
     }
 
@@ -82,14 +85,14 @@ public final class DestructibleByMining implements BlockComponent {
         return this == o || o instanceof DestructibleByMining other
                 && Objects.equals(itemSpecificSpeeds, other.itemSpecificSpeeds)
                 && Float.compare(secondsToDestroy, other.secondsToDestroy) == 0
-                && Objects.equals(enabled, other.enabled);
+                && enabled == other.enabled;
     }
 
     @Override
     public int hashCode() {
         int h = Objects.hashCode(itemSpecificSpeeds);
         h = 31 * h + Float.hashCode(secondsToDestroy);
-        h = 31 * h + Objects.hashCode(enabled);
+        h = 31 * h + Boolean.hashCode(enabled);
         return h;
     }
 
@@ -105,6 +108,7 @@ public final class DestructibleByMining implements BlockComponent {
 
     /**
      * The boolean shorthand: sets {@code enabled}.
+     * {@code false} also gives {@code secondsToDestroy} <code>-1.0</code>, what BDS sends.
      *
      * @param value the value of that field
      * @return the value with everything else at its default
@@ -114,24 +118,29 @@ public final class DestructibleByMining implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
         builder.itemSpecificSpeeds = itemSpecificSpeeds;
-        builder.secondsToDestroy = secondsToDestroy;
-        builder.enabled = enabled;
+        if (Float.compare(secondsToDestroy, Boolean.FALSE.equals(enabled) ? -1.0f : 0.0f) != 0) {
+            builder.secondsToDestroy = secondsToDestroy;
+        }
+        if (!enabled) {
+            builder.enabled = enabled;
+        }
         return builder;
     }
 
@@ -141,7 +150,7 @@ public final class DestructibleByMining implements BlockComponent {
     public static final class Builder {
         private @Nullable List<ItemSpecificSpeeds> itemSpecificSpeeds;
 
-        private @Nullable Float secondsToDestroy = 0.0f;
+        private @Nullable Float secondsToDestroy;
 
         private @Nullable Boolean enabled;
 
@@ -194,7 +203,7 @@ public final class DestructibleByMining implements BlockComponent {
          * @param enabled the value
          * @return this builder
          */
-        public @NonNull Builder enabled(@Nullable Boolean enabled) {
+        public @NonNull Builder enabled(boolean enabled) {
             this.enabled = enabled;
             return this;
         }
@@ -204,10 +213,11 @@ public final class DestructibleByMining implements BlockComponent {
          *
          * @return the value
          * @throws IllegalStateException if a required field is not set
-         * @throws IllegalArgumentException if a value is out of range
+         * @throws IllegalArgumentException if a value is out of range, or a value form is set with a field it excludes
          */
         public @NonNull DestructibleByMining build() {
-            return new DestructibleByMining(itemSpecificSpeeds, secondsToDestroy, enabled);
+            Check.oneForm("DestructibleByMining", "enabled", enabled != null, secondsToDestroy != null);
+            return new DestructibleByMining(itemSpecificSpeeds, secondsToDestroy != null ? secondsToDestroy : Boolean.FALSE.equals(enabled) ? -1.0f : 0.0f, enabled != null ? enabled : true);
         }
     }
 
@@ -220,9 +230,10 @@ public final class DestructibleByMining implements BlockComponent {
     public static final class ItemSpecificSpeeds {
         private final float destroySpeed;
 
-        private final @Nullable String item;
+        private final @NonNull String item;
 
-        private ItemSpecificSpeeds(float destroySpeed, @Nullable String item) {
+        private ItemSpecificSpeeds(float destroySpeed, @NonNull String item) {
+            Objects.requireNonNull(item, "DestructibleByMining.ItemSpecificSpeeds.item");
             this.destroySpeed = destroySpeed;
             this.item = item;
         }
@@ -237,11 +248,11 @@ public final class DestructibleByMining implements BlockComponent {
         }
 
         /**
-         * Required. A filter for the item used while mining. Add-on JSON {@code item}. Optional (null: not set).
+         * Required. A filter for the item used while mining. Add-on JSON {@code item}. Required.
          *
          * @return the value
          */
-        public @Nullable String item() {
+        public @NonNull String item() {
             return item;
         }
 
@@ -265,17 +276,18 @@ public final class DestructibleByMining implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every optional field at its default; required fields must be set before
-         * {@code build()}.
+         * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+         * applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
@@ -313,10 +325,21 @@ public final class DestructibleByMining implements BlockComponent {
              *
              * @param item the value
              * @return this builder
+             * @throws NullPointerException if the value is null
              */
-            public @NonNull Builder item(@Nullable String item) {
-                this.item = item;
+            public @NonNull Builder item(@NonNull String item) {
+                this.item = Objects.requireNonNull(item, "DestructibleByMining.ItemSpecificSpeeds.item");
                 return this;
+            }
+
+            /**
+             * Sets {@code item} to a vanilla or custom item.
+             *
+             * @param item the value
+             * @return this builder
+             */
+            public @NonNull Builder item(@NonNull BedrockItemType item) {
+                return item(item.identifier());
             }
 
             /**
@@ -329,6 +352,9 @@ public final class DestructibleByMining implements BlockComponent {
             public @NonNull ItemSpecificSpeeds build() {
                 if (destroySpeed == null) {
                     throw new IllegalStateException("DestructibleByMining.ItemSpecificSpeeds.destroySpeed is required");
+                }
+                if (item == null) {
+                    throw new IllegalStateException("DestructibleByMining.ItemSpecificSpeeds.item is required");
                 }
                 return new ItemSpecificSpeeds(destroySpeed, item);
             }

@@ -89,24 +89,27 @@ public final class Climbable implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
         builder.canClimb = canClimb;
-        builder.canHoldPositionWhileSneaking = canHoldPositionWhileSneaking;
+        if (canHoldPositionWhileSneaking) {
+            builder.canHoldPositionWhileSneaking = canHoldPositionWhileSneaking;
+        }
         return builder;
     }
 
@@ -116,7 +119,7 @@ public final class Climbable implements BlockComponent {
     public static final class Builder {
         private @Nullable Boolean canClimb;
 
-        private @Nullable Boolean canHoldPositionWhileSneaking = false;
+        private @Nullable Boolean canHoldPositionWhileSneaking;
 
         private Builder() {
         }
@@ -154,7 +157,7 @@ public final class Climbable implements BlockComponent {
             if (canClimb == null) {
                 throw new IllegalStateException("Climbable.canClimb is required");
             }
-            return new Climbable(canClimb, canHoldPositionWhileSneaking);
+            return new Climbable(canClimb, canHoldPositionWhileSneaking != null ? canHoldPositionWhileSneaking : false);
         }
     }
 }

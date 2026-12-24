@@ -84,17 +84,18 @@ public final class ItemVisual implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -187,7 +188,7 @@ public final class ItemVisual implements BlockComponent {
 
         /**
          * Block state name that controls visual rotation around the x axis. Value must have at most 256 items. Add-on
-         * JSON {@code x}. Optional (null: not set).
+         * JSON {@code x}. Left out: Bedrock 26.60, 26.70 send nothing.
          *
          * @return the value
          */
@@ -197,7 +198,7 @@ public final class ItemVisual implements BlockComponent {
 
         /**
          * Block state name that controls visual rotation around the y axis. Value must have at most 256 items. Add-on
-         * JSON {@code y}. Optional (null: not set).
+         * JSON {@code y}. Left out: Bedrock 26.60, 26.70 send nothing.
          *
          * @return the value
          */
@@ -207,7 +208,7 @@ public final class ItemVisual implements BlockComponent {
 
         /**
          * Block state name that controls visual rotation around the z axis. Value must have at most 256 items. Add-on
-         * JSON {@code z}. Optional (null: not set).
+         * JSON {@code z}. Left out: Bedrock 26.60, 26.70 send nothing.
          *
          * @return the value
          */
@@ -237,16 +238,17 @@ public final class ItemVisual implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
@@ -370,7 +372,7 @@ public final class ItemVisual implements BlockComponent {
 
         /**
          * Which block_culling .json file to use when rendering this block. Value must have at most 256 items. Add-on
-         * JSON {@code culling}. Optional (null: not set).
+         * JSON {@code culling}. Left out: every bundled version sends the same as <code>""</code>.
          *
          * @return the value
          */
@@ -385,7 +387,8 @@ public final class ItemVisual implements BlockComponent {
          * an alpha-numeric character. Value must have at least 1 items. Value must have at most 256 items. Value must
          * match a regular expression pattern of
          * "^(?:minecraft:culling_layer.undefined|minecraft:culling_layer.leaves|(?!minecraft:)[a-z0-9].*[a-z0-9])$".
-         * Add-on JSON {@code culling_layer}. Optional (null: not set).
+         * Add-on JSON {@code culling_layer}. Left out: every bundled version sends the same as
+         * <code>"minecraft:culling_layer.undefined"</code>.
          *
          * @return the value
          */
@@ -402,7 +405,7 @@ public final class ItemVisual implements BlockComponent {
          * &#92;"minecraft:empty&#92;" or &#92;"minecraft:unit_cube&#92;". When using no namespaces or a custom one, the
          * names must start and end with an alpha-numeric character. Value must have at most 256 items. Value must match
          * a regular expression pattern of "^(?:minecraft:empty|minecraft:unit_cube|(?!minecraft:)[a-z0-9].*[a-z0-9])$".
-         * Add-on JSON {@code culling_shape}. Optional (null: not set).
+         * Add-on JSON {@code culling_shape}. Left out: every bundled version sends the same as <code>""</code>.
          *
          * @return the value
          */
@@ -484,29 +487,34 @@ public final class ItemVisual implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every optional field at its default; required fields must be set before
-         * {@code build()}.
+         * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+         * applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.boneVisibility = boneVisibility;
+            if (!Objects.equals(boneVisibility, Map.of())) {
+                builder.boneVisibility = boneVisibility;
+            }
             builder.culling = culling;
             builder.cullingLayer = cullingLayer;
             builder.cullingShape = cullingShape;
             builder.identifier = identifier;
             builder.nWayVisualRotation = nWayVisualRotation;
-            builder.uvLock = uvLock;
+            if (!Objects.equals(uvLock, UvLock.flag(false))) {
+                builder.uvLock = uvLock;
+            }
             return builder;
         }
 
@@ -514,7 +522,7 @@ public final class ItemVisual implements BlockComponent {
          * Builds {@link VisualGeometry}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Map<String, Molang> boneVisibility = Map.of();
+            private @Nullable Map<String, Molang> boneVisibility;
 
             private @Nullable String culling;
 
@@ -526,7 +534,7 @@ public final class ItemVisual implements BlockComponent {
 
             private @Nullable NWayVisualRotation nWayVisualRotation;
 
-            private @Nullable UvLock uvLock = UvLock.flag(false);
+            private @Nullable UvLock uvLock;
 
             private Builder() {
             }
@@ -659,7 +667,7 @@ public final class ItemVisual implements BlockComponent {
                 if (identifier == null) {
                     throw new IllegalStateException("ItemVisual.VisualGeometry.identifier is required");
                 }
-                return new VisualGeometry(boneVisibility, culling, cullingLayer, cullingShape, identifier, nWayVisualRotation, uvLock);
+                return new VisualGeometry(boneVisibility != null ? boneVisibility : Map.of(), culling, cullingLayer, cullingShape, identifier, nWayVisualRotation, uvLock != null ? uvLock : UvLock.flag(false));
             }
         }
     }

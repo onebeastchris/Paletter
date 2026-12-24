@@ -40,15 +40,14 @@ public final class CollisionBox implements BlockComponent {
     private CollisionBox(@NonNull List<Entry> boxes, @Nullable Boolean enabled,
             @Nullable String shape) {
         boxes = List.copyOf(Objects.requireNonNull(boxes, "CollisionBox.boxes"));
-        Check.oneForm("CollisionBox", "enabled", enabled != null, (!boxes.isEmpty()) || (shape != null));
-        Check.oneForm("CollisionBox", "shape", shape != null, (!boxes.isEmpty()) || (enabled != null));
         this.boxes = boxes;
         this.enabled = enabled;
         this.shape = shape;
     }
 
     /**
-     * The entries of the component (add-on JSON: the component's value is this list). Default: <code>[]</code>.
+     * The entries of the component (add-on JSON: the component's value is this list). Default: <code>[]</code>. Sent
+     * beside the other fields as set.
      *
      * @return the value
      */
@@ -58,7 +57,7 @@ public final class CollisionBox implements BlockComponent {
 
     /**
      * The boolean form of the component (add-on JSON {@code "minecraft:collision_box": <boolean>}). Optional (null:
-     * not set).
+     * the other fields decide what is sent). Sent beside the other fields as set.
      *
      * @return the value
      */
@@ -69,7 +68,8 @@ public final class CollisionBox implements BlockComponent {
     /**
      * The name of a voxel shape, e.g. {@code minecraft:unit_cube} (add-on JSON {@code "minecraft:collision_box":
      * "<name>"}, format 1.26.70). Bedrock 26.70 takes it only with the experiment {@code voxel_shapes}: a palette
-     * without the toggle, or of an older version, leaves the component out and reports it. Optional (null: not set).
+     * without the toggle, or of an older version, leaves the component out and reports it. Optional (null: the other
+     * fields decide what is sent). Sent beside the other fields as set.
      *
      * @return the value
      */
@@ -134,22 +134,25 @@ public final class CollisionBox implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.boxes = boxes;
+        if (!Objects.equals(boxes, List.of())) {
+            builder.boxes = boxes;
+        }
         builder.enabled = enabled;
         builder.shape = shape;
         return builder;
@@ -159,7 +162,7 @@ public final class CollisionBox implements BlockComponent {
      * Builds {@link CollisionBox}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<Entry> boxes = List.of();
+        private @Nullable List<Entry> boxes;
 
         private @Nullable Boolean enabled;
 
@@ -226,7 +229,7 @@ public final class CollisionBox implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull CollisionBox build() {
-            return new CollisionBox(boxes, enabled, shape);
+            return new CollisionBox(boxes != null ? boxes : List.of(), enabled, shape);
         }
     }
 
@@ -289,9 +292,9 @@ public final class CollisionBox implements BlockComponent {
         }
 
         /**
-         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code size}. Optional
-         * (null: not set). Unset by default, so that the form is known; unset in a box of this form, it is
-         * <code>[16.0,16.0,16.0]</code>. Not together with {@code min} or {@code max} (BDS rejects the two forms
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code size}. Left out:
+         * every bundled version sends nothing. Unset by default, so that the form is known; unset in a box of this form,
+         * it is <code>[16.0,16.0,16.0]</code>. Not together with {@code min} or {@code max} (BDS rejects the two forms
          * together).
          *
          * @return the value
@@ -324,16 +327,17 @@ public final class CollisionBox implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */

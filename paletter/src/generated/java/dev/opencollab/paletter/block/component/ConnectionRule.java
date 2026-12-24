@@ -88,23 +88,28 @@ public final class ConnectionRule implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.acceptsConnectionsFrom = acceptsConnectionsFrom;
-        builder.enabledDirections = enabledDirections;
+        if (!Objects.equals(acceptsConnectionsFrom, AcceptsConnectionsFrom.ALL)) {
+            builder.acceptsConnectionsFrom = acceptsConnectionsFrom;
+        }
+        if (!Objects.equals(enabledDirections, List.of(EnabledDirections.SOUTH, EnabledDirections.NORTH, EnabledDirections.EAST, EnabledDirections.WEST))) {
+            builder.enabledDirections = enabledDirections;
+        }
         return builder;
     }
 
@@ -112,9 +117,9 @@ public final class ConnectionRule implements BlockComponent {
      * Builds {@link ConnectionRule}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable AcceptsConnectionsFrom acceptsConnectionsFrom = AcceptsConnectionsFrom.ALL;
+        private @Nullable AcceptsConnectionsFrom acceptsConnectionsFrom;
 
-        private @Nullable List<EnabledDirections> enabledDirections = List.of(EnabledDirections.SOUTH, EnabledDirections.NORTH, EnabledDirections.EAST, EnabledDirections.WEST);
+        private @Nullable List<EnabledDirections> enabledDirections;
 
         private Builder() {
         }
@@ -170,7 +175,7 @@ public final class ConnectionRule implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull ConnectionRule build() {
-            return new ConnectionRule(acceptsConnectionsFrom, enabledDirections);
+            return new ConnectionRule(acceptsConnectionsFrom != null ? acceptsConnectionsFrom : AcceptsConnectionsFrom.ALL, enabledDirections != null ? enabledDirections : List.of(EnabledDirections.SOUTH, EnabledDirections.NORTH, EnabledDirections.EAST, EnabledDirections.WEST));
         }
     }
 

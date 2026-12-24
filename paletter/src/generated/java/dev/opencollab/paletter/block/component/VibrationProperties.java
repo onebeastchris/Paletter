@@ -81,23 +81,28 @@ public final class VibrationProperties implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.dampenVibrations = dampenVibrations;
-        builder.occludeVibrations = occludeVibrations;
+        if (dampenVibrations) {
+            builder.dampenVibrations = dampenVibrations;
+        }
+        if (occludeVibrations) {
+            builder.occludeVibrations = occludeVibrations;
+        }
         return builder;
     }
 
@@ -105,9 +110,9 @@ public final class VibrationProperties implements BlockComponent {
      * Builds {@link VibrationProperties}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Boolean dampenVibrations = false;
+        private @Nullable Boolean dampenVibrations;
 
-        private @Nullable Boolean occludeVibrations = false;
+        private @Nullable Boolean occludeVibrations;
 
         private Builder() {
         }
@@ -142,7 +147,7 @@ public final class VibrationProperties implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull VibrationProperties build() {
-            return new VibrationProperties(dampenVibrations, occludeVibrations);
+            return new VibrationProperties(dampenVibrations != null ? dampenVibrations : false, occludeVibrations != null ? occludeVibrations : false);
         }
     }
 }

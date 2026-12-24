@@ -176,16 +176,17 @@ public final class MaterialInstances implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -198,7 +199,9 @@ public final class MaterialInstances implements BlockComponent {
         builder.south = south;
         builder.up = up;
         builder.west = west;
-        builder.instances = instances;
+        if (!Objects.equals(instances, Map.of())) {
+            builder.instances = instances;
+        }
         return builder;
     }
 
@@ -220,7 +223,7 @@ public final class MaterialInstances implements BlockComponent {
 
         private @Nullable InstanceOrAlias west;
 
-        private @Nullable Map<String, InstanceOrAlias> instances = Map.of();
+        private @Nullable Map<String, InstanceOrAlias> instances;
 
         private Builder() {
         }
@@ -322,7 +325,7 @@ public final class MaterialInstances implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull MaterialInstances build() {
-            return new MaterialInstances(all, down, east, north, south, up, west, instances);
+            return new MaterialInstances(all, down, east, north, south, up, west, instances != null ? instances : Map.of());
         }
     }
 
@@ -364,7 +367,8 @@ public final class MaterialInstances implements BlockComponent {
         /**
          * If this material has ambient occlusion applied when lighting, shadows will be created around and underneath
          * the block. Decimal value controls exponent applied to a value after lighting. Add-on JSON {@code
-         * ambient_occlusion}. Optional (null: not set). Range [0, 10] (Bedrock 26.60).
+         * ambient_occlusion}. Left out: every bundled version sends the same as <code>1.0</code>. Range [0, 10] (every
+         * bundled version).
          *
          * @return the value
          */
@@ -373,8 +377,8 @@ public final class MaterialInstances implements BlockComponent {
         }
 
         /**
-         * This material should be dimmed by the direction its facing. Add-on JSON {@code face_dimming}. Optional (null:
-         * not set).
+         * This material should be dimmed by the direction its facing. Add-on JSON {@code face_dimming}. Left out: every
+         * bundled version sends the same as <code>true</code>.
          *
          * @return the value
          */
@@ -394,7 +398,8 @@ public final class MaterialInstances implements BlockComponent {
         }
 
         /**
-         * The render method to use. Add-on JSON {@code render_method}. Optional (null: not set).
+         * The render method to use. Add-on JSON {@code render_method}. Left out: every bundled version sends the same as
+         * <code>"opaque"</code>.
          *
          * @return the value
          */
@@ -403,7 +408,8 @@ public final class MaterialInstances implements BlockComponent {
         }
 
         /**
-         * Texture name for the material. Add-on JSON {@code texture}. Optional (null: not set).
+         * Texture name for the material. Add-on JSON {@code texture}. Left out: every bundled version sends the same as
+         * <code>""</code>.
          *
          * @return the value
          */
@@ -464,16 +470,17 @@ public final class MaterialInstances implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
@@ -481,11 +488,17 @@ public final class MaterialInstances implements BlockComponent {
             Builder builder = new Builder();
             builder.ambientOcclusion = ambientOcclusion;
             builder.faceDimming = faceDimming;
-            builder.isotropic = isotropic;
+            if (isotropic) {
+                builder.isotropic = isotropic;
+            }
             builder.renderMethod = renderMethod;
             builder.texture = texture;
-            builder.tintMethod = tintMethod;
-            builder.alphaMaskedTint = alphaMaskedTint;
+            if (!Objects.equals(tintMethod, "none")) {
+                builder.tintMethod = tintMethod;
+            }
+            if (alphaMaskedTint) {
+                builder.alphaMaskedTint = alphaMaskedTint;
+            }
             return builder;
         }
 
@@ -497,15 +510,15 @@ public final class MaterialInstances implements BlockComponent {
 
             private @Nullable Boolean faceDimming;
 
-            private @Nullable Boolean isotropic = false;
+            private @Nullable Boolean isotropic;
 
             private @Nullable RenderMethod renderMethod;
 
             private @Nullable String texture;
 
-            private @Nullable String tintMethod = "none";
+            private @Nullable String tintMethod;
 
-            private @Nullable Boolean alphaMaskedTint = false;
+            private @Nullable Boolean alphaMaskedTint;
 
             private Builder() {
             }
@@ -596,7 +609,7 @@ public final class MaterialInstances implements BlockComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull Instance build() {
-                return new Instance(ambientOcclusion, faceDimming, isotropic, renderMethod, texture, tintMethod, alphaMaskedTint);
+                return new Instance(ambientOcclusion, faceDimming, isotropic != null ? isotropic : false, renderMethod, texture, tintMethod != null ? tintMethod : "none", alphaMaskedTint != null ? alphaMaskedTint : false);
             }
         }
     }

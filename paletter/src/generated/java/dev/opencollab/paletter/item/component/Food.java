@@ -64,7 +64,7 @@ public final class Food implements ItemComponent {
     /**
      * saturation_modifier is used in this formula: (nutrition * saturation_modifier * 2) when applying the
      * saturation buff. Default is set to 0.6. Add-on JSON {@code saturation_modifier}. Default:
-     * <code>0.6000000238418579</code>. At least 0 (Bedrock 26.60).
+     * <code>0.6000000238418579</code>. At least 0 (every bundled version).
      *
      * @return the value
      */
@@ -112,24 +112,31 @@ public final class Food implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.canAlwaysEat = canAlwaysEat;
-        builder.nutrition = nutrition;
-        builder.saturationModifier = saturationModifier;
+        if (canAlwaysEat) {
+            builder.canAlwaysEat = canAlwaysEat;
+        }
+        if (nutrition != 0) {
+            builder.nutrition = nutrition;
+        }
+        if (Float.compare(saturationModifier, 0.6f) != 0) {
+            builder.saturationModifier = saturationModifier;
+        }
         builder.usingConvertsTo = usingConvertsTo;
         return builder;
     }
@@ -138,11 +145,11 @@ public final class Food implements ItemComponent {
      * Builds {@link Food}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Boolean canAlwaysEat = false;
+        private @Nullable Boolean canAlwaysEat;
 
-        private @Nullable Integer nutrition = 0;
+        private @Nullable Integer nutrition;
 
-        private @Nullable Float saturationModifier = 0.6f;
+        private @Nullable Float saturationModifier;
 
         private @Nullable String usingConvertsTo;
 
@@ -201,7 +208,7 @@ public final class Food implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull Food build() {
-            return new Food(canAlwaysEat, nutrition, saturationModifier, usingConvertsTo);
+            return new Food(canAlwaysEat != null ? canAlwaysEat : false, nutrition != null ? nutrition : 0, saturationModifier != null ? saturationModifier : 0.6f, usingConvertsTo);
         }
     }
 }

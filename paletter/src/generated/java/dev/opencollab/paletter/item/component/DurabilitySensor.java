@@ -71,17 +71,18 @@ public final class DurabilitySensor implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -217,23 +218,28 @@ public final class DurabilitySensor implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.durability = durability;
-            builder.particleType = particleType;
+            if (durability != 0) {
+                builder.durability = durability;
+            }
+            if (!Objects.equals(particleType, ParticleType.NONE)) {
+                builder.particleType = particleType;
+            }
             builder.soundEvent = soundEvent;
             return builder;
         }
@@ -242,9 +248,9 @@ public final class DurabilitySensor implements ItemComponent {
          * Builds {@link DurabilityThresholds}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Integer durability = 0;
+            private @Nullable Integer durability;
 
-            private @Nullable ParticleType particleType = ParticleType.NONE;
+            private @Nullable ParticleType particleType;
 
             private @Nullable String soundEvent;
 
@@ -293,7 +299,7 @@ public final class DurabilitySensor implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull DurabilityThresholds build() {
-                return new DurabilityThresholds(durability, particleType, soundEvent);
+                return new DurabilityThresholds(durability != null ? durability : 0, particleType != null ? particleType : ParticleType.NONE, soundEvent);
             }
         }
     }

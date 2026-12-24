@@ -33,7 +33,7 @@ public final class BundleInteraction implements ItemComponent {
     /**
      * The maximum number of slots in the bundle viewable by the plater. Can be from 1 to 64. Default is 12. Value
      * must be &gt;= 1. Value must be &lt;= 64. Add-on JSON {@code num_viewable_slots}. Default: <code>12</code>.
-     * Range [1, 64] (Bedrock 26.60).
+     * Range [1, 64] (every bundled version).
      *
      * @return the value
      */
@@ -74,22 +74,25 @@ public final class BundleInteraction implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.numViewableSlots = numViewableSlots;
+        if (numViewableSlots != 12) {
+            builder.numViewableSlots = numViewableSlots;
+        }
         return builder;
     }
 
@@ -97,7 +100,7 @@ public final class BundleInteraction implements ItemComponent {
      * Builds {@link BundleInteraction}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer numViewableSlots = 12;
+        private @Nullable Integer numViewableSlots;
 
         private Builder() {
         }
@@ -121,7 +124,7 @@ public final class BundleInteraction implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull BundleInteraction build() {
-            return new BundleInteraction(numViewableSlots);
+            return new BundleInteraction(numViewableSlots != null ? numViewableSlots : 12);
         }
     }
 }

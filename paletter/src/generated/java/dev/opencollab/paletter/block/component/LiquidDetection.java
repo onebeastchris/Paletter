@@ -67,17 +67,18 @@ public final class LiquidDetection implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -262,26 +263,37 @@ public final class LiquidDetection implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.canContainLiquid = canContainLiquid;
-            builder.liquidType = liquidType;
-            builder.onLiquidTouches = onLiquidTouches;
-            builder.stopsLiquidFlowingFromDirection = stopsLiquidFlowingFromDirection;
-            builder.useLiquidClipping = useLiquidClipping;
+            if (canContainLiquid) {
+                builder.canContainLiquid = canContainLiquid;
+            }
+            if (!Objects.equals(liquidType, LiquidType.WATER)) {
+                builder.liquidType = liquidType;
+            }
+            if (!Objects.equals(onLiquidTouches, OnLiquidTouches.BLOCKING)) {
+                builder.onLiquidTouches = onLiquidTouches;
+            }
+            if (!Objects.equals(stopsLiquidFlowingFromDirection, List.of())) {
+                builder.stopsLiquidFlowingFromDirection = stopsLiquidFlowingFromDirection;
+            }
+            if (useLiquidClipping) {
+                builder.useLiquidClipping = useLiquidClipping;
+            }
             return builder;
         }
 
@@ -289,15 +301,15 @@ public final class LiquidDetection implements BlockComponent {
          * Builds {@link DetectionRules}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Boolean canContainLiquid = false;
+            private @Nullable Boolean canContainLiquid;
 
-            private @Nullable LiquidType liquidType = LiquidType.WATER;
+            private @Nullable LiquidType liquidType;
 
-            private @Nullable OnLiquidTouches onLiquidTouches = OnLiquidTouches.BLOCKING;
+            private @Nullable OnLiquidTouches onLiquidTouches;
 
-            private @Nullable List<StopsLiquidFlowingFromDirection> stopsLiquidFlowingFromDirection = List.of();
+            private @Nullable List<StopsLiquidFlowingFromDirection> stopsLiquidFlowingFromDirection;
 
-            private @Nullable Boolean useLiquidClipping = false;
+            private @Nullable Boolean useLiquidClipping;
 
             private Builder() {
             }
@@ -387,7 +399,7 @@ public final class LiquidDetection implements BlockComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull DetectionRules build() {
-                return new DetectionRules(canContainLiquid, liquidType, onLiquidTouches, stopsLiquidFlowingFromDirection, useLiquidClipping);
+                return new DetectionRules(canContainLiquid != null ? canContainLiquid : false, liquidType != null ? liquidType : LiquidType.WATER, onLiquidTouches != null ? onLiquidTouches : OnLiquidTouches.BLOCKING, stopsLiquidFlowingFromDirection != null ? stopsLiquidFlowingFromDirection : List.of(), useLiquidClipping != null ? useLiquidClipping : false);
             }
         }
     }

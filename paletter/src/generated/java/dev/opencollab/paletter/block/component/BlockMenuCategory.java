@@ -50,7 +50,8 @@ public final class BlockMenuCategory {
     /**
      * Specifies the language file key that maps to which expandable/collapsible group this block will be a part of
      * within a category. If this field is omitted, or there is no group whose name matches the loc string, this
-     * block will be placed standalone in the given category. Add-on JSON {@code group}. Optional (null: not set).
+     * block will be placed standalone in the given category. Add-on JSON {@code group}. Left out: every bundled
+     * version sends the same as <code>""</code>.
      *
      * @return the value
      */
@@ -91,16 +92,17 @@ public final class BlockMenuCategory {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -108,7 +110,9 @@ public final class BlockMenuCategory {
         Builder builder = new Builder();
         builder.category = category;
         builder.group = group;
-        builder.hiddenInCommands = hiddenInCommands;
+        if (hiddenInCommands) {
+            builder.hiddenInCommands = hiddenInCommands;
+        }
         return builder;
     }
 
@@ -120,7 +124,7 @@ public final class BlockMenuCategory {
 
         private @Nullable String group;
 
-        private @Nullable Boolean hiddenInCommands = false;
+        private @Nullable Boolean hiddenInCommands;
 
         private Builder() {
         }
@@ -166,7 +170,7 @@ public final class BlockMenuCategory {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull BlockMenuCategory build() {
-            return new BlockMenuCategory(category, group, hiddenInCommands);
+            return new BlockMenuCategory(category, group, hiddenInCommands != null ? hiddenInCommands : false);
         }
     }
 }

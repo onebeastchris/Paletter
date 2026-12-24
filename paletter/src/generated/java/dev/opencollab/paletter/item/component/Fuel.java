@@ -33,7 +33,7 @@ public final class Fuel implements ItemComponent {
     /**
      * How long in seconds will this fuel cook items for. Value must be &gt;= 0.05. Add-on JSON {@code duration}.
      * Default: <code>0.05</code>. The docs give no default; this is what BDS sends when the field is omitted. At
-     * least 0.05 (Bedrock 26.60).
+     * least 0.05 (every bundled version).
      *
      * @return the value
      */
@@ -74,22 +74,25 @@ public final class Fuel implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.duration = duration;
+        if (Float.compare(duration, 0.05f) != 0) {
+            builder.duration = duration;
+        }
         return builder;
     }
 
@@ -97,7 +100,7 @@ public final class Fuel implements ItemComponent {
      * Builds {@link Fuel}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Float duration = 0.05f;
+        private @Nullable Float duration;
 
         private Builder() {
         }
@@ -121,7 +124,7 @@ public final class Fuel implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull Fuel build() {
-            return new Fuel(duration);
+            return new Fuel(duration != null ? duration : 0.05f);
         }
     }
 }

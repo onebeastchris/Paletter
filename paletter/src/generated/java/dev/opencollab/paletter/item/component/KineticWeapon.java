@@ -193,16 +193,17 @@ public final class KineticWeapon implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -210,13 +211,23 @@ public final class KineticWeapon implements ItemComponent {
         Builder builder = new Builder();
         builder.creativeReach = creativeReach;
         builder.damageConditions = damageConditions;
-        builder.damageModifier = damageModifier;
-        builder.damageMultiplier = damageMultiplier;
-        builder.delay = delay;
+        if (Float.compare(damageModifier, 0.0f) != 0) {
+            builder.damageModifier = damageModifier;
+        }
+        if (Float.compare(damageMultiplier, 1.0f) != 0) {
+            builder.damageMultiplier = damageMultiplier;
+        }
+        if (delay != 0) {
+            builder.delay = delay;
+        }
         builder.dismountConditions = dismountConditions;
-        builder.hitboxMargin = hitboxMargin;
+        if (Float.compare(hitboxMargin, 0.0f) != 0) {
+            builder.hitboxMargin = hitboxMargin;
+        }
         builder.knockbackConditions = knockbackConditions;
-        builder.reach = reach;
+        if (!Objects.equals(reach, Reach.builder().max(3.0f).min(0.0f).build())) {
+            builder.reach = reach;
+        }
         return builder;
     }
 
@@ -228,19 +239,19 @@ public final class KineticWeapon implements ItemComponent {
 
         private @Nullable Conditions damageConditions;
 
-        private @Nullable Float damageModifier = 0.0f;
+        private @Nullable Float damageModifier;
 
-        private @Nullable Float damageMultiplier = 1.0f;
+        private @Nullable Float damageMultiplier;
 
-        private @Nullable Integer delay = 0;
+        private @Nullable Integer delay;
 
         private @Nullable Conditions dismountConditions;
 
-        private @Nullable Float hitboxMargin = 0.0f;
+        private @Nullable Float hitboxMargin;
 
         private @Nullable Conditions knockbackConditions;
 
-        private @Nullable Reach reach = Reach.builder().max(3.0f).min(0.0f).build();
+        private @Nullable Reach reach;
 
         private Builder() {
         }
@@ -353,7 +364,7 @@ public final class KineticWeapon implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull KineticWeapon build() {
-            return new KineticWeapon(creativeReach, damageConditions, damageModifier, damageMultiplier, delay, dismountConditions, hitboxMargin, knockbackConditions, reach);
+            return new KineticWeapon(creativeReach, damageConditions, damageModifier != null ? damageModifier : 0.0f, damageMultiplier != null ? damageMultiplier : 1.0f, delay != null ? delay : 0, dismountConditions, hitboxMargin != null ? hitboxMargin : 0.0f, knockbackConditions, reach != null ? reach : Reach.builder().max(3.0f).min(0.0f).build());
         }
     }
 
@@ -409,23 +420,28 @@ public final class KineticWeapon implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.max = max;
-            builder.min = min;
+            if (Float.compare(max, 0.0f) != 0) {
+                builder.max = max;
+            }
+            if (Float.compare(min, 0.0f) != 0) {
+                builder.min = min;
+            }
             return builder;
         }
 
@@ -433,9 +449,9 @@ public final class KineticWeapon implements ItemComponent {
          * Builds {@link CreativeReach}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Float max = 0.0f;
+            private @Nullable Float max;
 
-            private @Nullable Float min = 0.0f;
+            private @Nullable Float min;
 
             private Builder() {
             }
@@ -470,7 +486,7 @@ public final class KineticWeapon implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull CreativeReach build() {
-                return new CreativeReach(max, min);
+                return new CreativeReach(max != null ? max : 0.0f, min != null ? min : 0.0f);
             }
         }
     }
@@ -507,7 +523,7 @@ public final class KineticWeapon implements ItemComponent {
         /**
          * Minimum relative speed of the user with respect to the target (projected onto the view vector via a dot
          * product) required for the effect to be applied. Add-on JSON {@code min_relative_speed}. Default:
-         * <code>0</code>. At least 0 (Bedrock 26.60).
+         * <code>0</code>. At least 0 (every bundled version).
          *
          * @return the value
          */
@@ -517,7 +533,7 @@ public final class KineticWeapon implements ItemComponent {
 
         /**
          * Minimum user's speed (projected onto the view vector via a dot product) required for the effect to be applied.
-         * Add-on JSON {@code min_speed}. Default: <code>0</code>. At least 0 (Bedrock 26.60).
+         * Add-on JSON {@code min_speed}. Default: <code>0</code>. At least 0 (every bundled version).
          *
          * @return the value
          */
@@ -547,24 +563,31 @@ public final class KineticWeapon implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.maxDuration = maxDuration;
-            builder.minRelativeSpeed = minRelativeSpeed;
-            builder.minSpeed = minSpeed;
+            if (maxDuration != -1) {
+                builder.maxDuration = maxDuration;
+            }
+            if (Float.compare(minRelativeSpeed, 0.0f) != 0) {
+                builder.minRelativeSpeed = minRelativeSpeed;
+            }
+            if (Float.compare(minSpeed, 0.0f) != 0) {
+                builder.minSpeed = minSpeed;
+            }
             return builder;
         }
 
@@ -572,11 +595,11 @@ public final class KineticWeapon implements ItemComponent {
          * Builds {@link Conditions}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Integer maxDuration = -1;
+            private @Nullable Integer maxDuration;
 
-            private @Nullable Float minRelativeSpeed = 0.0f;
+            private @Nullable Float minRelativeSpeed;
 
-            private @Nullable Float minSpeed = 0.0f;
+            private @Nullable Float minSpeed;
 
             private Builder() {
             }
@@ -622,7 +645,7 @@ public final class KineticWeapon implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull Conditions build() {
-                return new Conditions(maxDuration, minRelativeSpeed, minSpeed);
+                return new Conditions(maxDuration != null ? maxDuration : -1, minRelativeSpeed != null ? minRelativeSpeed : 0.0f, minSpeed != null ? minSpeed : 0.0f);
             }
         }
     }
@@ -680,23 +703,28 @@ public final class KineticWeapon implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.max = max;
-            builder.min = min;
+            if (Float.compare(max, 3.0f) != 0) {
+                builder.max = max;
+            }
+            if (Float.compare(min, 0.0f) != 0) {
+                builder.min = min;
+            }
             return builder;
         }
 
@@ -704,9 +732,9 @@ public final class KineticWeapon implements ItemComponent {
          * Builds {@link Reach}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Float max = 3.0f;
+            private @Nullable Float max;
 
-            private @Nullable Float min = 0.0f;
+            private @Nullable Float min;
 
             private Builder() {
             }
@@ -741,7 +769,7 @@ public final class KineticWeapon implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull Reach build() {
-                return new Reach(max, min);
+                return new Reach(max != null ? max : 3.0f, min != null ? min : 0.0f);
             }
         }
     }

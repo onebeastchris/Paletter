@@ -72,22 +72,25 @@ public final class NeighborChange implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.neighborDirections = neighborDirections;
+        if (!Objects.equals(neighborDirections, List.of(NeighborDirections.ALL))) {
+            builder.neighborDirections = neighborDirections;
+        }
         return builder;
     }
 
@@ -95,7 +98,7 @@ public final class NeighborChange implements BlockComponent {
      * Builds {@link NeighborChange}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<NeighborDirections> neighborDirections = List.of(NeighborDirections.ALL);
+        private @Nullable List<NeighborDirections> neighborDirections;
 
         private Builder() {
         }
@@ -138,7 +141,7 @@ public final class NeighborChange implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull NeighborChange build() {
-            return new NeighborChange(neighborDirections);
+            return new NeighborChange(neighborDirections != null ? neighborDirections : List.of(NeighborDirections.ALL));
         }
     }
 

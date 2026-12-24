@@ -32,7 +32,7 @@ public final class MaxStackSize implements ItemComponent {
 
     /**
      * How many of an item that can be stacked together. Add-on JSON {@code value}. Default: <code>1</code>. Range
-     * [1, 64] (Bedrock 26.60).
+     * [1, 64] (every bundled version).
      *
      * @return the value
      */
@@ -73,22 +73,25 @@ public final class MaxStackSize implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.value = value;
+        if (value != 1) {
+            builder.value = value;
+        }
         return builder;
     }
 
@@ -96,7 +99,7 @@ public final class MaxStackSize implements ItemComponent {
      * Builds {@link MaxStackSize}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer value = 1;
+        private @Nullable Integer value;
 
         private Builder() {
         }
@@ -120,7 +123,7 @@ public final class MaxStackSize implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull MaxStackSize build() {
-            return new MaxStackSize(value);
+            return new MaxStackSize(value != null ? value : 1);
         }
     }
 }

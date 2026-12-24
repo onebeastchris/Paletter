@@ -46,7 +46,7 @@ public final class ItemMenuCategory {
 
     /**
      * The creative group that this item belongs to. Group name is limited to 256 characters. Add-on JSON {@code
-     * group}. Optional (null: not set).
+     * group}. Left out: every bundled version sends the same as <code>""</code>.
      *
      * @return the value
      */
@@ -87,16 +87,17 @@ public final class ItemMenuCategory {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -104,7 +105,9 @@ public final class ItemMenuCategory {
         Builder builder = new Builder();
         builder.category = category;
         builder.group = group;
-        builder.hiddenInCommands = hiddenInCommands;
+        if (hiddenInCommands) {
+            builder.hiddenInCommands = hiddenInCommands;
+        }
         return builder;
     }
 
@@ -116,7 +119,7 @@ public final class ItemMenuCategory {
 
         private @Nullable String group;
 
-        private @Nullable Boolean hiddenInCommands = false;
+        private @Nullable Boolean hiddenInCommands;
 
         private Builder() {
         }
@@ -162,7 +165,7 @@ public final class ItemMenuCategory {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull ItemMenuCategory build() {
-            return new ItemMenuCategory(category, group, hiddenInCommands);
+            return new ItemMenuCategory(category, group, hiddenInCommands != null ? hiddenInCommands : false);
         }
     }
 }

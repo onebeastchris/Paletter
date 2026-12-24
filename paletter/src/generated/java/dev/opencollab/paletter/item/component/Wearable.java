@@ -52,7 +52,7 @@ public final class Wearable implements ItemComponent {
 
     /**
      * How much protection the wearable item provides. Default is set to 0. Add-on JSON {@code protection}. Default:
-     * <code>0</code>. At least 0 (Bedrock 26.60).
+     * <code>0</code>. At least 0 (every bundled version).
      *
      * @return the value
      */
@@ -107,24 +107,29 @@ public final class Wearable implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.hidesPlayerLocation = hidesPlayerLocation;
-        builder.protection = protection;
+        if (hidesPlayerLocation) {
+            builder.hidesPlayerLocation = hidesPlayerLocation;
+        }
+        if (protection != 0) {
+            builder.protection = protection;
+        }
         builder.slot = slot;
         return builder;
     }
@@ -133,9 +138,9 @@ public final class Wearable implements ItemComponent {
      * Builds {@link Wearable}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Boolean hidesPlayerLocation = false;
+        private @Nullable Boolean hidesPlayerLocation;
 
-        private @Nullable Integer protection = 0;
+        private @Nullable Integer protection;
 
         private @Nullable Slot slot;
 
@@ -187,7 +192,7 @@ public final class Wearable implements ItemComponent {
             if (slot == null) {
                 throw new IllegalStateException("Wearable.slot is required");
             }
-            return new Wearable(hidesPlayerLocation, protection, slot);
+            return new Wearable(hidesPlayerLocation != null ? hidesPlayerLocation : false, protection != null ? protection : 0, slot);
         }
     }
 

@@ -32,7 +32,7 @@ public final class Friction implements BlockComponent {
 
     /**
      * The number form of the component (add-on JSON {@code "minecraft:friction": <number>}). Required. Range [0,
-     * 0.9] (Bedrock 26.60).
+     * 0.9] (every bundled version).
      *
      * @return the value
      */
@@ -73,17 +73,18 @@ public final class Friction implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */

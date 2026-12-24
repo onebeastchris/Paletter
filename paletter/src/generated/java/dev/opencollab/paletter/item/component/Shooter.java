@@ -114,25 +114,34 @@ public final class Shooter implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.ammunition = ammunition;
-        builder.chargeOnDraw = chargeOnDraw;
-        builder.maxDrawDuration = maxDrawDuration;
-        builder.scalePowerByDrawDuration = scalePowerByDrawDuration;
+        if (!Objects.equals(ammunition, List.of())) {
+            builder.ammunition = ammunition;
+        }
+        if (chargeOnDraw) {
+            builder.chargeOnDraw = chargeOnDraw;
+        }
+        if (Float.compare(maxDrawDuration, 0.0f) != 0) {
+            builder.maxDrawDuration = maxDrawDuration;
+        }
+        if (scalePowerByDrawDuration) {
+            builder.scalePowerByDrawDuration = scalePowerByDrawDuration;
+        }
         return builder;
     }
 
@@ -140,13 +149,13 @@ public final class Shooter implements ItemComponent {
      * Builds {@link Shooter}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<Ammunition> ammunition = List.of();
+        private @Nullable List<Ammunition> ammunition;
 
-        private @Nullable Boolean chargeOnDraw = false;
+        private @Nullable Boolean chargeOnDraw;
 
-        private @Nullable Float maxDrawDuration = 0.0f;
+        private @Nullable Float maxDrawDuration;
 
-        private @Nullable Boolean scalePowerByDrawDuration = false;
+        private @Nullable Boolean scalePowerByDrawDuration;
 
         private Builder() {
         }
@@ -220,7 +229,7 @@ public final class Shooter implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull Shooter build() {
-            return new Shooter(ammunition, chargeOnDraw, maxDrawDuration, scalePowerByDrawDuration);
+            return new Shooter(ammunition != null ? ammunition : List.of(), chargeOnDraw != null ? chargeOnDraw : false, maxDrawDuration != null ? maxDrawDuration : 0.0f, scalePowerByDrawDuration != null ? scalePowerByDrawDuration : false);
         }
     }
 
@@ -310,26 +319,33 @@ public final class Shooter implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every optional field at its default; required fields must be set before
-         * {@code build()}.
+         * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+         * applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
             builder.item = item;
-            builder.searchInventory = searchInventory;
-            builder.useInCreative = useInCreative;
-            builder.useOffhand = useOffhand;
+            if (searchInventory) {
+                builder.searchInventory = searchInventory;
+            }
+            if (useInCreative) {
+                builder.useInCreative = useInCreative;
+            }
+            if (useOffhand) {
+                builder.useOffhand = useOffhand;
+            }
             return builder;
         }
 
@@ -339,11 +355,11 @@ public final class Shooter implements ItemComponent {
         public static final class Builder {
             private @Nullable String item;
 
-            private @Nullable Boolean searchInventory = false;
+            private @Nullable Boolean searchInventory;
 
-            private @Nullable Boolean useInCreative = false;
+            private @Nullable Boolean useInCreative;
 
-            private @Nullable Boolean useOffhand = false;
+            private @Nullable Boolean useOffhand;
 
             private Builder() {
             }
@@ -414,7 +430,7 @@ public final class Shooter implements ItemComponent {
                 if (item == null) {
                     throw new IllegalStateException("Shooter.Ammunition.item is required");
                 }
-                return new Ammunition(item, searchInventory, useInCreative, useOffhand);
+                return new Ammunition(item, searchInventory != null ? searchInventory : false, useInCreative != null ? useInCreative : false, useOffhand != null ? useOffhand : false);
             }
         }
     }

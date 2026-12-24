@@ -3,7 +3,6 @@
 // data/model/ATTRIBUTION.md.
 package dev.opencollab.paletter.item.component;
 
-import dev.opencollab.paletter.internal.component.Check;
 import java.util.Objects;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
@@ -23,45 +22,46 @@ public final class InteractButton implements ItemComponent {
      */
     public static final String NAME = "minecraft:interact_button";
 
-    private final @Nullable Boolean enabled;
+    private final boolean enabled;
 
-    private final @Nullable String text;
+    private final @NonNull String text;
 
-    private InteractButton(@Nullable Boolean enabled, @Nullable String text) {
-        Check.oneForm("InteractButton", "enabled", enabled != null, text != null);
-        Check.oneForm("InteractButton", "text", text != null, enabled != null);
+    private InteractButton(boolean enabled, @NonNull String text) {
+        Objects.requireNonNull(text, "InteractButton.text");
         this.enabled = enabled;
         this.text = text;
     }
 
     /**
-     * The boolean form: {@code true} shows the interact button with the default text. Optional (null: not set).
+     * The boolean form: {@code true} shows the interact button with the default text. Default: <code>true</code>.
+     * Sent beside the other fields as set.
      *
      * @return the value
      */
-    public @Nullable Boolean enabled() {
+    public boolean enabled() {
         return enabled;
     }
 
     /**
-     * The string form: the button text (a localization key or literal). Optional (null: not set).
+     * The string form: the button text (a localization key or literal). Default: <code>"action.interact.use"</code>.
+     * Sent beside the other fields as set.
      *
      * @return the value
      */
-    public @Nullable String text() {
+    public @NonNull String text() {
         return text;
     }
 
     @Override
     public boolean equals(Object o) {
         return this == o || o instanceof InteractButton other
-                && Objects.equals(enabled, other.enabled)
+                && enabled == other.enabled
                 && Objects.equals(text, other.text);
     }
 
     @Override
     public int hashCode() {
-        int h = Objects.hashCode(enabled);
+        int h = Boolean.hashCode(enabled);
         h = 31 * h + Objects.hashCode(text);
         return h;
     }
@@ -97,23 +97,28 @@ public final class InteractButton implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.enabled = enabled;
-        builder.text = text;
+        if (!enabled) {
+            builder.enabled = enabled;
+        }
+        if (!Objects.equals(text, "action.interact.use")) {
+            builder.text = text;
+        }
         return builder;
     }
 
@@ -134,7 +139,7 @@ public final class InteractButton implements ItemComponent {
          * @param enabled the value
          * @return this builder
          */
-        public @NonNull Builder enabled(@Nullable Boolean enabled) {
+        public @NonNull Builder enabled(boolean enabled) {
             this.enabled = enabled;
             return this;
         }
@@ -144,9 +149,10 @@ public final class InteractButton implements ItemComponent {
          *
          * @param text the value
          * @return this builder
+         * @throws NullPointerException if the value is null
          */
-        public @NonNull Builder text(@Nullable String text) {
-            this.text = text;
+        public @NonNull Builder text(@NonNull String text) {
+            this.text = Objects.requireNonNull(text, "InteractButton.text");
             return this;
         }
 
@@ -158,7 +164,7 @@ public final class InteractButton implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull InteractButton build() {
-            return new InteractButton(enabled, text);
+            return new InteractButton(enabled != null ? enabled : true, text != null ? text : "action.interact.use");
         }
     }
 }

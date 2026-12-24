@@ -32,7 +32,7 @@ public final class StorageWeightLimit implements ItemComponent {
 
     /**
      * The maximum allowed weight of the sum of all contained items. Maximum is 64. Default is 64. Value must be
-     * &lt;= 64. Add-on JSON {@code max_weight_limit}. Default: <code>64</code>. At most 64 (Bedrock 26.60).
+     * &lt;= 64. Add-on JSON {@code max_weight_limit}. Default: <code>64</code>. At most 64 (every bundled version).
      *
      * @return the value
      */
@@ -73,22 +73,25 @@ public final class StorageWeightLimit implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.maxWeightLimit = maxWeightLimit;
+        if (maxWeightLimit != 64) {
+            builder.maxWeightLimit = maxWeightLimit;
+        }
         return builder;
     }
 
@@ -96,7 +99,7 @@ public final class StorageWeightLimit implements ItemComponent {
      * Builds {@link StorageWeightLimit}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer maxWeightLimit = 64;
+        private @Nullable Integer maxWeightLimit;
 
         private Builder() {
         }
@@ -120,7 +123,7 @@ public final class StorageWeightLimit implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull StorageWeightLimit build() {
-            return new StorageWeightLimit(maxWeightLimit);
+            return new StorageWeightLimit(maxWeightLimit != null ? maxWeightLimit : 64);
         }
     }
 }

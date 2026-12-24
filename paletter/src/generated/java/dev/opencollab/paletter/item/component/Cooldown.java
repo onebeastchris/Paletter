@@ -100,17 +100,18 @@ public final class Cooldown implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -118,7 +119,9 @@ public final class Cooldown implements ItemComponent {
         Builder builder = new Builder();
         builder.category = category;
         builder.duration = duration;
-        builder.type = type;
+        if (!Objects.equals(type, Type.USE)) {
+            builder.type = type;
+        }
         return builder;
     }
 
@@ -130,7 +133,7 @@ public final class Cooldown implements ItemComponent {
 
         private @Nullable Float duration;
 
-        private @Nullable Type type = Type.USE;
+        private @Nullable Type type;
 
         private Builder() {
         }
@@ -184,7 +187,7 @@ public final class Cooldown implements ItemComponent {
             if (duration == null) {
                 throw new IllegalStateException("Cooldown.duration is required");
             }
-            return new Cooldown(category, duration, type);
+            return new Cooldown(category, duration, type != null ? type : Type.USE);
         }
     }
 

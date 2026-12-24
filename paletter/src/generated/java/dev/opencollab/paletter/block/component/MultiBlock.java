@@ -64,7 +64,7 @@ public final class MultiBlock implements BlockTrait {
 
     /**
      * Optional property to define number of block parts. Valid values are <code>2, 3, 4</code>. Add-on JSON {@code
-     * parts}. Default: <code>2</code>. Range [2, 4] (Bedrock 26.60). One of [2, 3, 4].
+     * parts}. Default: <code>2</code>. Range [2, 4] (every bundled version). One of [2, 3, 4].
      *
      * @return the value
      */
@@ -109,24 +109,27 @@ public final class MultiBlock implements BlockTrait {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
         builder.enabledStates = enabledStates;
-        builder.parts = parts;
+        if (parts != 2) {
+            builder.parts = parts;
+        }
         builder.direction = direction;
         return builder;
     }
@@ -137,7 +140,7 @@ public final class MultiBlock implements BlockTrait {
     public static final class Builder {
         private @Nullable List<EnabledStates> enabledStates;
 
-        private @Nullable Integer parts = 2;
+        private @Nullable Integer parts;
 
         private @Nullable MultiBlockDirection direction;
 
@@ -210,7 +213,7 @@ public final class MultiBlock implements BlockTrait {
             if (direction == null) {
                 throw new IllegalStateException("MultiBlock.direction is required");
             }
-            return new MultiBlock(enabledStates, parts, direction);
+            return new MultiBlock(enabledStates, parts != null ? parts : 2, direction);
         }
     }
 

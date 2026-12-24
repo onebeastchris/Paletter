@@ -73,22 +73,25 @@ public final class PlacementFilter implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.conditions = conditions;
+        if (!Objects.equals(conditions, List.of())) {
+            builder.conditions = conditions;
+        }
         return builder;
     }
 
@@ -96,7 +99,7 @@ public final class PlacementFilter implements BlockComponent {
      * Builds {@link PlacementFilter}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<Conditions> conditions = List.of();
+        private @Nullable List<Conditions> conditions;
 
         private Builder() {
         }
@@ -137,7 +140,7 @@ public final class PlacementFilter implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull PlacementFilter build() {
-            return new PlacementFilter(conditions);
+            return new PlacementFilter(conditions != null ? conditions : List.of());
         }
     }
 
@@ -163,7 +166,7 @@ public final class PlacementFilter implements BlockComponent {
         }
 
         /**
-         * Add-on JSON {@code name}. Optional (null: not set).
+         * Add-on JSON {@code name}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -182,7 +185,7 @@ public final class PlacementFilter implements BlockComponent {
         }
 
         /**
-         * Add-on JSON {@code tags}. Optional (null: not set).
+         * Add-on JSON {@code tags}. Left out: every bundled version sends nothing.
          *
          * @return the value
          */
@@ -232,23 +235,26 @@ public final class PlacementFilter implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
             builder.name = name;
-            builder.states = states;
+            if (!Objects.equals(states, Map.of())) {
+                builder.states = states;
+            }
             builder.tags = tags;
             return builder;
         }
@@ -259,7 +265,7 @@ public final class PlacementFilter implements BlockComponent {
         public static final class Builder {
             private @Nullable String name;
 
-            private @Nullable Map<String, Object> states = Map.of();
+            private @Nullable Map<String, Object> states;
 
             private @Nullable String tags;
 
@@ -308,7 +314,7 @@ public final class PlacementFilter implements BlockComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull BlockFilter build() {
-                return new BlockFilter(name, states, tags);
+                return new BlockFilter(name, states != null ? states : Map.of(), tags);
             }
         }
     }
@@ -371,23 +377,28 @@ public final class PlacementFilter implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.allowedFaces = allowedFaces;
-            builder.blockFilter = blockFilter;
+            if (!Objects.equals(allowedFaces, List.of(AllowedFaces.DOWN, AllowedFaces.UP, AllowedFaces.NORTH, AllowedFaces.SOUTH, AllowedFaces.WEST, AllowedFaces.EAST))) {
+                builder.allowedFaces = allowedFaces;
+            }
+            if (!Objects.equals(blockFilter, List.of())) {
+                builder.blockFilter = blockFilter;
+            }
             return builder;
         }
 
@@ -395,9 +406,9 @@ public final class PlacementFilter implements BlockComponent {
          * Builds {@link Conditions}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable List<AllowedFaces> allowedFaces = List.of(AllowedFaces.DOWN, AllowedFaces.UP, AllowedFaces.NORTH, AllowedFaces.SOUTH, AllowedFaces.WEST, AllowedFaces.EAST);
+            private @Nullable List<AllowedFaces> allowedFaces;
 
-            private @Nullable List<BlockFilter> blockFilter = List.of();
+            private @Nullable List<BlockFilter> blockFilter;
 
             private Builder() {
             }
@@ -468,7 +479,7 @@ public final class PlacementFilter implements BlockComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull Conditions build() {
-                return new Conditions(allowedFaces, blockFilter);
+                return new Conditions(allowedFaces != null ? allowedFaces : List.of(AllowedFaces.DOWN, AllowedFaces.UP, AllowedFaces.NORTH, AllowedFaces.SOUTH, AllowedFaces.WEST, AllowedFaces.EAST), blockFilter != null ? blockFilter : List.of());
             }
         }
     }

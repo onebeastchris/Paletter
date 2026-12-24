@@ -38,8 +38,8 @@ public final class SwingSounds implements ItemComponent {
     }
 
     /**
-     * Sound played when an attack hits and deals critical damage. Add-on JSON {@code attack_critical_hit}. Optional
-     * (null: not set).
+     * Sound played when an attack hits and deals critical damage. Add-on JSON {@code attack_critical_hit}. Left out:
+     * every bundled version sends nothing.
      *
      * @return the value
      */
@@ -48,7 +48,8 @@ public final class SwingSounds implements ItemComponent {
     }
 
     /**
-     * Sound played when an attack hits. Add-on JSON {@code attack_hit}. Optional (null: not set).
+     * Sound played when an attack hits. Add-on JSON {@code attack_hit}. Left out: every bundled version sends
+     * nothing.
      *
      * @return the value
      */
@@ -58,7 +59,7 @@ public final class SwingSounds implements ItemComponent {
 
     /**
      * Sound played when an attack misses or deals no damage due to invulnerability. Add-on JSON {@code attack_miss}.
-     * Optional (null: not set).
+     * Left out: every bundled version sends nothing.
      *
      * @return the value
      */
@@ -93,16 +94,17 @@ public final class SwingSounds implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */

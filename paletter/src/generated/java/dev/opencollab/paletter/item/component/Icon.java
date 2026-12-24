@@ -32,7 +32,6 @@ public final class Icon implements ItemComponent {
 
     private Icon(@Nullable Map<String, String> textures, @Nullable String texture) {
         textures = textures == null ? null : Check.copy(textures, "Icon.textures");
-        Check.oneForm("Icon", "texture", texture != null, textures != null && !textures.isEmpty());
         this.textures = textures;
         this.texture = texture;
     }
@@ -50,7 +49,8 @@ public final class Icon implements ItemComponent {
     }
 
     /**
-     * The string form: the icon's default texture (item_texture.json short name). Optional (null: not set).
+     * The string form: the icon's default texture (item_texture.json short name). Optional (null: the other fields
+     * decide what is sent). A value form of its own: set it or the other fields, not both.
      *
      * @return the value
      */
@@ -93,16 +93,17 @@ public final class Icon implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -151,9 +152,10 @@ public final class Icon implements ItemComponent {
          *
          * @return the value
          * @throws IllegalStateException if a required field is not set
-         * @throws IllegalArgumentException if a value is out of range
+         * @throws IllegalArgumentException if a value is out of range, or a value form is set with a field it excludes
          */
         public @NonNull Icon build() {
+            Check.oneForm("Icon", "texture", texture != null, (textures != null && !textures.isEmpty()));
             return new Icon(textures, texture);
         }
     }

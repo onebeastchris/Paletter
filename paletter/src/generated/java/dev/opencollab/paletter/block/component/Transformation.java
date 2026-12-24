@@ -133,26 +133,37 @@ public final class Transformation implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.rotation = rotation;
-        builder.rotationPivot = rotationPivot;
-        builder.scale = scale;
-        builder.scalePivot = scalePivot;
-        builder.translation = translation;
+        if (!Objects.equals(rotation, Vector3f.from(0.0f, 0.0f, 0.0f))) {
+            builder.rotation = rotation;
+        }
+        if (!Objects.equals(rotationPivot, Vector3f.from(0.0f, 0.0f, 0.0f))) {
+            builder.rotationPivot = rotationPivot;
+        }
+        if (!Objects.equals(scale, Vector3f.from(1.0f, 1.0f, 1.0f))) {
+            builder.scale = scale;
+        }
+        if (!Objects.equals(scalePivot, Vector3f.from(0.0f, 0.0f, 0.0f))) {
+            builder.scalePivot = scalePivot;
+        }
+        if (!Objects.equals(translation, Vector3f.from(0.0f, 0.0f, 0.0f))) {
+            builder.translation = translation;
+        }
         return builder;
     }
 
@@ -160,15 +171,15 @@ public final class Transformation implements BlockComponent {
      * Builds {@link Transformation}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Vector3f rotation = Vector3f.from(0.0f, 0.0f, 0.0f);
+        private @Nullable Vector3f rotation;
 
-        private @Nullable Vector3f rotationPivot = Vector3f.from(0.0f, 0.0f, 0.0f);
+        private @Nullable Vector3f rotationPivot;
 
-        private @Nullable Vector3f scale = Vector3f.from(1.0f, 1.0f, 1.0f);
+        private @Nullable Vector3f scale;
 
-        private @Nullable Vector3f scalePivot = Vector3f.from(0.0f, 0.0f, 0.0f);
+        private @Nullable Vector3f scalePivot;
 
-        private @Nullable Vector3f translation = Vector3f.from(0.0f, 0.0f, 0.0f);
+        private @Nullable Vector3f translation;
 
         private Builder() {
         }
@@ -301,7 +312,7 @@ public final class Transformation implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull Transformation build() {
-            return new Transformation(rotation, rotationPivot, scale, scalePivot, translation);
+            return new Transformation(rotation != null ? rotation : Vector3f.from(0.0f, 0.0f, 0.0f), rotationPivot != null ? rotationPivot : Vector3f.from(0.0f, 0.0f, 0.0f), scale != null ? scale : Vector3f.from(1.0f, 1.0f, 1.0f), scalePivot != null ? scalePivot : Vector3f.from(0.0f, 0.0f, 0.0f), translation != null ? translation : Vector3f.from(0.0f, 0.0f, 0.0f));
         }
     }
 }

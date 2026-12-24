@@ -62,7 +62,8 @@ public final class UseModifiers implements ItemComponent {
 
     /**
      * Multiplier applied to the player's movement speed while the item is in use. Value must be &lt;= 1. Add-on JSON
-     * {@code movement_modifier}. Optional (null: not set). Range [0, 1] (Bedrock 26.60).
+     * {@code movement_modifier}. Left out: every bundled version sends nothing. Range [0, 1] (every bundled
+     * version).
      *
      * @return the value
      */
@@ -73,7 +74,7 @@ public final class UseModifiers implements ItemComponent {
     /**
      * Sound played when the item starts being used. Accepts the name of any sound event defined in
      * <code>sound_definitions.json</code>, including the built-in vanilla sound events. Add-on JSON {@code
-     * start_sound}. Optional (null: not set).
+     * start_sound}. Left out: every bundled version sends nothing.
      *
      * @return the value
      */
@@ -96,7 +97,7 @@ public final class UseModifiers implements ItemComponent {
 
     /**
      * Time, in seconds, that the item takes to use. Add-on JSON {@code use_duration}. Default: <code>0</code>. At
-     * least 0 (Bedrock 26.60).
+     * least 0 (every bundled version).
      *
      * @return the value
      */
@@ -135,26 +136,33 @@ public final class UseModifiers implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.emitVibrations = emitVibrations;
+        if (!emitVibrations) {
+            builder.emitVibrations = emitVibrations;
+        }
         builder.movementModifier = movementModifier;
         builder.startSound = startSound;
-        builder.startUsing = startUsing;
-        builder.useDuration = useDuration;
+        if (!Objects.equals(startUsing, StartUsing.IF_FIRST)) {
+            builder.startUsing = startUsing;
+        }
+        if (Float.compare(useDuration, 0.0f) != 0) {
+            builder.useDuration = useDuration;
+        }
         return builder;
     }
 
@@ -162,15 +170,15 @@ public final class UseModifiers implements ItemComponent {
      * Builds {@link UseModifiers}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Boolean emitVibrations = true;
+        private @Nullable Boolean emitVibrations;
 
         private @Nullable Float movementModifier;
 
         private @Nullable String startSound;
 
-        private @Nullable StartUsing startUsing = StartUsing.IF_FIRST;
+        private @Nullable StartUsing startUsing;
 
-        private @Nullable Float useDuration = 0.0f;
+        private @Nullable Float useDuration;
 
         private Builder() {
         }
@@ -239,7 +247,7 @@ public final class UseModifiers implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull UseModifiers build() {
-            return new UseModifiers(emitVibrations, movementModifier, startSound, startUsing, useDuration);
+            return new UseModifiers(emitVibrations != null ? emitVibrations : true, movementModifier, startSound, startUsing != null ? startUsing : StartUsing.IF_FIRST, useDuration != null ? useDuration : 0.0f);
         }
     }
 

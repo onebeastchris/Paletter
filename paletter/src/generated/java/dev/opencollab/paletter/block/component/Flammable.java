@@ -56,7 +56,8 @@ public final class Flammable implements BlockComponent {
      * "destroy_chance_modifier" is 0). If the "catch_chance_modifier" is 0, and the block is directly ignited, the
      * fire will eventually burn out without destroying the block (or it will have a chance to be destroyed if
      * "destroy_chance_modifier" is greater than 0). The default value of 5 is the same as that of Planks. Add-on
-     * JSON {@code catch_chance_modifier}. Default: <code>5</code>. At least 0 (Bedrock 26.60).
+     * JSON {@code catch_chance_modifier}. Default: <code>5</code>. The {@code enabled} form does not set it. At
+     * least 0 (every bundled version).
      *
      * @return the value
      */
@@ -69,7 +70,8 @@ public final class Flammable implements BlockComponent {
      * than or equal to 0, with a higher number meaning more likely to be destroyed by fire. For a
      * "destroy_chance_modifier" of 0, the block will never be destroyed by fire, and the fire will burn forever if
      * the "catch_chance_modifier" is greater than 0. The default value of 20 is the same as that of Planks. Add-on
-     * JSON {@code destroy_chance_modifier}. Default: <code>20</code>. At least 0 (Bedrock 26.60).
+     * JSON {@code destroy_chance_modifier}. Default: <code>20</code>. The {@code enabled} form does not set it. At
+     * least 0 (every bundled version).
      *
      * @return the value
      */
@@ -81,7 +83,7 @@ public final class Flammable implements BlockComponent {
      * Whether the block can be ignited by adjacent lava. Defaults to false for backwards compatibility; set to true
      * to allow lava to set the block on fire the way it does Planks and other vanilla flammable blocks. This item
      * requires a format version of at least 1.26.30. Add-on JSON {@code lava_flammable}. Default:
-     * <code>"never"</code>.
+     * <code>"never"</code>. The {@code enabled} form does not set it.
      *
      * @return the value
      */
@@ -91,8 +93,8 @@ public final class Flammable implements BlockComponent {
     }
 
     /**
-     * The boolean form of the component (add-on JSON {@code "minecraft:flammable": <boolean>}). Optional (null: not
-     * set).
+     * The boolean form of the component (add-on JSON {@code "minecraft:flammable": <boolean>}). Optional (null: the
+     * other fields decide what is sent). A value form of its own: set it or the other fields, not both.
      *
      * @return the value
      */
@@ -139,24 +141,31 @@ public final class Flammable implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.catchChanceModifier = catchChanceModifier;
-        builder.destroyChanceModifier = destroyChanceModifier;
-        builder.lavaFlammable = lavaFlammable;
+        if (catchChanceModifier != 5) {
+            builder.catchChanceModifier = catchChanceModifier;
+        }
+        if (destroyChanceModifier != 20) {
+            builder.destroyChanceModifier = destroyChanceModifier;
+        }
+        if (!Objects.equals(lavaFlammable, LavaFlammable.NEVER)) {
+            builder.lavaFlammable = lavaFlammable;
+        }
         builder.enabled = enabled;
         return builder;
     }
@@ -165,11 +174,11 @@ public final class Flammable implements BlockComponent {
      * Builds {@link Flammable}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer catchChanceModifier = 5;
+        private @Nullable Integer catchChanceModifier;
 
-        private @Nullable Integer destroyChanceModifier = 20;
+        private @Nullable Integer destroyChanceModifier;
 
-        private @Nullable LavaFlammable lavaFlammable = LavaFlammable.NEVER;
+        private @Nullable LavaFlammable lavaFlammable;
 
         private @Nullable Boolean enabled;
 
@@ -226,10 +235,11 @@ public final class Flammable implements BlockComponent {
          *
          * @return the value
          * @throws IllegalStateException if a required field is not set
-         * @throws IllegalArgumentException if a value is out of range
+         * @throws IllegalArgumentException if a value is out of range, or a value form is set with a field it excludes
          */
         public @NonNull Flammable build() {
-            return new Flammable(catchChanceModifier, destroyChanceModifier, lavaFlammable, enabled);
+            Check.oneForm("Flammable", "enabled", enabled != null, catchChanceModifier != null || destroyChanceModifier != null || lavaFlammable != null);
+            return new Flammable(catchChanceModifier != null ? catchChanceModifier : 5, destroyChanceModifier != null ? destroyChanceModifier : 20, lavaFlammable != null ? lavaFlammable : LavaFlammable.NEVER, enabled);
         }
     }
 

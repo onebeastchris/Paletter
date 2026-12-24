@@ -50,7 +50,7 @@ public final class Durability implements ItemComponent {
 
     /**
      * Max durability is the amount of damage that this item can take before breaking. This is a required parameter
-     * and has a minimum of 0. Add-on JSON {@code max_durability}. Required. At least 0 (Bedrock 26.60).
+     * and has a minimum of 0. Add-on JSON {@code max_durability}. Required. At least 0 (every bundled version).
      *
      * @return the value
      */
@@ -93,23 +93,26 @@ public final class Durability implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.damageChance = damageChance;
+        if (!Objects.equals(damageChance, DamageChance.builder().max(100).min(100).build())) {
+            builder.damageChance = damageChance;
+        }
         builder.maxDurability = maxDurability;
         return builder;
     }
@@ -118,7 +121,7 @@ public final class Durability implements ItemComponent {
      * Builds {@link Durability}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable DamageChance damageChance = DamageChance.builder().max(100).min(100).build();
+        private @Nullable DamageChance damageChance;
 
         private @Nullable Integer maxDurability;
 
@@ -159,7 +162,7 @@ public final class Durability implements ItemComponent {
             if (maxDurability == null) {
                 throw new IllegalStateException("Durability.maxDurability is required");
             }
-            return new Durability(damageChance, maxDurability);
+            return new Durability(damageChance != null ? damageChance : DamageChance.builder().max(100).min(100).build(), maxDurability);
         }
     }
 
@@ -221,23 +224,28 @@ public final class Durability implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.max = max;
-            builder.min = min;
+            if (max != 100) {
+                builder.max = max;
+            }
+            if (min != 100) {
+                builder.min = min;
+            }
             return builder;
         }
 
@@ -245,9 +253,9 @@ public final class Durability implements ItemComponent {
          * Builds {@link DamageChance}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Integer max = 100;
+            private @Nullable Integer max;
 
-            private @Nullable Integer min = 100;
+            private @Nullable Integer min;
 
             private Builder() {
             }
@@ -282,7 +290,7 @@ public final class Durability implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull DamageChance build() {
-                return new DamageChance(max, min);
+                return new DamageChance(max != null ? max : 100, min != null ? min : 100);
             }
         }
     }

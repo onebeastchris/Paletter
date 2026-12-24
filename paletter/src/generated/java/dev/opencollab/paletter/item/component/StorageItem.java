@@ -79,7 +79,7 @@ public final class StorageItem implements ItemComponent {
 
     /**
      * The maximum allowed weight of the sum of all contained items. Maximum is 64. Default is 64. Value must be
-     * &lt;= 64. Add-on JSON {@code max_slots}. Default: <code>64</code>. At most 64 (Bedrock 26.60).
+     * &lt;= 64. Add-on JSON {@code max_slots}. Default: <code>64</code>. At most 64 (every bundled version).
      *
      * @return the value
      */
@@ -116,25 +116,34 @@ public final class StorageItem implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.allowNestedStorageItems = allowNestedStorageItems;
-        builder.allowedItems = allowedItems;
-        builder.bannedItems = bannedItems;
-        builder.maxSlots = maxSlots;
+        if (!allowNestedStorageItems) {
+            builder.allowNestedStorageItems = allowNestedStorageItems;
+        }
+        if (!Objects.equals(allowedItems, List.of())) {
+            builder.allowedItems = allowedItems;
+        }
+        if (!Objects.equals(bannedItems, List.of())) {
+            builder.bannedItems = bannedItems;
+        }
+        if (maxSlots != 64) {
+            builder.maxSlots = maxSlots;
+        }
         return builder;
     }
 
@@ -142,13 +151,13 @@ public final class StorageItem implements ItemComponent {
      * Builds {@link StorageItem}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Boolean allowNestedStorageItems = true;
+        private @Nullable Boolean allowNestedStorageItems;
 
-        private @Nullable List<String> allowedItems = List.of();
+        private @Nullable List<String> allowedItems;
 
-        private @Nullable List<String> bannedItems = List.of();
+        private @Nullable List<String> bannedItems;
 
-        private @Nullable Integer maxSlots = 64;
+        private @Nullable Integer maxSlots;
 
         private Builder() {
         }
@@ -273,7 +282,7 @@ public final class StorageItem implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull StorageItem build() {
-            return new StorageItem(allowNestedStorageItems, allowedItems, bannedItems, maxSlots);
+            return new StorageItem(allowNestedStorageItems != null ? allowNestedStorageItems : true, allowedItems != null ? allowedItems : List.of(), bannedItems != null ? bannedItems : List.of(), maxSlots != null ? maxSlots : 64);
         }
     }
 }

@@ -40,7 +40,7 @@ public final class DestructibleByExplosion implements BlockComponent {
      * Sets the explosion resistance for the block. Greater values result in greater resistance to explosions. The
      * scale will be different for different explosion power levels. A value of 0 means it will easily explode;
      * larger numbers increase level of resistance. Add-on JSON {@code explosion_resistance}. Default:
-     * <code>0</code>. At least 0 (Bedrock 26.60).
+     * <code>0</code>. The {@code enabled} form does not set it. At least 0 (every bundled version).
      *
      * @return the value
      */
@@ -50,7 +50,8 @@ public final class DestructibleByExplosion implements BlockComponent {
 
     /**
      * The boolean form of the component (add-on JSON {@code "minecraft:destructible_by_explosion": <boolean>}).
-     * Optional (null: not set).
+     * Optional (null: the other fields decide what is sent). A value form of its own: set it or the other fields,
+     * not both.
      *
      * @return the value
      */
@@ -93,22 +94,25 @@ public final class DestructibleByExplosion implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.explosionResistance = explosionResistance;
+        if (Float.compare(explosionResistance, 0.0f) != 0) {
+            builder.explosionResistance = explosionResistance;
+        }
         builder.enabled = enabled;
         return builder;
     }
@@ -117,7 +121,7 @@ public final class DestructibleByExplosion implements BlockComponent {
      * Builds {@link DestructibleByExplosion}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Float explosionResistance = 0.0f;
+        private @Nullable Float explosionResistance;
 
         private @Nullable Boolean enabled;
 
@@ -151,10 +155,11 @@ public final class DestructibleByExplosion implements BlockComponent {
          *
          * @return the value
          * @throws IllegalStateException if a required field is not set
-         * @throws IllegalArgumentException if a value is out of range
+         * @throws IllegalArgumentException if a value is out of range, or a value form is set with a field it excludes
          */
         public @NonNull DestructibleByExplosion build() {
-            return new DestructibleByExplosion(explosionResistance, enabled);
+            Check.oneForm("DestructibleByExplosion", "enabled", enabled != null, explosionResistance != null);
+            return new DestructibleByExplosion(explosionResistance != null ? explosionResistance : 0.0f, enabled);
         }
     }
 }

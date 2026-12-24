@@ -100,24 +100,29 @@ public final class BlockEntity implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
         builder.container = container;
-        builder.dynamicProperties = dynamicProperties;
-        builder.entityStorage = entityStorage;
+        if (dynamicProperties) {
+            builder.dynamicProperties = dynamicProperties;
+        }
+        if (entityStorage) {
+            builder.entityStorage = entityStorage;
+        }
         return builder;
     }
 
@@ -127,9 +132,9 @@ public final class BlockEntity implements BlockComponent {
     public static final class Builder {
         private @Nullable Container container;
 
-        private @Nullable Boolean dynamicProperties = false;
+        private @Nullable Boolean dynamicProperties;
 
-        private @Nullable Boolean entityStorage = false;
+        private @Nullable Boolean entityStorage;
 
         private Builder() {
         }
@@ -175,7 +180,7 @@ public final class BlockEntity implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull BlockEntity build() {
-            return new BlockEntity(container, dynamicProperties, entityStorage);
+            return new BlockEntity(container, dynamicProperties != null ? dynamicProperties : false, entityStorage != null ? entityStorage : false);
         }
     }
 
@@ -211,7 +216,7 @@ public final class BlockEntity implements BlockComponent {
 
         /**
          * Sets the number of slots in the container. Value must be &gt;= 1. Value must be &lt;= 54. Add-on JSON {@code
-         * slot_count}. Required. Range [1, 54] (Bedrock 26.60).
+         * slot_count}. Required. Range [1, 54] (Bedrock 26.60, 26.50, 26.70).
          *
          * @return the value
          */
@@ -222,7 +227,7 @@ public final class BlockEntity implements BlockComponent {
         /**
          * Optional container title, stored as a language file key or raw text. Must be nonempty and at most 256
          * characters. Value must have at least 1 items. Value must have at most 256 items. Add-on JSON {@code title}.
-         * Optional (null: not set).
+         * Left out: Bedrock 26.60, 26.70 send nothing.
          *
          * @return the value
          */
@@ -252,23 +257,26 @@ public final class BlockEntity implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every optional field at its default; required fields must be set before
-         * {@code build()}.
+         * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+         * applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.showUiOnInteraction = showUiOnInteraction;
+            if (!showUiOnInteraction) {
+                builder.showUiOnInteraction = showUiOnInteraction;
+            }
             builder.slotCount = slotCount;
             builder.title = title;
             return builder;
@@ -278,7 +286,7 @@ public final class BlockEntity implements BlockComponent {
          * Builds {@link Container}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Boolean showUiOnInteraction = true;
+            private @Nullable Boolean showUiOnInteraction;
 
             private @Nullable Integer slotCount;
 
@@ -331,7 +339,7 @@ public final class BlockEntity implements BlockComponent {
                 if (slotCount == null) {
                     throw new IllegalStateException("BlockEntity.Container.slotCount is required");
                 }
-                return new Container(showUiOnInteraction, slotCount, title);
+                return new Container(showUiOnInteraction != null ? showUiOnInteraction : true, slotCount, title);
             }
         }
     }

@@ -31,10 +31,9 @@ public final class SelectionBox implements BlockComponent {
 
     private final @NonNull Vector3f size;
 
-    private final @Nullable Boolean enabled;
+    private final boolean enabled;
 
-    private SelectionBox(@NonNull Vector3f origin, @NonNull Vector3f size,
-            @Nullable Boolean enabled) {
+    private SelectionBox(@NonNull Vector3f origin, @NonNull Vector3f size, boolean enabled) {
         Objects.requireNonNull(origin, "SelectionBox.origin");
         Objects.requireNonNull(size, "SelectionBox.size");
         this.origin = origin;
@@ -63,12 +62,12 @@ public final class SelectionBox implements BlockComponent {
     }
 
     /**
-     * The boolean form of the component (add-on JSON {@code "minecraft:selection_box": <boolean>}). Optional (null:
-     * not set).
+     * The boolean form of the component (add-on JSON {@code "minecraft:selection_box": <boolean>}). Default:
+     * <code>true</code>. Sent beside the other fields as set.
      *
      * @return the value
      */
-    public @Nullable Boolean enabled() {
+    public boolean enabled() {
         return enabled;
     }
 
@@ -77,14 +76,14 @@ public final class SelectionBox implements BlockComponent {
         return this == o || o instanceof SelectionBox other
                 && Objects.equals(origin, other.origin)
                 && Objects.equals(size, other.size)
-                && Objects.equals(enabled, other.enabled);
+                && enabled == other.enabled;
     }
 
     @Override
     public int hashCode() {
         int h = Objects.hashCode(origin);
         h = 31 * h + Objects.hashCode(size);
-        h = 31 * h + Objects.hashCode(enabled);
+        h = 31 * h + Boolean.hashCode(enabled);
         return h;
     }
 
@@ -109,24 +108,31 @@ public final class SelectionBox implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.origin = origin;
-        builder.size = size;
-        builder.enabled = enabled;
+        if (!Objects.equals(origin, Vector3f.from(-8.0f, 0.0f, -8.0f))) {
+            builder.origin = origin;
+        }
+        if (!Objects.equals(size, Vector3f.from(16.0f, 16.0f, 16.0f))) {
+            builder.size = size;
+        }
+        if (!enabled) {
+            builder.enabled = enabled;
+        }
         return builder;
     }
 
@@ -134,9 +140,9 @@ public final class SelectionBox implements BlockComponent {
      * Builds {@link SelectionBox}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Vector3f origin = Vector3f.from(-8.0f, 0.0f, -8.0f);
+        private @Nullable Vector3f origin;
 
-        private @Nullable Vector3f size = Vector3f.from(16.0f, 16.0f, 16.0f);
+        private @Nullable Vector3f size;
 
         private @Nullable Boolean enabled;
 
@@ -197,7 +203,7 @@ public final class SelectionBox implements BlockComponent {
          * @param enabled the value
          * @return this builder
          */
-        public @NonNull Builder enabled(@Nullable Boolean enabled) {
+        public @NonNull Builder enabled(boolean enabled) {
             this.enabled = enabled;
             return this;
         }
@@ -210,7 +216,7 @@ public final class SelectionBox implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull SelectionBox build() {
-            return new SelectionBox(origin, size, enabled);
+            return new SelectionBox(origin != null ? origin : Vector3f.from(-8.0f, 0.0f, -8.0f), size != null ? size : Vector3f.from(16.0f, 16.0f, 16.0f), enabled != null ? enabled : true);
         }
     }
 }

@@ -40,7 +40,8 @@ public final class RedstoneConsumer implements BlockComponent {
     /**
      * Optional minimum value for incoming signal strength. If signal strength is greater than or equal to this value
      * then the 'onRedstoneUpdate' event is sent to Scripts. Defaults to 0 meaning event is always emitted. Value
-     * must be &lt;= 15. Add-on JSON {@code min_power}. Default: <code>0</code>. Range [0, 15] (Bedrock 26.60).
+     * must be &lt;= 15. Add-on JSON {@code min_power}. Default: <code>0</code>. Range [0, 15] (every bundled
+     * version).
      *
      * @return the value
      */
@@ -83,23 +84,28 @@ public final class RedstoneConsumer implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.minPower = minPower;
-        builder.propagatesPower = propagatesPower;
+        if (minPower != 0) {
+            builder.minPower = minPower;
+        }
+        if (propagatesPower) {
+            builder.propagatesPower = propagatesPower;
+        }
         return builder;
     }
 
@@ -107,9 +113,9 @@ public final class RedstoneConsumer implements BlockComponent {
      * Builds {@link RedstoneConsumer}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer minPower = 0;
+        private @Nullable Integer minPower;
 
-        private @Nullable Boolean propagatesPower = false;
+        private @Nullable Boolean propagatesPower;
 
         private Builder() {
         }
@@ -144,7 +150,7 @@ public final class RedstoneConsumer implements BlockComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull RedstoneConsumer build() {
-            return new RedstoneConsumer(minPower, propagatesPower);
+            return new RedstoneConsumer(minPower != null ? minPower : 0, propagatesPower != null ? propagatesPower : false);
         }
     }
 }

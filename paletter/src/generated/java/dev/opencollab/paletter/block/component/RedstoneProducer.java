@@ -59,7 +59,7 @@ public final class RedstoneProducer implements BlockComponent {
     /**
      * The strength of the redstone signal produced by this block. Valid values are from 0 to 15, where 0 means no
      * signal and 15 is the maximum signal strength. Value must be &lt;= 15. Add-on JSON {@code power}. Required.
-     * Range [0, 15] (Bedrock 26.60).
+     * Range [0, 15] (every bundled version).
      *
      * @return the value
      */
@@ -70,7 +70,7 @@ public final class RedstoneProducer implements BlockComponent {
     /**
      * The block touching this face will become strongly powered with the signal level strength of 'power'. Strongly
      * powered blocks will power adjacent blocks. By default, the block will not strongly power any face. Add-on JSON
-     * {@code strongly_powered_face}. Optional (null: not set).
+     * {@code strongly_powered_face}. Left out: every bundled version sends nothing.
      *
      * @return the value
      */
@@ -128,26 +128,31 @@ public final class RedstoneProducer implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.connectedFaces = connectedFaces;
+        if (!Objects.equals(connectedFaces, List.of(ConnectedFaces.DOWN, ConnectedFaces.UP, ConnectedFaces.NORTH, ConnectedFaces.SOUTH, ConnectedFaces.WEST, ConnectedFaces.EAST))) {
+            builder.connectedFaces = connectedFaces;
+        }
         builder.power = power;
         builder.stronglyPoweredFace = stronglyPoweredFace;
-        builder.transformRelative = transformRelative;
+        if (!transformRelative) {
+            builder.transformRelative = transformRelative;
+        }
         return builder;
     }
 
@@ -155,13 +160,13 @@ public final class RedstoneProducer implements BlockComponent {
      * Builds {@link RedstoneProducer}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<ConnectedFaces> connectedFaces = List.of(ConnectedFaces.DOWN, ConnectedFaces.UP, ConnectedFaces.NORTH, ConnectedFaces.SOUTH, ConnectedFaces.WEST, ConnectedFaces.EAST);
+        private @Nullable List<ConnectedFaces> connectedFaces;
 
         private @Nullable Integer power;
 
         private @Nullable StronglyPoweredFace stronglyPoweredFace;
 
-        private @Nullable Boolean transformRelative = true;
+        private @Nullable Boolean transformRelative;
 
         private Builder() {
         }
@@ -240,7 +245,7 @@ public final class RedstoneProducer implements BlockComponent {
             if (power == null) {
                 throw new IllegalStateException("RedstoneProducer.power is required");
             }
-            return new RedstoneProducer(connectedFaces, power, stronglyPoweredFace, transformRelative);
+            return new RedstoneProducer(connectedFaces != null ? connectedFaces : List.of(ConnectedFaces.DOWN, ConnectedFaces.UP, ConnectedFaces.NORTH, ConnectedFaces.SOUTH, ConnectedFaces.WEST, ConnectedFaces.EAST), power, stronglyPoweredFace, transformRelative != null ? transformRelative : true);
         }
     }
 

@@ -33,7 +33,7 @@ public final class Compostable implements ItemComponent {
     /**
      * The chance of this item to create a layer upon composting with the composter. Valid value range is 1 - 100
      * inclusive Value must be &gt;= 1. Value must be &lt;= 100. Add-on JSON {@code composting_chance}. Required.
-     * Range [1, 100] (Bedrock 26.60).
+     * Range [1, 100] (every bundled version).
      *
      * @return the value
      */
@@ -74,17 +74,18 @@ public final class Compostable implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */

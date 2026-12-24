@@ -58,7 +58,7 @@ public final class PlacementDirection implements BlockTrait {
      * The y rotation offset to apply to the block. Must be [0.0, 90.0, 180.0, 270.0]. Default is 0, meaning if the
      * player is facing north, the "minecraft:cardinal_direction" and/or minecraft:facing_direction state will be
      * north. Add-on JSON {@code y_rotation_offset}. Default: <code>0.0</code>. The docs give no default; this is
-     * what BDS sends when the field is omitted. Range [0, 360] (Bedrock 26.60).
+     * what BDS sends when the field is omitted. Range [0, 360] (every bundled version).
      *
      * @return the value
      */
@@ -104,24 +104,27 @@ public final class PlacementDirection implements BlockTrait {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
         builder.enabledStates = enabledStates;
-        builder.yRotationOffset = yRotationOffset;
+        if (Float.compare(yRotationOffset, 0.0f) != 0) {
+            builder.yRotationOffset = yRotationOffset;
+        }
         builder.blocksToCornerWith = blocksToCornerWith;
         return builder;
     }
@@ -132,7 +135,7 @@ public final class PlacementDirection implements BlockTrait {
     public static final class Builder {
         private @Nullable List<EnabledStates> enabledStates;
 
-        private @Nullable Float yRotationOffset = 0.0f;
+        private @Nullable Float yRotationOffset;
 
         private @Nullable List<BlocksToCornerWith> blocksToCornerWith;
 
@@ -219,7 +222,7 @@ public final class PlacementDirection implements BlockTrait {
             if (enabledStates == null) {
                 throw new IllegalStateException("PlacementDirection.enabledStates is required");
             }
-            return new PlacementDirection(enabledStates, yRotationOffset, blocksToCornerWith);
+            return new PlacementDirection(enabledStates, yRotationOffset != null ? yRotationOffset : 0.0f, blocksToCornerWith);
         }
     }
 
@@ -295,24 +298,29 @@ public final class PlacementDirection implements BlockTrait {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
             builder.tags = tags;
-            builder.name = name;
-            builder.states = states;
+            if (!Objects.equals(name, "")) {
+                builder.name = name;
+            }
+            if (!Objects.equals(states, Map.of())) {
+                builder.states = states;
+            }
             return builder;
         }
 
@@ -322,9 +330,9 @@ public final class PlacementDirection implements BlockTrait {
         public static final class Builder {
             private @Nullable String tags;
 
-            private @Nullable String name = "";
+            private @Nullable String name;
 
-            private @Nullable Map<String, Integer> states = Map.of();
+            private @Nullable Map<String, Integer> states;
 
             private Builder() {
             }
@@ -372,7 +380,7 @@ public final class PlacementDirection implements BlockTrait {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull BlocksToCornerWith build() {
-                return new BlocksToCornerWith(tags, name, states);
+                return new BlocksToCornerWith(tags, name != null ? name : "", states != null ? states : Map.of());
             }
         }
     }

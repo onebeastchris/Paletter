@@ -70,22 +70,25 @@ public final class Repairable implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.repairItems = repairItems;
+        if (!Objects.equals(repairItems, List.of())) {
+            builder.repairItems = repairItems;
+        }
         return builder;
     }
 
@@ -93,7 +96,7 @@ public final class Repairable implements ItemComponent {
      * Builds {@link Repairable}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable List<RepairItems> repairItems = List.of();
+        private @Nullable List<RepairItems> repairItems;
 
         private Builder() {
         }
@@ -135,7 +138,7 @@ public final class Repairable implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull Repairable build() {
-            return new Repairable(repairItems);
+            return new Repairable(repairItems != null ? repairItems : List.of());
         }
     }
 
@@ -193,17 +196,18 @@ public final class Repairable implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every optional field at its default; required fields must be set before
-         * {@code build()}.
+         * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+         * applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */

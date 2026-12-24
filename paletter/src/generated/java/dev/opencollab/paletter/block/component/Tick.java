@@ -88,24 +88,27 @@ public final class Tick implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
         builder.intervalRange = intervalRange;
-        builder.looping = looping;
+        if (!looping) {
+            builder.looping = looping;
+        }
         return builder;
     }
 
@@ -115,7 +118,7 @@ public final class Tick implements BlockComponent {
     public static final class Builder {
         private @Nullable List<Float> intervalRange;
 
-        private @Nullable Boolean looping = true;
+        private @Nullable Boolean looping;
 
         private Builder() {
         }
@@ -170,7 +173,7 @@ public final class Tick implements BlockComponent {
             if (intervalRange == null) {
                 throw new IllegalStateException("Tick.intervalRange is required");
             }
-            return new Tick(intervalRange, looping);
+            return new Tick(intervalRange, looping != null ? looping : true);
         }
     }
 }

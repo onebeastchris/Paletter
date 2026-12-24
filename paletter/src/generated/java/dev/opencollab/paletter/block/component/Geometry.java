@@ -71,7 +71,7 @@ public final class Geometry implements BlockComponent {
      * requires a format version of at least 1.19.80. Added to the geometry component in 1.19.80 as a replacement for
      * the previous part_visibility component. As of 1.20.10, bone visibility values support Molang expressions,
      * restoring functionality closer to the original experimental part_visibility component. Add-on JSON {@code
-     * bone_visibility}. Optional (null: not set). Empty while {@code identifier} is {@code
+     * bone_visibility}. Left out: every bundled version sends nothing. Empty while {@code identifier} is {@code
      * minecraft:geometry.full_block} (Bedrock 26.60).
      *
      * @return the value
@@ -87,7 +87,7 @@ public final class Geometry implements BlockComponent {
      * reducing the number of faces that need to be rendered. This identifier must match an existing culling
      * definition in any of the currently loaded resource packs. This item requires a format version of at least
      * 1.20.60. Data-driven culling rules are referenced by this identifier and were added in 1.20.60. Add-on JSON
-     * {@code culling}. Optional (null: not set).
+     * {@code culling}. Left out: every bundled version sends the same as <code>""</code>.
      *
      * @return the value
      */
@@ -214,17 +214,18 @@ public final class Geometry implements BlockComponent {
     }
 
     /**
-     * Creates a builder with every optional field at its default; required fields must be set before
-     * {@code build()}.
+     * Creates a builder with every field unset: the required fields must be set before {@code build()}, which
+     * applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
@@ -232,8 +233,12 @@ public final class Geometry implements BlockComponent {
         Builder builder = new Builder();
         builder.boneVisibility = boneVisibility;
         builder.culling = culling;
-        builder.cullingLayer = cullingLayer;
-        builder.cullingShape = cullingShape;
+        if (!Objects.equals(cullingLayer, "minecraft:culling_layer.undefined")) {
+            builder.cullingLayer = cullingLayer;
+        }
+        if (!Objects.equals(cullingShape, "minecraft:empty")) {
+            builder.cullingShape = cullingShape;
+        }
         builder.identifier = identifier;
         builder.nWayVisualRotation = nWayVisualRotation;
         builder.uvLock = uvLock;
@@ -248,9 +253,9 @@ public final class Geometry implements BlockComponent {
 
         private @Nullable String culling;
 
-        private @Nullable String cullingLayer = "minecraft:culling_layer.undefined";
+        private @Nullable String cullingLayer;
 
-        private @Nullable String cullingShape = "minecraft:empty";
+        private @Nullable String cullingShape;
 
         private @Nullable String identifier;
 
@@ -379,7 +384,7 @@ public final class Geometry implements BlockComponent {
             if (identifier == null) {
                 throw new IllegalStateException("Geometry.identifier is required");
             }
-            return new Geometry(boneVisibility, culling, cullingLayer, cullingShape, identifier, nWayVisualRotation, uvLock);
+            return new Geometry(boneVisibility, culling, cullingLayer != null ? cullingLayer : "minecraft:culling_layer.undefined", cullingShape != null ? cullingShape : "minecraft:empty", identifier, nWayVisualRotation, uvLock);
         }
     }
 
@@ -404,9 +409,9 @@ public final class Geometry implements BlockComponent {
         }
 
         /**
-         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code x}. Optional
-         * (null: not set). The docs give the default <code>""</code>, which is not filled in: the field stays unset (see
-         * api.json noDefaults).
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code x}. Left out:
+         * Bedrock 26.60 sends the same as <code>""</code>. The docs give the default <code>""</code>, which is not
+         * filled in: the field stays unset (see api.json noDefaults).
          *
          * @return the value
          */
@@ -415,9 +420,9 @@ public final class Geometry implements BlockComponent {
         }
 
         /**
-         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code y}. Optional
-         * (null: not set). The docs give the default <code>""</code>, which is not filled in: the field stays unset (see
-         * api.json noDefaults).
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code y}. Left out:
+         * Bedrock 26.60 sends the same as <code>""</code>. The docs give the default <code>""</code>, which is not
+         * filled in: the field stays unset (see api.json noDefaults).
          *
          * @return the value
          */
@@ -426,9 +431,9 @@ public final class Geometry implements BlockComponent {
         }
 
         /**
-         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code z}. Optional
-         * (null: not set). The docs give the default <code>""</code>, which is not filled in: the field stays unset (see
-         * api.json noDefaults).
+         * (bds-schema 26.70) BDS accepts this key; the creator docs do not list it. Add-on JSON {@code z}. Left out:
+         * Bedrock 26.60 sends the same as <code>""</code>. The docs give the default <code>""</code>, which is not
+         * filled in: the field stays unset (see api.json noDefaults).
          *
          * @return the value
          */
@@ -458,16 +463,17 @@ public final class Geometry implements BlockComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */

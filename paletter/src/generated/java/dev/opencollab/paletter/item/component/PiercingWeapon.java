@@ -97,24 +97,29 @@ public final class PiercingWeapon implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
         builder.creativeReach = creativeReach;
-        builder.hitboxMargin = hitboxMargin;
-        builder.reach = reach;
+        if (Float.compare(hitboxMargin, 0.0f) != 0) {
+            builder.hitboxMargin = hitboxMargin;
+        }
+        if (!Objects.equals(reach, Reach.builder().max(3.0f).min(0.0f).build())) {
+            builder.reach = reach;
+        }
         return builder;
     }
 
@@ -124,9 +129,9 @@ public final class PiercingWeapon implements ItemComponent {
     public static final class Builder {
         private @Nullable CreativeReach creativeReach;
 
-        private @Nullable Float hitboxMargin = 0.0f;
+        private @Nullable Float hitboxMargin;
 
-        private @Nullable Reach reach = Reach.builder().max(3.0f).min(0.0f).build();
+        private @Nullable Reach reach;
 
         private Builder() {
         }
@@ -173,7 +178,7 @@ public final class PiercingWeapon implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull PiercingWeapon build() {
-            return new PiercingWeapon(creativeReach, hitboxMargin, reach);
+            return new PiercingWeapon(creativeReach, hitboxMargin != null ? hitboxMargin : 0.0f, reach != null ? reach : Reach.builder().max(3.0f).min(0.0f).build());
         }
     }
 
@@ -229,23 +234,28 @@ public final class PiercingWeapon implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.max = max;
-            builder.min = min;
+            if (Float.compare(max, 0.0f) != 0) {
+                builder.max = max;
+            }
+            if (Float.compare(min, 0.0f) != 0) {
+                builder.min = min;
+            }
             return builder;
         }
 
@@ -253,9 +263,9 @@ public final class PiercingWeapon implements ItemComponent {
          * Builds {@link CreativeReach}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Float max = 0.0f;
+            private @Nullable Float max;
 
-            private @Nullable Float min = 0.0f;
+            private @Nullable Float min;
 
             private Builder() {
             }
@@ -290,7 +300,7 @@ public final class PiercingWeapon implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull CreativeReach build() {
-                return new CreativeReach(max, min);
+                return new CreativeReach(max != null ? max : 0.0f, min != null ? min : 0.0f);
             }
         }
     }
@@ -348,23 +358,28 @@ public final class PiercingWeapon implements ItemComponent {
         }
 
         /**
-         * Creates a builder with every field at its default.
+         * Creates a builder with every field unset: {@code build()} applies the defaults.
          *
-         * @return a builder with the defaults applied
+         * @return a new builder
          */
         public static @NonNull Builder builder() {
             return new Builder();
         }
 
         /**
-         * Creates a builder holding this value's fields, to change some of them.
+         * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+         * it unset stays unset, so that setting a value form excludes no default.
          *
          * @return a builder with this value's fields
          */
         public @NonNull Builder toBuilder() {
             Builder builder = new Builder();
-            builder.max = max;
-            builder.min = min;
+            if (Float.compare(max, 3.0f) != 0) {
+                builder.max = max;
+            }
+            if (Float.compare(min, 0.0f) != 0) {
+                builder.min = min;
+            }
             return builder;
         }
 
@@ -372,9 +387,9 @@ public final class PiercingWeapon implements ItemComponent {
          * Builds {@link Reach}: defaults applied, required fields and ranges checked by {@link #build()}.
          */
         public static final class Builder {
-            private @Nullable Float max = 3.0f;
+            private @Nullable Float max;
 
-            private @Nullable Float min = 0.0f;
+            private @Nullable Float min;
 
             private Builder() {
             }
@@ -409,7 +424,7 @@ public final class PiercingWeapon implements ItemComponent {
              * @throws IllegalArgumentException if a value is out of range
              */
             public @NonNull Reach build() {
-                return new Reach(max, min);
+                return new Reach(max != null ? max : 3.0f, min != null ? min : 0.0f);
             }
         }
     }

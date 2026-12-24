@@ -138,27 +138,40 @@ public final class ThrowableItem implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.doSwingAnimation = doSwingAnimation;
-        builder.launchPowerScale = launchPowerScale;
-        builder.maxDrawDuration = maxDrawDuration;
-        builder.maxLaunchPower = maxLaunchPower;
-        builder.minDrawDuration = minDrawDuration;
-        builder.scalePowerByDrawDuration = scalePowerByDrawDuration;
+        if (doSwingAnimation) {
+            builder.doSwingAnimation = doSwingAnimation;
+        }
+        if (Float.compare(launchPowerScale, 1.0f) != 0) {
+            builder.launchPowerScale = launchPowerScale;
+        }
+        if (Float.compare(maxDrawDuration, 0.0f) != 0) {
+            builder.maxDrawDuration = maxDrawDuration;
+        }
+        if (Float.compare(maxLaunchPower, 1.0f) != 0) {
+            builder.maxLaunchPower = maxLaunchPower;
+        }
+        if (Float.compare(minDrawDuration, 0.0f) != 0) {
+            builder.minDrawDuration = minDrawDuration;
+        }
+        if (scalePowerByDrawDuration) {
+            builder.scalePowerByDrawDuration = scalePowerByDrawDuration;
+        }
         return builder;
     }
 
@@ -166,17 +179,17 @@ public final class ThrowableItem implements ItemComponent {
      * Builds {@link ThrowableItem}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Boolean doSwingAnimation = false;
+        private @Nullable Boolean doSwingAnimation;
 
-        private @Nullable Float launchPowerScale = 1.0f;
+        private @Nullable Float launchPowerScale;
 
-        private @Nullable Float maxDrawDuration = 0.0f;
+        private @Nullable Float maxDrawDuration;
 
-        private @Nullable Float maxLaunchPower = 1.0f;
+        private @Nullable Float maxLaunchPower;
 
-        private @Nullable Float minDrawDuration = 0.0f;
+        private @Nullable Float minDrawDuration;
 
-        private @Nullable Boolean scalePowerByDrawDuration = false;
+        private @Nullable Boolean scalePowerByDrawDuration;
 
         private Builder() {
         }
@@ -255,7 +268,7 @@ public final class ThrowableItem implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull ThrowableItem build() {
-            return new ThrowableItem(doSwingAnimation, launchPowerScale, maxDrawDuration, maxLaunchPower, minDrawDuration, scalePowerByDrawDuration);
+            return new ThrowableItem(doSwingAnimation != null ? doSwingAnimation : false, launchPowerScale != null ? launchPowerScale : 1.0f, maxDrawDuration != null ? maxDrawDuration : 0.0f, maxLaunchPower != null ? maxLaunchPower : 1.0f, minDrawDuration != null ? minDrawDuration : 0.0f, scalePowerByDrawDuration != null ? scalePowerByDrawDuration : false);
         }
     }
 }

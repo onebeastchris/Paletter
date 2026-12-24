@@ -74,22 +74,25 @@ public final class ItemDisplayName implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.value = value;
+        if (!Objects.equals(value, "")) {
+            builder.value = value;
+        }
         return builder;
     }
 
@@ -97,7 +100,7 @@ public final class ItemDisplayName implements ItemComponent {
      * Builds {@link ItemDisplayName}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable String value = "";
+        private @Nullable String value;
 
         private Builder() {
         }
@@ -122,7 +125,7 @@ public final class ItemDisplayName implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull ItemDisplayName build() {
-            return new ItemDisplayName(value);
+            return new ItemDisplayName(value != null ? value : "");
         }
     }
 }

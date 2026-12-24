@@ -33,7 +33,7 @@ public final class Damage implements ItemComponent {
     /**
      * The amount of extra damage this item deals when attacking. This value is added to the base attack damage. Must
      * be a positive integer. Add-on JSON {@code value}. Default: <code>0</code>. The docs give no default; this is
-     * what BDS sends when the field is omitted. Range [0, 32767] (Bedrock 26.60).
+     * what BDS sends when the field is omitted. Range [0, 32767] (every bundled version).
      *
      * @return the value
      */
@@ -74,22 +74,25 @@ public final class Damage implements ItemComponent {
     }
 
     /**
-     * Creates a builder with every field at its default.
+     * Creates a builder with every field unset: {@code build()} applies the defaults.
      *
-     * @return a builder with the defaults applied
+     * @return a new builder
      */
     public static @NonNull Builder builder() {
         return new Builder();
     }
 
     /**
-     * Creates a builder holding this value's fields, to change some of them.
+     * Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives
+     * it unset stays unset, so that setting a value form excludes no default.
      *
      * @return a builder with this value's fields
      */
     public @NonNull Builder toBuilder() {
         Builder builder = new Builder();
-        builder.value = value;
+        if (value != 0) {
+            builder.value = value;
+        }
         return builder;
     }
 
@@ -97,7 +100,7 @@ public final class Damage implements ItemComponent {
      * Builds {@link Damage}: defaults applied, required fields and ranges checked by {@link #build()}.
      */
     public static final class Builder {
-        private @Nullable Integer value = 0;
+        private @Nullable Integer value;
 
         private Builder() {
         }
@@ -121,7 +124,7 @@ public final class Damage implements ItemComponent {
          * @throws IllegalArgumentException if a value is out of range
          */
         public @NonNull Damage build() {
-            return new Damage(value);
+            return new Damage(value != null ? value : 0);
         }
     }
 }
