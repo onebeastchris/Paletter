@@ -1,6 +1,7 @@
 package dev.opencollab.paletter.tools.generate.blocks;
 
 import dev.opencollab.paletter.tools.generate.ClassSize;
+import dev.opencollab.paletter.vanilla.BedrockItems;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -13,8 +14,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The generated block definitions and voxel shapes stay well inside the JVM's limits ({@link ClassSize}), so data that
- * grows fails here and not when the classes load. Read from the compiled classes.
+ * The generated block definitions, voxel shapes and vanilla constants ({@code BedrockItems}, {@code BedrockBlocks}, ...) stay
+ * well inside the JVM's limits ({@link ClassSize}), so data that grows fails here and not when the classes load. Read from
+ * the compiled classes.
  */
 class GeneratedBlocksLimitsTest {
     private static final Path ROOT = Path.of(System.getProperty("paletter.root", ".."));
@@ -39,5 +41,12 @@ class GeneratedBlocksLimitsTest {
         assertTrue(classes.size() > 3, classes.toString());
         assertEquals(List.of(), ClassSize.over(Class.forName("dev.opencollab.paletter.internal.vanilla.shapes.VoxelShapeData"), classes),
             "lower ShapeCode.CLASS_FLOATS or Chunks.METHOD_STATEMENTS");
+    }
+
+    @Test
+    void everyGeneratedConstantsClassIsWellInsideTheLimits() throws Exception {
+        List<String> classes = classes("paletter/src/generated/java/dev/opencollab/paletter/vanilla");
+        assertTrue(classes.contains("BedrockItems"), classes.toString());
+        assertEquals(List.of(), ClassSize.over(BedrockItems.class, classes), "split the constants class or its <clinit> (ConstantsSource)");
     }
 }

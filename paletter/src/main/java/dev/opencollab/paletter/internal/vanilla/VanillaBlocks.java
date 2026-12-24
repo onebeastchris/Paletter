@@ -58,6 +58,18 @@ public final class VanillaBlocks {
         if (cached != null) {
             return cached;
         }
+        // Versions loading in parallel would each build the definitions
+        synchronized (VanillaBlocks.class) {
+            cached = cache.get();
+            if (cached == null) {
+                cached = load();
+                cache = new SoftReference<>(cached);
+            }
+            return cached;
+        }
+    }
+
+    private static Map<String, BlockDefinitions> load() {
         Versions versions = new Versions();
         Method load;
         try {
@@ -72,9 +84,7 @@ public final class VanillaBlocks {
         } catch (InvocationTargetException e) {
             throw new IllegalStateException("The generated block definitions do not build", e.getCause());
         }
-        cached = Collections.unmodifiableMap(versions.versions());
-        cache = new SoftReference<>(cached);
-        return cached;
+        return Collections.unmodifiableMap(versions.versions());
     }
 
     /** @return the names of the generated versions, oldest first */

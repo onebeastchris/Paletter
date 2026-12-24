@@ -119,8 +119,7 @@ public final class BedrockBlockState {
         if (property == -1) {
             return null;
         }
-        Object value = layout.values[property][layout.valueOf(combination, property)];
-        return value instanceof Byte b ? (Object) (b != 0) : value;
+        return value(property);
     }
 
     /**
@@ -199,8 +198,7 @@ public final class BedrockBlockState {
         if (values == null) {
             values = new LinkedHashMap<>();
             for (int p = 0; p < layout.properties.length; p++) {
-                Object value = layout.values[p][layout.valueOf(combination, p)];
-                values.put(layout.properties[p].name(), value instanceof Byte b ? (Object) (b != 0) : value);
+                values.put(layout.properties[p].name(), value(p));
             }
             this.values = values = Collections.unmodifiableMap(values);
         }
@@ -272,19 +270,40 @@ public final class BedrockBlockState {
             return combination == other.combination;
         }
         // Another layout of the same block (the one a preview palette makes for a block the preview changed, or an equal
-        // custom block of another layer): equal by values, so equality never depends on the version that made the state
-        return type().equals(other.type()) && values().equals(other.values());
+        // custom block of another layer): equal by values, so equality never depends on the version that made the state.
+        // Compared as values().equals would, without building either map
+        if (!type().equals(other.type()) || layout.properties.length != other.layout.properties.length) {
+            return false;
+        }
+        for (int p = 0; p < layout.properties.length; p++) {
+            int q = other.layout.property(layout.properties[p]);
+            if (q == -1 || !value(p).equals(other.value(q))) {
+                return false;
+            }
+        }
+        return true;
     }
 
     @Override
     public int hashCode() {
         int hash = this.hash;
         if (hash == 0) {
-            // From the values, not the combination: states of different layouts of one block are equal by their values
-            hash = 31 * type().hashCode() + values().hashCode();
+            // From the values, not the combination: states of different layouts of one block are equal by their values.
+            // The sum is values().hashCode() (Map.hashCode), without building the map
+            int h = 0;
+            for (int p = 0; p < layout.properties.length; p++) {
+                h += layout.properties[p].name().hashCode() ^ value(p).hashCode();
+            }
+            hash = 31 * type().hashCode() + h;
             this.hash = hash;
         }
         return hash;
+    }
+
+    /** @return the value of property {@code p} as {@link #values()} has it: booleans for byte states */
+    private Object value(int p) {
+        Object value = layout.values[p][layout.valueOf(combination, p)];
+        return value instanceof Byte b ? Boolean.valueOf(b != 0) : value;
     }
 
     @Override
