@@ -32,9 +32,9 @@ public final class ItemBehaviour {
 
     /**
      * Ticks of using the item (eating, drinking, ...). Known for component based items (from what BDS sends); null for
-     * items whose use is native code (bow, trident, potion) until the native capture exists.
+     * items whose use is native code (bow, trident, potion).
      * <p>
-     * BDS: {@code Item.mMaxUseDuration} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code Item.mMaxUseDuration} (native; from third-party dumps).
      * <p>
      * Custom items set it with {@code minecraft:use_modifiers}.
      */
@@ -43,7 +43,7 @@ public final class ItemBehaviour {
     /**
      * The use animation id BDS sends ({@code item_properties.use_animation}: 1 eat, 2 drink, 6 spear, ...).
      * <p>
-     * BDS: {@code Item.mUseAnim} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code Item.mUseAnim} (native; from third-party dumps).
      * <p>
      * Custom items set it with {@code minecraft:use_animation}.
      */

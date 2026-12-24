@@ -7,7 +7,7 @@ import dev.opencollab.paletter.annotation.SincePreview;
 
 /**
  * Every item type of Bedrock 26.60, the newest bundled release. The constants are resolved against
- * the newest data of {@link dev.opencollab.paletter.Paletter#bundled()} on first use; referencing them loads nothing.
+ * the newest bundled release ({@link dev.opencollab.paletter.Paletter#bundledNewest()}) on first use; referencing them loads nothing.
  * Variants that differ by aux are {@link BedrockItemType#variant(int)}; the items with variants BDS names have a
  * constant of their own class with typed getters: {@code POTION.withEffect(BedrockPotionTypes.HEALING)}, {@code BED.lightBlue()}.
  * <p>

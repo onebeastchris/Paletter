@@ -2,7 +2,6 @@
 // and the newest behaviour probe capture. Do not edit; see docs/data-pipeline.md.
 package dev.opencollab.paletter.internal.behaviour;
 
-import dev.opencollab.paletter.annotation.Internal;
 import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
@@ -20,7 +19,6 @@ import org.cloudburstmc.nbt.NbtMap;
  * the data driven blocks that carry both. Scalar rules are the inferred rules of {@code data/model/mappings.json}
  * read backwards; the shapes are the hand-written {@link ShapeRules}.
  */
-@Internal
 public final class WireRules {
     private WireRules() {
     }

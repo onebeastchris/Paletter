@@ -18,21 +18,21 @@ public final class BlockBehaviour {
     /**
      * Destroy time ("hardness") in seconds with bare hands before tool and effect factors; -1 for unbreakable blocks.
      * <p>
-     * BDS: {@code BlockComponentDirectData.mDestroySpeed} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockComponentDirectData.mDestroySpeed} (native; from third-party dumps).
      * <p>
      * Custom blocks set it with {@code minecraft:destructible_by_mining}.
      */
     public static final FloatKey<BlockValues> DESTROY_TIME = new FloatKey<>("destroy_time", BehaviourKey.Owner.BLOCK, 0, BehaviourGroup.MINING);
 
     /**
-     * BDS: {@code BlockComponentDirectData.mExplosionResistance} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockComponentDirectData.mExplosionResistance} (native; from third-party dumps).
      */
     public static final FloatKey<BlockValues> EXPLOSION_RESISTANCE = new FloatKey<>("explosion_resistance", BehaviourKey.Owner.BLOCK, 1, BehaviourGroup.MINING);
 
     /**
      * Friction of an entity standing on the block: 0.6 for most blocks, 0.98 ice, 0.989 blue ice.
      * <p>
-     * BDS: {@code BlockComponentDirectData.mFriction} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockComponentDirectData.mFriction} (native; from third-party dumps).
      * <p>
      * Custom blocks set it with {@code minecraft:friction}.
      */
@@ -48,7 +48,7 @@ public final class BlockBehaviour {
     /**
      * The boxes entities collide with, without neighbours or position offsets (see {@link BlockShape}).
      * <p>
-     * BDS: measured by {@code behaviour-probe} ({@code doors}) and {@code BlockType.getCollisionShape} (native; from third-party dumps until Paletter captures it).
+     * BDS: measured by {@code behaviour-probe} ({@code doors}) and {@code BlockType.getCollisionShape} (native; from third-party dumps).
      * <p>
      * Custom blocks set it with {@code minecraft:collision_box} and {@code minecraft:transformation}.
      */
@@ -57,21 +57,21 @@ public final class BlockBehaviour {
     /**
      * The selection outline, one box, without the random offset some plants have.
      * <p>
-     * BDS: {@code BlockType.getOutline} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockType.getOutline} (native; from third-party dumps).
      * <p>
      * Custom blocks set it with {@code minecraft:selection_box} and {@code minecraft:transformation}.
      */
     public static final ObjectKey<BlockValues, BlockShape> OUTLINE_SHAPE = new ObjectKey<>("outline_shape", BehaviourKey.Owner.BLOCK, 5, BehaviourGroup.SHAPES, BlockShape.class);
 
     /**
-     * BDS: {@code BlockComponentDirectData.mLightEmission} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockComponentDirectData.mLightEmission} (native; from third-party dumps).
      * <p>
      * Custom blocks set it with {@code minecraft:light_emission}.
      */
     public static final IntKey<BlockValues> LIGHT_EMISSION = new IntKey<>("light_emission", BehaviourKey.Owner.BLOCK, 6, BehaviourGroup.LIGHT);
 
     /**
-     * BDS: {@code BlockComponentDirectData.mLight} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockComponentDirectData.mLight} (native; from third-party dumps).
      * <p>
      * Custom blocks set it with {@code minecraft:light_dampening}.
      */
@@ -113,7 +113,7 @@ public final class BlockBehaviour {
     public static final IntKey<BlockValues> LIQUID_FLOW_DIRECTIONS = new IntKey<>("liquid_flow_directions", BehaviourKey.Owner.BLOCK, 12, BehaviourGroup.MOVEMENT);
 
     /**
-     * BDS: {@code BlockType.mRequiresCorrectToolForDrops} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockType.mRequiresCorrectToolForDrops} (native; from third-party dumps).
      */
     public static final BooleanKey<BlockValues> REQUIRES_CORRECT_TOOL = new BooleanKey<>("requires_correct_tool", BehaviourKey.Owner.BLOCK, 13, BehaviourGroup.MINING);
 
@@ -134,31 +134,31 @@ public final class BlockBehaviour {
     /**
      * Chance modifier of catching fire.
      * <p>
-     * BDS: {@code BlockComponentDirectData.mFlameOdds} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockComponentDirectData.mFlameOdds} (native; from third-party dumps).
      */
     public static final IntKey<BlockValues> FLAME_ODDS = new IntKey<>("flame_odds", BehaviourKey.Owner.BLOCK, 16, BehaviourGroup.MISC);
 
     /**
      * Chance modifier of burning away.
      * <p>
-     * BDS: {@code BlockComponentDirectData.mBurnOdds} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockComponentDirectData.mBurnOdds} (native; from third-party dumps).
      */
     public static final IntKey<BlockValues> BURN_ODDS = new IntKey<>("burn_odds", BehaviourKey.Owner.BLOCK, 17, BehaviourGroup.MISC);
 
     /**
-     * BDS: {@code BlockType.mTranslucency} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockType.mTranslucency} (native; from third-party dumps).
      */
     public static final FloatKey<BlockValues> TRANSLUCENCY = new FloatKey<>("translucency", BehaviourKey.Owner.BLOCK, 18, BehaviourGroup.LIGHT);
 
     /**
-     * BDS: {@code BlockType.mThickness} (native; from third-party dumps until Paletter captures it).
+     * BDS: {@code BlockType.mThickness} (native; from third-party dumps).
      */
     public static final FloatKey<BlockValues> THICKNESS = new FloatKey<>("thickness", BehaviourKey.Owner.BLOCK, 19, BehaviourGroup.MISC);
 
     /**
      * Whether an entity that can climb ({@code minecraft:can_climb}) climbs in the block, like in a ladder: {@code BlockProperty::Climbable} of the block type, measured with {@code Entity.isClimbing}. No add-on component sets it.
      * <p>
-     * BDS: measured by {@code behaviour-probe} ({@code climbing}), the Script API's {@code BlockClimbablePropertiesComponent.canClimb} and {@code BlockType.mProperties.Climbable} (native; from third-party dumps until Paletter captures it).
+     * BDS: measured by {@code behaviour-probe} ({@code climbing}), the Script API's {@code BlockClimbablePropertiesComponent.canClimb} and {@code BlockType.mProperties.Climbable} (native; from third-party dumps).
      */
     public static final BooleanKey<BlockValues> CLIMBABLE = new BooleanKey<>("climbable", BehaviourKey.Owner.BLOCK, 20, BehaviourGroup.MOVEMENT);
 

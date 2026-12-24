@@ -7,7 +7,7 @@ import dev.opencollab.paletter.annotation.SincePreview;
 
 /**
  * Every block type of Bedrock 26.60, the newest bundled release. The constants are resolved against
- * the newest data of {@link dev.opencollab.paletter.Paletter#bundled()} on first use; referencing them loads nothing.
+ * the newest bundled release ({@link dev.opencollab.paletter.Paletter#bundledNewest()}) on first use; referencing them loads nothing.
  * <p>
  * Constants are added when Bedrock adds blocks (binary compatible). Blocks Bedrock removes stay, deprecated, with the
  * states they last had: palettes that have the block send it, the others resolve it through their
