@@ -8,8 +8,9 @@ captures are from Windows and `update` refuses another platform.
 as `26.60`. A check that finds committed output stale, and any command that compares, exits with 1.
 
 Generated code and data (`.github/generated-paths.txt`) are committed by github-actions[bot] only: run the generators
-locally to test, but don't commit their output. `regenerate.yml` commits it onto the pull request, and the build fails a
-pull request whose own commits change it. A build whose captures were made with an older add-on is listed in the update
+locally to test, but don't commit their output. `regenerate.yml` commits it onto the pull request, or onto a branch you
+start it on (`gh workflow run regenerate.yml --ref <branch>`, also in a fork), and the build fails a pull request whose
+own commits change it. A build whose captures were made with an older add-on is listed in the update
 report (`data/bds/<build>/addons.json`): recapture it.
 
 | Gradle task | Command |
