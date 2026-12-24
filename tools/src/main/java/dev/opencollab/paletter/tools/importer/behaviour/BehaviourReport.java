@@ -69,7 +69,7 @@ final class BehaviourReport {
     private void ranking(StringBuilder out) {
         out.append("## Ranking\n\nValues come from BDS directly wherever possible; third-party dumps rank below and are marked "
             + "(`explain` says \"third party\"). Strongest first:\n\n"
-            + "1. Paletter's own captures of BDS: native capture (`NATIVE`, none yet), Script API dumps (`SCRIPT_API`), experiments on BDS "
+            + "1. Paletter's own captures of BDS: Script API dumps (`SCRIPT_API`), experiments on BDS "
             + "(`BDS_PROBE`: `capture behaviour-probe`, the collision of doors and climbing) and what BDS sends clients (`WIRE`, ranked at runtime from the "
             + "component data of the palette).\n"
             + "2. `CLOUDBURST_DATA`: CloudburstMC/Data (Apache-2.0), a native BDS dump. Third party. It post-processes some values "
@@ -81,7 +81,7 @@ final class BehaviourReport {
     private void keys(StringBuilder out) {
         out.append("## Keys\n\nEach key is a BDS property (`BehaviourKeys` in tools, checked against the newest captures when the keys are "
             + "generated). `SAPI:` the Script API (`capture behaviour-dump`), `PROBE:` measured by `capture behaviour-probe`, `NATIVE:` BDS's own member "
-            + "(no Paletter capture yet: filled from the third-party dumps).\n\n");
+            + "(no Paletter capture: filled from the third-party dumps).\n\n");
         out.append("| Key | BDS property, strongest first | Conversion |\n|---|---|---|\n");
         for (BehaviourKeys.Key key : BehaviourKeys.KEYS) {
             out.append("| `").append(key.owner().name().toLowerCase(java.util.Locale.ROOT)).append(':').append(key.name()).append("` | ")
@@ -144,10 +144,10 @@ final class BehaviourReport {
     /** What serves a key no dump has: the component data if a wire rule reads the key, else nothing yet. */
     private static String insteadOfADump(BehaviourKey<?> key) {
         if (WireRules.components(key).isEmpty()) {
-            return "no source: needs a native capture of BDS (LeviLamina), run by hand";
+            return "no source: only BDS's own classes have it";
         }
         String kind = key.owner() == BehaviourKey.Owner.BLOCK ? "blocks" : "items";
-        return "read at runtime from the component data (WIRE) of component based " + kind + "; native " + kind + " need the native capture";
+        return "read at runtime from the component data (WIRE) of component based " + kind + "; native " + kind + " have no source";
     }
 
     private void postProcessed(StringBuilder out) {

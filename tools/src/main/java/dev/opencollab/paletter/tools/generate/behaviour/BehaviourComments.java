@@ -79,7 +79,6 @@ public final class BehaviourComments {
         Matcher part = PART.matcher(reference);
         return switch (capture.source()) {
             case SCRIPT_API -> "BDS Script API dump " + build;
-            case NATIVE -> "BDS native capture " + build;
             case BDS_PROBE -> "BDS behaviour probe " + build + (part.find() ? " (" + part.group(1) + ")" : "");
             case BINARY -> "BDS server binary " + build;
             default -> {

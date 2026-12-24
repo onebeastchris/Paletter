@@ -18,7 +18,7 @@ class BehaviourEvidenceTest {
     private static final BehaviourEvidence EVIDENCE = new BehaviourEvidence("dump", Set.of("Block.isSolid", "Block.getLightLevel",
         "Block.getMapColor", "BlockMapColorComponent.color"), Set.of("ItemStack.maxAmount"),
         Map.of("Block.getLightLevel", Set.of("minecraft:stone"), "Block.getMapColor", Set.of("minecraft:grass_block")),
-        "probe", Set.of("climbing"), "inventory", Set.of("minecraft:friction"), Set.of("minecraft:max_stack_size"), false);
+        "probe", Set.of("climbing"), "inventory", Set.of("minecraft:friction"), Set.of("minecraft:max_stack_size"));
 
     private static Key key(Owner owner, String name, List<String> sources, BehaviourKeys.Wire wire) {
         return new Key(owner, name, "Boolean", "", sources, Conversion.NONE, wire, BehaviourKeys.Group.MISC);

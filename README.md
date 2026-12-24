@@ -144,8 +144,7 @@ the 26.70 preview (only with `Paletter.builder().previews(true)`). Known gaps:
 - Biome definitions, entity identifiers and other data that is not about items or blocks are out of scope.
 - `MiningSpeed`, `FrameCount`, `RenderOffsets` and `OnPlayerPlacing` are hand-written wire-only components that Geyser
   needs. They have no add-on JSON form and no BDS capture to check them against.
-- Some behaviour keys only have third-party sources; a native BDS capture is designed but not built
-  ([docs/native-capture.md](docs/native-capture.md)).
+- Some behaviour keys only have a third-party source (CloudburstMC/Data).
 - `renames.txt` is empty: no identifier renames between the bundled versions are known yet.
 
 ## Documentation
@@ -155,7 +154,6 @@ the 26.70 preview (only with `Paletter.builder().previews(true)`). Known gaps:
 - [tools/README.md](tools/README.md): the tools, stage by stage.
 - [docs/data-pipeline.md](docs/data-pipeline.md): BDS captures, code generation and CI.
 - [docs/updating.md](docs/updating.md): maintainer runbook.
-- [docs/native-capture.md](docs/native-capture.md): design notes for capturing BDS internals.
 - [docs/benchmarks.md](docs/benchmarks.md): speed and memory figures.
 - [docs/releasing.md](docs/releasing.md): releases.
 - [Javadoc of `main`](https://opencollab-incubator.github.io/Paletter/latest/)

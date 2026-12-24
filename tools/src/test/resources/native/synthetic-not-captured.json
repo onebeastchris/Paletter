@@ -1,9 +1,0 @@
-{
-  "_generated": "SYNTHETIC TEST FIXTURE. Invented values for the reader's tests, not BDS data.",
-  "schema": 1,
-  "bdsVersion": "1.0.0.1",
-  "campaign": "campaign-synthetic",
-  "dumper": {"name": "synthetic-dumper", "version": "0.0.0"},
-  "status": "not captured",
-  "reason": "the dumper does not support this build"
-}

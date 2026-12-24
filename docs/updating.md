@@ -191,7 +191,7 @@ Every version, commit or credential bumped by hand.
 | Engine versions of the extra spec packs (`AddonWriter.ENGINE_VERSIONS`) | `tools/.../model/addon/AddonWriter.java` | When BDS refuses a `min_engine_version`: drop it, recapture. |
 | `@minecraft/server` of the Script API dump add-on | `data/addons/dump/manifest.json` | When BDS no longer ships `2.4.0`: set a stable version the build's `script-modules.json` lists. |
 | Script module of the script custom components (`scriptComponents.module`) | `data/model/fixtures.json` | Like the dump add-on's. |
-| Windows runner image (`windows-2025`) | `bds-data.yml`, `recapture.yml`, `native-capture.yml` | When GitHub retires the image: bump all three, then run `bds-data.yml` with `verify-only` on the newest kept build; any difference is the image's. |
+| Windows runner image (`windows-2025`) | `bds-data.yml`, `recapture.yml` | When GitHub retires the image: bump both, then run `bds-data.yml` with `verify-only` on the newest kept build; any difference is the image's. |
 | GitHub Actions and Gradle dependencies | `.github/workflows/*.yml`, `gradle/libs.versions.toml` | Dependabot weekly; the Cloudburst and opencollab snapshots are left out. |
 
 Moves by itself: `Capture.NEWEST`, the newest build of each channel, the release build list (Bedrock-OSS/BDS-Versions,

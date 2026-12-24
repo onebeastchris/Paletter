@@ -212,7 +212,7 @@ class BehaviourTest {
         RegisteredItem apple = Objects.requireNonNull(palette.itemDefinition(BedrockItems.APPLE.identifier()));
         assertEquals(Provenance.Source.WIRE, palette.behaviour().provenance(apple, ItemBehaviour.USE_DURATION).source());
         ItemValues bow = palette.resolve(BedrockItems.BOW.base()).behaviour();
-        assertThrows(IllegalStateException.class, () -> bow.get(ItemBehaviour.USE_DURATION), "native item: needs the native capture");
+        assertThrows(IllegalStateException.class, () -> bow.get(ItemBehaviour.USE_DURATION), "native item: no source has it");
         assertEquals(-1, bow.getOrElse(ItemBehaviour.USE_DURATION, -1));
     }
 
@@ -488,7 +488,7 @@ class BehaviourTest {
         CustomBlock block = CustomBlock.builder("test:block").component(Friction.of(0.1f)).build();
         Palette palette = latest().extend(PaletteLayer.builder("test").block(block).build());
         VanillaBehaviour.Builder builder = VanillaBehaviour.builder();
-        builder.customDefault(LATEST, BlockBehaviour.DESTROY_TIME, 1f, Provenance.Source.NATIVE, "test capture");
+        builder.customDefault(LATEST, BlockBehaviour.DESTROY_TIME, 1f, Provenance.Source.BDS_PROBE, "test capture");
         Behaviour behaviour = Behaviour.of(palette, builder.build(), null);
         BlockValues values = behaviour.block(palette.blocks().indexOf(palette.blocks().block("test:block").defaultState()));
 
@@ -497,7 +497,7 @@ class BehaviourTest {
         assertEquals(Provenance.Source.BDS_DEFAULT, provenance.source());
         assertTrue(provenance.bdsDefault());
         assertFalse(provenance.userSet());
-        assertTrue(provenance.reference().contains("NATIVE") && provenance.reference().contains("test capture"), provenance.reference());
+        assertTrue(provenance.reference().contains("BDS_PROBE") && provenance.reference().contains("test capture"), provenance.reference());
         assertEquals(0.9f, values.get(BlockBehaviour.FRICTION), 1e-6f, "what the user set wins");
         assertEquals(-1f, values.getOrElse(BlockBehaviour.EXPLOSION_RESISTANCE, -1f), "another key without a default stays unknown");
     }

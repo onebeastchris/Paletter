@@ -20,8 +20,8 @@ import java.util.TreeMap;
  *     <li>{@code BINARY:<Type>.<member>}: read from the server binary without running it ({@link #BINARY}: {@code verify rarity}
  *     writes {@code data/bds/<build>/rarity.json});</li>
  *     <li>{@code NATIVE:<Type>.<member>}: a field or virtual of BDS's own classes (names from the LeviLamina headers, the
- *     binary has no member names). No Paletter capture reads these yet: a key with only a native source is filled from the
- *     third-party native dumps ({@code behaviour import}: CloudburstMC/Data, AllayMC/Allay), which the report labels.</li>
+ *     binary has no member names). Paletter does not capture these: a key with only a native source is filled from the
+ *     third-party dumps ({@code behaviour import}: CloudburstMC/Data), which the report labels.</li>
  * </ul>
  * Generation fails when a source is not in its newest capture, and when a property of the newest behaviour dump has neither a
  * key nor an entry in {@link #IGNORED}: new BDS properties are looked at, not silently dropped.

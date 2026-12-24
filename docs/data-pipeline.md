@@ -225,7 +225,7 @@ only direct captures; the model learns every shape from a capture.
 - **Behaviour data** (`import behaviour`, `generateBehaviour`): values from Paletter's BDS captures and from
   CloudburstMC/Data (third party, labelled, pinned in `data/behaviour/sources.json`), a direct BDS capture always first
   (`BdsFirst`). [REPORT.md](../data/behaviour/REPORT.md) says which source decides each key; keys without a BDS source
-  wait for [native capture](native-capture.md).
+  come from CloudburstMC/Data only.
 - **Voxel shapes** (`import voxel-shapes`): the vanilla shape registries from `data/bds/<build>/voxel-shapes`
   (`internal.vanilla.shapes`).
 

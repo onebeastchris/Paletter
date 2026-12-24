@@ -37,11 +37,9 @@ import java.util.zip.GZIPInputStream;
  * @param probe the members of the probe capture
  * @param blockComponents the JSON names of the block components BDS has
  * @param itemComponents the JSON names of the item components BDS has
- * @param nativeCapture whether a native capture exists ({@code native.json}); none does yet
  */
 record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> itemProperties, Map<String, Set<String>> worldDependent,
-                         String probeReference, Set<String> probe, String inventory, Set<String> blockComponents, Set<String> itemComponents,
-                         boolean nativeCapture) {
+                         String probeReference, Set<String> probe, String inventory, Set<String> blockComponents, Set<String> itemComponents) {
 
     static BehaviourEvidence read(Path root) throws IOException {
         Set<String> blocks = new TreeSet<>();
@@ -71,7 +69,7 @@ record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> i
             itemComponents.addAll(inventory.getAsJsonObject("itemComponents").keySet());
         }
         return new BehaviourEvidence(relative(root, dumpFile), blocks, items, dependent, relative(root, probeFile), probe,
-            relative(root, inventoryFile), blockComponents, itemComponents, newest(root, "native.json") != null);
+            relative(root, inventoryFile), blockComponents, itemComponents);
     }
 
     private static String relative(Path root, Path file) {
@@ -129,7 +127,7 @@ record BehaviourEvidence(String dump, Set<String> blockProperties, Set<String> i
                 } else if (!source.startsWith("NATIVE:")) {
                     problems.add(where + ": unknown source " + source);
                 }
-                // NATIVE sources are checked against the native capture once one exists
+                // NATIVE sources name a BDS member no Paletter capture has: nothing to check them against
             }
             if (inventory != null && key.wire() != null) {
                 for (String component : key.wire().components()) {

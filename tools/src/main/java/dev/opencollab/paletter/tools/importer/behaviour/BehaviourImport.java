@@ -53,7 +53,7 @@ import java.util.zip.GZIPInputStream;
  * Paletter's own Script API dumps in {@code data/bds}; then generates the library's behaviour data from it
  * ({@link BehaviourGenerator}). See {@link BehaviourStore} for the format and {@link BehaviourReport} for what it reports.
  * <p>
- * Ranking, strongest first: Paletter's own captures of BDS (native, Script API, the behaviour probe; the wire is ranked at
+ * Ranking, strongest first: Paletter's own captures of BDS (Script API, the behaviour probe; the wire is ranked at
  * runtime), then CloudburstMC/Data. Values Data says it post-processed are marked. The output has no timestamps: the same
  * inputs give the same bytes.
  */
@@ -124,7 +124,6 @@ public final class BehaviourImport {
         BehaviourImport importer = new BehaviourImport(bundled(resources));
         importer.behaviourDumps(root.resolve("data/bds"));
         importer.scriptApi(root.resolve("data/bds"));
-        importer.nativeCaptures(root.resolve("data/bds"));
         importer.probe(root.resolve("data/bds"));
         importer.customDefaults(root.resolve("data/bds"));
         importer.rarity(root.resolve("data/bds"));
@@ -406,31 +405,6 @@ public final class BehaviourImport {
             }
             for (Values<String> items : values.items(bundled.items(), where)) {
                 captures.add(new Capture(Provenance.Source.SCRIPT_API, reference + " (" + names(items) + ")", "", entry.getKey(),
-                    "BDS " + bdsVersion, new Values<>(), items));
-            }
-        }
-    }
-
-    /**
-     * {@code data/bds/<bds>/native.json} ({@link NativeCapture}) of the newest build of each version. A build the dumper
-     * does not support is logged as not captured, and its keys stay as unverified as before.
-     */
-    void nativeCaptures(Path bds) throws IOException {
-        for (Map.Entry<DataVersion, Path> entry : newestPerVersion(bds, NativeCapture.FILE).entrySet()) {
-            String bdsVersion = entry.getValue().getFileName().toString();
-            NativeCapture capture = NativeCapture.read(entry.getValue().resolve(NativeCapture.FILE), bdsVersion);
-            if (!capture.captured()) {
-                log.add("NATIVE " + bdsVersion + ": not captured (" + capture.notCapturedReason + ")");
-                continue;
-            }
-            Bundled bundled = bundled(entry.getKey());
-            String reference = "Paletter data/bds/" + bdsVersion + "/" + NativeCapture.FILE + " (" + capture.dumper + ", " + capture.campaign + ")";
-            for (Values<Integer> blocks : capture.blocks(bundled.states(), log)) {
-                captures.add(new Capture(Provenance.Source.NATIVE, reference + " (" + names(blocks) + ")", "", entry.getKey(),
-                    "BDS " + bdsVersion, blocks, new Values<>()));
-            }
-            for (Values<String> items : capture.items(bundled.items(), log)) {
-                captures.add(new Capture(Provenance.Source.NATIVE, reference + " (" + names(items) + ")", "", entry.getKey(),
                     "BDS " + bdsVersion, new Values<>(), items));
             }
         }
@@ -842,7 +816,7 @@ public final class BehaviourImport {
         return NbtMap.builder()
             .putString("command", COMMAND)
             .putString("reproducible", "The same sources at the same commits give the same bytes: no timestamps, ordered output")
-            .putString("ranking", "Direct BDS evidence (native capture, Script API, behaviour probe, server binary, wire) > CloudburstMC/Data")
+            .putString("ranking", "Direct BDS evidence (Script API, behaviour probe, server binary, wire) > CloudburstMC/Data")
             .putList("bundled_versions", org.cloudburstmc.nbt.NbtType.STRING, bundled.stream().map(b -> b.version().name()).toList())
             .putList("sources", org.cloudburstmc.nbt.NbtType.COMPOUND, sources)
             .putInt("custom_defaults", customDefaults.size())
@@ -852,7 +826,6 @@ public final class BehaviourImport {
     static String describe(Provenance.Source source) {
         return switch (source) {
             case CLOUDBURST_DATA -> "https://github.com/CloudburstMC/Data (Apache-2.0): native BDS dump; post-processes some values (shapeSource)";
-            case NATIVE -> "Paletter data/bds: BDS members dumped by a native mod (native.json)";
             case SCRIPT_API -> "Paletter data/bds: BDS Script API dumps (behaviour-dump.json.gz; dump.json.gz before)";
             case BDS_PROBE -> "Paletter data/bds: experiments on BDS (behaviour-probe): door collision, climbing";
             case BINARY -> "Paletter data/bds: the server binary, read without running it (rarity.json)";

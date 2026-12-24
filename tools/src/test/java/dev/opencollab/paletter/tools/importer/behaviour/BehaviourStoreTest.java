@@ -116,8 +116,8 @@ class BehaviourStoreTest {
         builder.postProcessed(BlockBehaviour.COLLISION_SHAPE, strong, List.of(1), "shapeSource: corrected");
         builder.items(ItemBehaviour.USE_DURATION, weak, Map.of("a:x", 4, "a:y", 5));
         builder.postProcessed(ItemBehaviour.USE_DURATION, weak, List.of("a:x"), "rounded");
-        builder.defaultOf(V1, BlockBehaviour.FRICTION, 0.6f, Source.NATIVE, "capture of 2026-11");
-        builder.defaultOf(V2, BlockBehaviour.FRICTION, 0.5f, Source.NATIVE, "capture of 2026-12");
+        builder.defaultOf(V1, BlockBehaviour.FRICTION, 0.6f, Source.BDS_PROBE, "capture of 2026-11");
+        builder.defaultOf(V2, BlockBehaviour.FRICTION, 0.5f, Source.BDS_PROBE, "capture of 2026-12");
         builder.metadata(NbtMap.builder().putString("command", "make it").build());
         return builder.build();
     }
@@ -134,7 +134,7 @@ class BehaviourStoreTest {
             assertEquals(5, item.value());
             assertEquals("rounded", store.item(ItemBehaviour.USE_DURATION, "a:x", V1).postProcessing());
             assertEquals(0.6f, store.defaultOf("1", BlockBehaviour.FRICTION).value());
-            assertEquals(Source.NATIVE, store.defaultOf("1", BlockBehaviour.FRICTION).source());
+            assertEquals(Source.BDS_PROBE, store.defaultOf("1", BlockBehaviour.FRICTION).source());
             assertEquals(0.5f, store.defaultOf("2", BlockBehaviour.FRICTION).value(), "each version its own");
             assertEquals("capture of 2026-12", store.defaultOf("2", BlockBehaviour.FRICTION).reference());
             assertNull(store.defaultOf("1", BlockBehaviour.DESTROY_TIME), "an unknown default stays unknown");
@@ -146,10 +146,10 @@ class BehaviourStoreTest {
     void aDefaultNeedsDirectEvidence() {
         BehaviourStore.Builder builder = new BehaviourStore.Builder(List.of(V1));
         assertThrows(IllegalArgumentException.class, () -> builder.defaultOf(V1, BlockBehaviour.FRICTION, 0.6f, Source.CLOUDBURST_DATA, "a third party"));
-        assertThrows(IllegalArgumentException.class, () -> builder.defaultOf(V1, BlockBehaviour.FRICTION, 0.6f, Source.NATIVE, " "));
+        assertThrows(IllegalArgumentException.class, () -> builder.defaultOf(V1, BlockBehaviour.FRICTION, 0.6f, Source.BDS_PROBE, " "));
         assertThrows(IllegalArgumentException.class, () -> builder.defaultOf(V1, BlockBehaviour.FRICTION, 0.6f, Source.USER, "x"));
         assertThrows(IllegalArgumentException.class, () -> builder.defaultOf(V1, BlockBehaviour.FRICTION, 0.6f, Source.UNKNOWN_DEFAULT, "x"));
-        assertThrows(IllegalArgumentException.class, () -> builder.defaultOf(DataVersion.of("9.0", 90), BlockBehaviour.FRICTION, 0.6f, Source.NATIVE, "x"),
+        assertThrows(IllegalArgumentException.class, () -> builder.defaultOf(DataVersion.of("9.0", 90), BlockBehaviour.FRICTION, 0.6f, Source.BDS_PROBE, "x"),
             "a version the store does not have");
     }
 
