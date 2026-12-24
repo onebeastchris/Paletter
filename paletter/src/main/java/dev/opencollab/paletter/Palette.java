@@ -3,7 +3,6 @@ package dev.opencollab.paletter;
 import dev.opencollab.paletter.annotation.Internal;
 import dev.opencollab.paletter.internal.PaletteReportBuilder;
 import dev.opencollab.paletter.internal.block.BlockInterner;
-import dev.opencollab.paletter.behaviour.BehaviourGroup;
 import dev.opencollab.paletter.internal.behaviour.Behaviour;
 import dev.opencollab.paletter.internal.behaviour.VanillaBehaviour;
 import dev.opencollab.paletter.internal.Canonicals;
@@ -127,9 +126,8 @@ public final class Palette {
      * would keep the key alive forever), or the future of one being compiled.
      */
     private final Map<PaletteLayer, Object> extensions = new WeakHashMap<>();
-    private final Supplier<VanillaBehaviour> behaviourData;
-    /** The behaviour groups the Paletter that compiled this palette loads. */
-    private final Set<BehaviourGroup> behaviourGroups;
+    /** The bundled behaviour values of the Paletter that compiled this palette; null with {@code behaviour(false)}. */
+    private final @Nullable Supplier<VanillaBehaviour> behaviourData;
     private final Shapes shapes;
     private volatile Behaviour behaviour;
     /**
@@ -158,14 +156,13 @@ public final class Palette {
 
     Palette(VanillaData data, List<PaletteLayer> layers, BlockRegistry blocks, ItemRegistry items,
             CreativeLayout creativeLayout, CreativeContent creative, PaletteReportBuilder report, CreativeOrdering ordering,
-            VanillaContent.ExperimentGating gating, Supplier<VanillaBehaviour> behaviourData, Set<BehaviourGroup> behaviourGroups, Shapes shapes,
+            VanillaContent.ExperimentGating gating, @Nullable Supplier<VanillaBehaviour> behaviourData, Shapes shapes,
             @Nullable Palette parent) {
         this.parent = parent;
         this.newestVersion = blocks.canonical().root().version().equals(data.version().toString());
         this.parentCanonicalSize = parent == null ? 0 : parent.blocks.canonical().size();
         this.parentSize = parent == null ? 0 : parent.blocks.size();
         this.behaviourData = behaviourData;
-        this.behaviourGroups = behaviourGroups;
         this.shapes = shapes;
         this.gating = gating;
         this.data = data;
@@ -218,12 +215,8 @@ public final class Palette {
         return shapes;
     }
 
-    Supplier<VanillaBehaviour> behaviourData() {
+    @Nullable Supplier<VanillaBehaviour> behaviourData() {
         return behaviourData;
-    }
-
-    Set<BehaviourGroup> behaviourGroups() {
-        return behaviourGroups;
     }
 
     /**
@@ -280,7 +273,7 @@ public final class Palette {
     private synchronized Behaviour buildBehaviour() {
         Behaviour result = behaviour;
         if (result == null) {
-            behaviour = result = Behaviour.of(this, behaviourData, behaviourGroups, parent == null ? null : parent.behaviour());
+            behaviour = result = Behaviour.of(this, behaviourData, parent == null ? null : parent.behaviour());
         }
         return result;
     }
@@ -306,7 +299,7 @@ public final class Palette {
         BedrockBlockState.fromCanonical(blocks.canonical(), 0);
         Behaviour values = behaviour();
         if (withBehaviour) {
-            values.loadAll();
+            values.load();
         }
     }
 
@@ -320,7 +313,7 @@ public final class Palette {
     /**
      * What this palette sends for a block state and what that does: the definition (fallbacks applied, as
      * {@link #blockDefinition(BedrockBlockState)}), whether a fallback was used, and its behaviour values (friction,
-     * destroy time, collision shape, light, ...): {@code palette.resolve(state).behaviour().get(BlockBehaviour.FRICTION)}.
+     * destroy time, collision shape, light, ...): {@code palette.resolve(state).behaviour().getOrThrow(BlockBehaviour.FRICTION)}.
      * Vanilla values come from the bundled captures of the palette's version, custom ones from their components.
      * Behaviour is only reachable through a resolution, so the palette that resolved it is the one that answers.
      * <p>
@@ -1349,9 +1342,9 @@ public final class Palette {
         }
         try {
             Palette extended = PaletteCompiler.extend(this, layer);
-            if (!behaviourGroups.isEmpty()) {
-                // The values of the states and items the layer adds, of the groups the Paletter loads: none is built on a lookup
-                extended.behaviour().loadAll();
+            if (behaviourData != null) {
+                // The values of the states and items the layer adds: none is built on a lookup
+                extended.behaviour().load();
             }
             synchronized (extensions) {
                 extensions.put(layer, new WeakReference<>(extended));

@@ -13,7 +13,6 @@ import com.palantir.javapoet.TypeName;
 import com.palantir.javapoet.TypeSpec;
 import com.palantir.javapoet.TypeVariableName;
 import com.palantir.javapoet.WildcardTypeName;
-import dev.opencollab.paletter.tools.generate.component.BehaviourKeys.Group;
 import dev.opencollab.paletter.tools.generate.component.BehaviourKeys.Hand;
 import dev.opencollab.paletter.tools.generate.component.BehaviourKeys.Key;
 import dev.opencollab.paletter.tools.generate.component.BehaviourKeys.Leaf;
@@ -23,14 +22,15 @@ import dev.opencollab.paletter.tools.model.rule.Rule;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * Writes the behaviour keys of {@link BehaviourKeys}: the public constants ({@code BlockBehaviour}, {@code ItemBehaviour}),
- * their groups ({@code BehaviourGroup}: the groups that have keys, in the order of {@link Group}) and the internal {@code WireRules}, which read a key's value from the component data of a block state or item.
+ * Writes the behaviour keys of {@link BehaviourKeys}: the public constants ({@code BlockBehaviour}, {@code ItemBehaviour})
+ * and the internal {@code WireRules}, which read a key's value from the component data of a block state or item.
  * <p>
  * A {@link Leaf} key is read from its wire leaf by the rule {@code mappings.json} inferred from the add-on field onto
  * that leaf, in every protocol window (the windows must agree: the reader has no protocol). Generation fails when the
@@ -39,7 +39,8 @@ import java.util.TreeMap;
  *     <li>A leaf in {@code item_properties} is the item's engine property as BDS sends it (BDS fills it from the
  *     component, e.g. {@code use_duration} seconds as ticks): read as sent.</li>
  *     <li>Any other leaf holds the add-on value under the rule; the rule is inverted to read the add-on value back
- *     ({@code identity}; {@code linear}: (wire - offset) / scale). Other kinds fail generation.</li>
+ *     ({@code identity}; {@code linear}: (wire - offset) / scale; for a key of a component value class, the table from
+ *     add-on to wire value, backwards). Other kinds fail generation.</li>
  *     <li>Where the newest behaviour probe capture ({@code data/bds/<build>/behaviour-probe/capture.json}) measured the
  *     engine value against the component value ({@code <key>.components}: pairs of {@code component} and {@code engine}),
  *     the linear relation fitted to the pairs converts the add-on value to engine units (friction: 1 - value). A relation
@@ -56,7 +57,6 @@ final class BehaviourSource {
     static final double PROBE_TOLERANCE = 0.002;
 
     private static final ClassName BEHAVIOUR_KEY = ClassName.get(API_PKG, "BehaviourKey");
-    private static final ClassName BEHAVIOUR_GROUP = ClassName.get(API_PKG, "BehaviourGroup");
     private static final ClassName PROPERTIES = ClassName.get("dev.opencollab.paletter.property", "Properties");
     private static final ClassName NBT_MAP = ClassName.get("org.cloudburstmc.nbt", "NbtMap");
     private static final ClassName SHAPE_RULES = ClassName.get(INTERNAL_PKG, "ShapeRules");
@@ -96,7 +96,6 @@ final class BehaviourSource {
             String name = constantsClass(owner);
             files.put(API_PKG.replace('.', '/') + "/" + name + ".java", file(API_PKG, constants(owner, keys)));
         }
-        files.put(API_PKG.replace('.', '/') + "/BehaviourGroup.java", file(API_PKG, groups(keys)));
         files.put(INTERNAL_PKG.replace('.', '/') + "/WireRules.java", file(INTERNAL_PKG, wireRules(keys, mappings, probe, probeReference)));
         return files;
     }
@@ -113,8 +112,14 @@ final class BehaviourSource {
         return key.name().toUpperCase(Locale.ROOT);
     }
 
+    /** @return the value type of a key: {@code <Component>.<ValueClass>} is a value class of the owner's component package */
     private static ClassName type(Key key) {
-        return key.type().equals("BlockShape") || key.type().equals("ItemRarity") ? ClassName.get(API_PKG, key.type()) : ClassName.get("java.lang", key.type());
+        int dot = key.type().indexOf('.');
+        if (dot >= 0) {
+            String pkg = key.owner() == Owner.BLOCK ? "dev.opencollab.paletter.block.component" : "dev.opencollab.paletter.item.component";
+            return ClassName.get(pkg, key.type().substring(0, dot), key.type().substring(dot + 1));
+        }
+        return ClassName.get(key.type().equals("BlockShape") ? API_PKG : "java.lang", key.type());
     }
 
     /** @return the raw key class of a key: {@code FloatKey}, {@code IntKey} and {@code BooleanKey} return primitives */
@@ -145,10 +150,9 @@ final class BehaviourSource {
         for (Key key : keys) {
             // the ordinal is the position among every key, block and item ones alike
             CodeBlock initializer = key.type().equals("Float") || key.type().equals("Integer") || key.type().equals("Boolean")
-                ? CodeBlock.of("new $T<>($S, $T.Owner.$L, $L, $T.$L)", keyClass(key), key.name(), BEHAVIOUR_KEY, owner.name(), all.indexOf(key),
-                    BEHAVIOUR_GROUP, key.group().name())
-                : CodeBlock.of("new $T<>($S, $T.Owner.$L, $L, $T.$L, $T.class)", ClassName.get(API_PKG, "ObjectKey"), key.name(), BEHAVIOUR_KEY,
-                    owner.name(), all.indexOf(key), BEHAVIOUR_GROUP, key.group().name(), type(key));
+                ? CodeBlock.of("new $T<>($S, $T.Owner.$L, $L)", keyClass(key), key.name(), BEHAVIOUR_KEY, owner.name(), all.indexOf(key))
+                : CodeBlock.of("new $T<>($S, $T.Owner.$L, $L, $T.class)", ClassName.get(API_PKG, "ObjectKey"), key.name(), BEHAVIOUR_KEY,
+                    owner.name(), all.indexOf(key), type(key));
             FieldSpec.Builder field = FieldSpec.builder(keyType(key, owner), constant(key), Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
                 .initializer(initializer);
             String doc = doc(key);
@@ -174,35 +178,6 @@ final class BehaviourSource {
             .beginControlFlow("if (key.name().equals(name))").addStatement("return key").endControlFlow()
             .endControlFlow()
             .addStatement("return null").build());
-        return type.build();
-    }
-
-    // ---- BehaviourGroup ------------------------------------------------------------------------------------------------
-
-    private static TypeSpec groups(List<Key> keys) {
-        TypeSpec.Builder type = TypeSpec.enumBuilder("BehaviourGroup").addModifiers(Modifier.PUBLIC)
-            .addJavadoc("""
-                The groups of behaviour keys a {@code Paletter} loads: {@code Paletter.Builder#behaviour(BehaviourGroup...)} names them,
-                and every group by default. A Paletter builds the values of the groups it loads when it compiles a palette, and only
-                those: reading a key of another group throws {@link IllegalStateException}. Each key is in one group
-                ({@link BehaviourKey#group()}).
-
-                @since 1.0.0
-                """);
-        for (Group group : Group.values()) {
-            List<Key> members = keys.stream().filter(k -> k.group() == group).toList();
-            if (members.isEmpty()) {
-                continue;
-            }
-            CodeBlock.Builder doc = CodeBlock.builder().add("$L\n<p>\nKeys: ", group.doc);
-            for (int i = 0; i < members.size(); i++) {
-                Key key = members.get(i);
-                // One key per line: javapoet does not prefix the lines it wraps inside Javadoc
-                doc.add(i == 0 ? "" : i == members.size() - 1 ? "\nand " : ",\n")
-                    .add("{@link $T#$L}", ClassName.get(API_PKG, constantsClass(key.owner())), constant(key));
-            }
-            type.addEnumConstant(group.name(), TypeSpec.anonymousClassBuilder("").addJavadoc(doc.add(".\n").build()).build());
-        }
         return type.build();
     }
 
@@ -247,8 +222,8 @@ final class BehaviourSource {
         TypeSpec.Builder type = TypeSpec.classBuilder("WireRules").addModifiers(Modifier.PUBLIC, Modifier.FINAL)
             .addJavadoc("Behaviour values read from the component data BDS sends (or Paletter sends for custom content): one rule per key.\n"
                 + "The same rules read vanilla wire data and custom components, so the tests check them against the vanilla dumps on\n"
-                + "the data driven blocks that carry both. Scalar rules are the inferred rules of {@code data/model/mappings.json}\n"
-                + "read backwards; the shapes are the hand-written {@link ShapeRules}.\n")
+                + "the data driven blocks that carry both. Scalar rules and the tables of component values are the inferred rules of\n"
+                + "{@code data/model/mappings.json} read backwards; the shapes are the hand-written {@link ShapeRules}.\n")
             .addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build());
 
         CodeBlock.Builder components = CodeBlock.builder();
@@ -273,7 +248,7 @@ final class BehaviourSource {
             read.endControlFlow();
         }
         components.addStatement("return $T.of()", List.class);
-        read.addStatement("return null");
+        CodeBlock reads = read.addStatement("return null").build();
 
         type.addMethod(MethodSpec.methodBuilder("components").addModifiers(Modifier.PUBLIC, Modifier.STATIC)
             .addJavadoc("@return the add-on component names (e.g. {@code minecraft:friction}) a user sets to set the key; empty if the\n"
@@ -289,15 +264,13 @@ final class BehaviourSource {
             .addStatement("return key.type().cast(read(key, properties))").build());
         type.addMethod(MethodSpec.methodBuilder("read").addModifiers(Modifier.PRIVATE, Modifier.STATIC)
             .returns(ApiSource.nullable(ClassName.OBJECT)).addParameter(ANY_KEY, "key").addParameter(PROPERTIES, "properties")
-            .addCode(read.build()).build());
+            .addCode(reads).build());
         type.addMethod(number("floatOf", Float.class, "floatValue"));
         type.addMethod(number("intOf", Integer.class, "intValue"));
-        if (keys.stream().anyMatch(key -> key.wire() != null && key.type().equals("ItemRarity"))) {
-            ClassName rarity = ClassName.get(API_PKG, "ItemRarity");
-            type.addMethod(MethodSpec.methodBuilder("rarityOf").addModifiers(Modifier.PRIVATE, Modifier.STATIC)
-                .returns(ApiSource.nullable(rarity)).addParameter(ApiSource.nullable(NBT_MAP), "map").addParameter(String.class, "field")
-                .addStatement("return map != null && map.get(field) instanceof String name ? $T.valueOf(name.toUpperCase($T.ROOT)) : null", rarity,
-                    Locale.class).build());
+        if (reads.toString().contains("stringOf(")) {
+            type.addMethod(MethodSpec.methodBuilder("stringOf").addModifiers(Modifier.PRIVATE, Modifier.STATIC)
+                .returns(ApiSource.nullable(ClassName.get(String.class))).addParameter(ApiSource.nullable(NBT_MAP), "map").addParameter(String.class, "field")
+                .addStatement("return map != null && map.get(field) instanceof String value ? value : null").build());
         }
         return type.build();
     }
@@ -310,12 +283,9 @@ final class BehaviourSource {
 
     private static void leafRead(CodeBlock.Builder read, Key key, Leaf leaf, JsonObject mappings, JsonObject probe, String probeReference) {
         String where = key.owner().name().toLowerCase(Locale.ROOT) + ":" + key.name();
-        if (key.type().equals("ItemRarity")) {
-            rarityRead(read, where, key, leaf, mappings);
-            return;
-        }
-        if (!key.type().equals("Float") && !key.type().equals("Integer")) {
-            throw new GenerationException(where + ": a wire leaf is read as a number, the key is " + key.type());
+        boolean valueClass = key.type().contains(".");
+        if (!valueClass && !key.type().equals("Float") && !key.type().equals("Integer")) {
+            throw new GenerationException(where + ": a wire leaf is read as a number or a component value, the key is " + key.type());
         }
         JsonObject rule = rule(where, key.owner(), leaf, mappings);
         String wire = rule.get("wire").getAsString();
@@ -325,9 +295,13 @@ final class BehaviourSource {
         }
         String wireComponent = wire.substring(0, dot);
         String wireField = wire.substring(dot + 1);
+        String from = leaf.component() + (leaf.field().isEmpty() ? " (value form)" : " " + leaf.field());
+        if (valueClass) {
+            valueRead(read, where, key, rule, from, wireComponent, wireField);
+            return;
+        }
         String getter = key.type().equals("Float") ? "floatOf" : "intOf";
         CodeBlock get = CodeBlock.of("$N(properties.component($S), $S)", getter, wireComponent, wireField);
-        String from = leaf.component() + (leaf.field().isEmpty() ? " (value form)" : " " + leaf.field());
         Relation relation = relation(where, key.name(), probe, probeReference);
         if (wireComponent.equals("item_properties")) {
             if (relation != null) {
@@ -376,21 +350,32 @@ final class BehaviourSource {
     }
 
     /**
-     * A rarity is a name on the wire: the rule onto the leaf must be the table that writes each rarity's name as itself (what
-     * BDS does with another name, {@code common}, the reader leaves to the user's component, which only takes the names).
+     * A key of a component value class reads the table rule onto its leaf backwards, wire value to add-on value. Of the add-on
+     * values that write one wire value, the wire value itself is read back (rarity's {@code common}, not the probe's
+     * {@code paletter_value} that BDS writes as {@code common}); a wire value the table does not write reads as null.
      */
-    private static void rarityRead(CodeBlock.Builder read, String where, Key key, Leaf leaf, JsonObject mappings) {
-        JsonObject rule = rule(where, key.owner(), leaf, mappings);
-        String wire = rule.get("wire").getAsString();
-        int dot = wire.indexOf('.');
-        JsonObject table = rule.has("table") ? rule.getAsJsonObject("table") : null;
-        for (String name : List.of("common", "uncommon", "rare", "epic")) {
-            if (!rule.get("kind").getAsString().equals("table") || table == null || !table.has(name) || !table.get(name).getAsString().equals(name)) {
-                throw new GenerationException(where + ": the rule onto " + wire + " does not write the rarity " + name + " as itself: " + rule);
-            }
+    private static void valueRead(CodeBlock.Builder read, String where, Key key, JsonObject rule, String from, String wireComponent, String wireField) {
+        String wire = wireComponent + "." + wireField;
+        String nbt = rule.has("nbt") ? rule.get("nbt").getAsString() : "";
+        if (!List.of("table", "enum-table").contains(rule.get("kind").getAsString()) || !List.of("int", "string").contains(nbt)) {
+            throw new GenerationException(where + ": a component value is read back from a table onto an int or string leaf; the rule onto "
+                + wire + " is " + rule);
         }
-        read.add("// $L $L -> $L (table): the rarity's name\n", leaf.component(), leaf.field(), wire);
-        read.addStatement("return rarityOf(properties.component($S), $S)", wire.substring(0, dot), wire.substring(dot + 1));
+        boolean ints = nbt.equals("int");
+        Comparator<String> order = ints ? Comparator.comparingInt(Integer::parseInt) : Comparator.naturalOrder();
+        Map<String, List<String>> writers = new TreeMap<>(order);
+        rule.getAsJsonObject("table").entrySet().forEach(e -> writers.computeIfAbsent(e.getValue().getAsString(), w -> new ArrayList<>()).add(e.getKey()));
+        read.add("// $L -> $L ($L): read back\n", from, wire, describe(rule));
+        read.add("return switch ($N(properties.component($S), $S)) {\n$>", ints ? "intOf" : "stringOf", wireComponent, wireField);
+        read.add("case null -> null;\n");
+        writers.forEach((value, addons) -> {
+            String addon = addons.contains(value) ? value : addons.size() == 1 ? addons.getFirst() : null;
+            if (addon == null) {
+                throw new GenerationException(where + ": " + addons + " all write " + value + " onto " + wire + "; which to read back is ambiguous");
+            }
+            read.add(ints ? "case $L -> $T.of($S);\n" : "case $S -> $T.of($S);\n", value, type(key), addon);
+        });
+        read.add("default -> null;\n$<};\n");
     }
 
     /** {@code scale * x + offset}, without a unit scale or a zero offset. */

@@ -16,6 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** The hand-written runtime of the generated behaviour data: cells, schemas, the version builder and the version lookup. */
@@ -136,6 +137,26 @@ class VanillaRuntimeTest {
         }
         assertEquals(full.customDefault(V3, BlockBehaviour.FRICTION), retained.customDefault(V3, BlockBehaviour.FRICTION));
         assertEquals(V2, retained.customDefault(V3, BlockBehaviour.FRICTION).captured(), "V3 inherits V2's default");
+    }
+
+    @Test
+    void marksOfVersionsThatWereNotBuiltAreDroppedAndAMisnamedOneStillThrows() {
+        Capture capture = new Capture(Provenance.Source.SCRIPT_API, "s", V1);
+        Capture other = new Capture(Provenance.Source.WIRE, "w", V1);
+        // The generated data stops before V3, newer than every served version
+        VanillaBehaviour.Builder behaviour = VanillaBehaviour.builder(V1, V2, V3);
+        behaviour.version(V1);
+        behaviour.version(V2);
+        behaviour.dispute(V1, V3, capture, BlockBehaviour.FRICTION, "a:all", other, 1f);
+        behaviour.note(V3, V3, capture, BlockBehaviour.FRICTION, "a:third", "n");
+        VanillaBehaviour built = behaviour.build();
+        assertEquals(Map.of("a:all", 1), marksByIdentifier(built));
+        assertEquals(1, built.marks.values().iterator().next().getFirst().to(), "cut short at the newest built version");
+
+        VanillaBehaviour.Builder misnamed = VanillaBehaviour.builder(V1, V2, V3);
+        misnamed.version(V1);
+        misnamed.note(DataVersion.of("2.5", 25), V3, capture, BlockBehaviour.FRICTION, "a:x", "n");
+        assertThrows(IllegalArgumentException.class, misnamed::build, "a version the data does not generate");
     }
 
     @Test

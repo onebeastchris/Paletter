@@ -21,7 +21,7 @@ class BehaviourEvidenceTest {
         "probe", Set.of("climbing"), "inventory", Set.of("minecraft:friction"), Set.of("minecraft:max_stack_size"));
 
     private static Key key(Owner owner, String name, List<String> sources, BehaviourKeys.Wire wire) {
-        return new Key(owner, name, "Boolean", "", sources, Conversion.NONE, wire, BehaviourKeys.Group.MISC);
+        return new Key(owner, name, "Boolean", "", sources, Conversion.NONE, wire);
     }
 
     @Test

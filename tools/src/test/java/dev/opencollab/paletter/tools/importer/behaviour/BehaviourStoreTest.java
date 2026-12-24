@@ -3,6 +3,7 @@ package dev.opencollab.paletter.tools.importer.behaviour;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.block.component.Movable;
 import dev.opencollab.paletter.internal.behaviour.Provenance.Source;
 import dev.opencollab.paletter.data.DataVersion;
 import org.junit.jupiter.api.Test;
@@ -18,6 +19,7 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class BehaviourStoreTest {
@@ -36,6 +38,7 @@ class BehaviourStoreTest {
         int strong = builder.capture(V1, Source.CLOUDBURST_DATA, "cb1", List.of(2, 1), List.of());
         builder.blocks(BlockBehaviour.FRICTION, strong, Map.of(1, 0.6f, 2, 0.98f));
         builder.blocks(BlockBehaviour.COLLISION_SHAPE, strong, Map.of(1, BlockShape.FULL_CUBE, 2, SLAB));
+        builder.blocks(BlockBehaviour.MOVEMENT_TYPE, strong, Map.of(1, Movable.MovementType.PUSH_PULL, 2, Movable.MovementType.of("wobble")));
         int later = builder.capture(V3, Source.CLOUDBURST_DATA, "cb3", List.of(1, 2, -7), List.of());
         builder.blocks(BlockBehaviour.FRICTION, later, Map.of(1, 0.6f, 2, 0.9f, -7, 0.6f));
         builder.blocks(BlockBehaviour.COLLISION_SHAPE, later, Map.of(1, BlockShape.FULL_CUBE, 2, SLAB, -7, BlockShape.EMPTY));
@@ -78,7 +81,7 @@ class BehaviourStoreTest {
         BehaviourStore read = BehaviourStore.read(new ByteArrayInputStream(bytes));
         for (DataVersion version : List.of(V1, V2, V3, NEWER)) {
             for (int id : new int[] {1, 2, 3, -7}) {
-                for (var key : List.of(BlockBehaviour.FRICTION, BlockBehaviour.COLLISION_SHAPE)) {
+                for (var key : List.of(BlockBehaviour.FRICTION, BlockBehaviour.COLLISION_SHAPE, BlockBehaviour.MOVEMENT_TYPE)) {
                     BehaviourStore.Resolved a = store.block(key, id, version);
                     BehaviourStore.Resolved b = read.block(key, id, version);
                     assertEquals(a == null ? null : a.value(), b == null ? null : b.value(), key + " " + id + " " + version);
@@ -86,6 +89,7 @@ class BehaviourStoreTest {
                 }
             }
         }
+        assertSame(Movable.MovementType.PUSH_PULL, read.block(BlockBehaviour.MOVEMENT_TYPE, 1, V1).value(), "a documented value reads as its constant");
         assertArrayEquals(bytes, bytes(read), "deterministic");
     }
 

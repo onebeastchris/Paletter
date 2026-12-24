@@ -35,6 +35,26 @@ class BehaviourKeysTest {
     }
 
     @Test
+    void addonValuesOfScriptApiNames() {
+        assertEquals("push_pull", BehaviourKeys.addonValue("PushPull"));
+        assertEquals("push", BehaviourKeys.addonValue("Push"));
+        assertEquals("red_stone_wire", BehaviourKeys.addonValue("RedStoneWire"));
+        assertEquals("push_pull", BehaviourKeys.addonValue("push_pull"), "an add-on value stays");
+    }
+
+    /** A key typed {@code <Component>.<ValueClass>} names a value class of its owner's component package. */
+    @Test
+    void everyValueClassTypeExists() throws ReflectiveOperationException {
+        for (Key key : BehaviourKeys.KEYS) {
+            if (key.type().contains(".")) {
+                String pkg = key.owner() == BehaviourKeys.Owner.BLOCK ? "dev.opencollab.paletter.block.component" : "dev.opencollab.paletter.item.component";
+                Class<?> type = Class.forName(pkg + "." + key.type().replace('.', '$'));
+                assertEquals(type, type.getMethod("of", String.class).getReturnType(), key.name());
+            }
+        }
+    }
+
+    @Test
     void everyKeyAnAddonComponentSetsHasTheDerivedNameOrAnException() throws IOException {
         Map<String, Set<String>> fields = componentFields();
         Set<String> exceptions = new HashSet<>();

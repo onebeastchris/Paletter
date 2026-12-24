@@ -49,7 +49,7 @@ public final class AnticheatExample {
 
     /** The friction of the block under the feet: a float, not boxed. */
     float frictionUnder(double x, double y, double z) {
-        return valuesAt((int) Math.floor(x), (int) Math.floor(y - 0.5), (int) Math.floor(z)).get(BlockBehaviour.FRICTION);
+        return valuesAt((int) Math.floor(x), (int) Math.floor(y - 0.5), (int) Math.floor(z)).getOrThrow(BlockBehaviour.FRICTION);
     }
 
     /** The collision boxes of the blocks in a 3x3x3 cube around a position, in world coordinates. */
@@ -58,7 +58,7 @@ public final class AnticheatExample {
         for (int x = px - 1; x <= px + 1; x++) {
             for (int y = py - 1; y <= py + 1; y++) {
                 for (int z = pz - 1; z <= pz + 1; z++) {
-                    BlockShape shape = valuesAt(x, y, z).get(BlockBehaviour.COLLISION_SHAPE);
+                    BlockShape shape = valuesAt(x, y, z).getOrThrow(BlockBehaviour.COLLISION_SHAPE);
                     for (BlockShape.Box box : shape.boxes()) {
                         boxes.add(new float[] {x + box.minX(), y + box.minY(), z + box.minZ(), x + box.maxX(), y + box.maxY(), z + box.maxZ()});
                     }

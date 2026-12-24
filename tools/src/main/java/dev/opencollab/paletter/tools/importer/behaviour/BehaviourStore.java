@@ -12,7 +12,6 @@ import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
-import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.data.DataVersion;
 import dev.opencollab.paletter.internal.behaviour.Provenance;
 import dev.opencollab.paletter.internal.data.PaletteDataCodec;
@@ -63,12 +62,14 @@ import java.util.TreeSet;
  * defaults: [{version, key, source, reference, values: [one]}]   the BDS default of custom content without the component,
  *                                   as the version's own capture measured it
  * rarity: [{version, reference, rules}]   the rules of item rarity the version's own capture read: rules is
- *                                   {enchanted: {base: rarity}, exempt: [item], fixed: {item: rarity}, tagged: [{item, tag, int, rarity}]}
+ *                                   {enchanted: {base: rarity}, exempt: [item], fixed: {item: rarity}, tagged: [{item, tag, int, rarity}]},
+ *                                   each rarity its add-on value ({@code common}, ...)
  * metadata: {...}                   what generated the file and from which sources (informational)
  * _generated: string                who wrote the file; readers ignore it, tests check it
  * </pre>
- * Values by key type: float list, int array, byte array (booleans), string list, int array of shape indexes, string list of
- * rarity names.
+ * Values by key type: float list, int array, byte array (booleans), string list, int array of shape indexes, and for a value
+ * class of a component ({@code Movable.MovementType}, {@code Rarity.Value}) a string list of add-on values ({@code push_pull},
+ * {@code common}).
  */
 public final class BehaviourStore {
     public static final int FORMAT = 1;
@@ -805,9 +806,9 @@ public final class BehaviourStore {
         } else if (type == BlockShape.class) {
             int[] array = column.getIntArray("values");
             read = i -> shapes.get(array[i]);
-        } else if (type == ItemRarity.class) {
+        } else if (ValueClasses.is(type)) {
             List<String> list = column.getList("values", NbtType.STRING);
-            read = i -> ItemRarity.valueOf(list.get(i));
+            read = i -> ValueClasses.of(type, list.get(i));
         } else {
             throw new IOException("Unsupported value type of " + key);
         }
@@ -935,8 +936,8 @@ public final class BehaviourStore {
             entry.putList("values", NbtType.STRING, Arrays.stream(values).map(String.class::cast).toList());
         } else if (type == BlockShape.class) {
             entry.putIntArray("values", Arrays.stream(values).mapToInt(v -> shapes.computeIfAbsent((BlockShape) v, s -> shapes.size())).toArray());
-        } else if (type == ItemRarity.class) {
-            entry.putList("values", NbtType.STRING, Arrays.stream(values).map(v -> ((ItemRarity) v).name()).toList());
+        } else if (ValueClasses.is(type)) {
+            entry.putList("values", NbtType.STRING, Arrays.stream(values).map(ValueClasses::value).toList());
         } else {
             throw new IllegalArgumentException("Unsupported value type of " + key);
         }

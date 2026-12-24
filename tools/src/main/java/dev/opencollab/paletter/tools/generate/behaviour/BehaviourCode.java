@@ -10,6 +10,7 @@ import com.palantir.javapoet.JavaFile;
 import com.palantir.javapoet.MethodSpec;
 import com.palantir.javapoet.TypeSpec;
 import dev.opencollab.paletter.data.DataVersion;
+import dev.opencollab.paletter.item.component.Rarity;
 import org.cloudburstmc.nbt.NbtMap;
 import org.cloudburstmc.nbt.NbtType;
 import dev.opencollab.paletter.internal.behaviour.Provenance;
@@ -40,6 +41,7 @@ public final class BehaviourCode {
     private static final ClassName DATA_VERSION = ClassName.get(DataVersion.class);
     private static final ClassName SOURCE = ClassName.get(Provenance.Source.class);
     private static final ClassName RARITY_RULES = ClassName.get("dev.opencollab.paletter.internal.behaviour", "RarityRules");
+    private static final ClassName RARITY = ClassName.get(Rarity.Value.class);
 
     /**
      * @param files by path from the repository root
@@ -70,11 +72,20 @@ public final class BehaviourCode {
         BehaviourComments comments = new BehaviourComments(model, literals::comment, BehaviourLiterals::report);
         BehaviourStatements statements = new BehaviourStatements(model, literals, comments);
         BehaviourOps.Sim sim = new BehaviourOps.Sim();
+        // Every generated version, built or not: a mark naming another version is a generator bug, and the builder throws
+        List<CodeBlock> generated = model.versions.stream()
+            .map(v -> CodeBlock.of("$T." + names.versions.get(v.version().name()), BehaviourLiterals.CAPTURES)).toList();
         MethodSpec.Builder load = MethodSpec.methodBuilder("load").addModifiers(Modifier.PUBLIC, Modifier.STATIC).returns(VANILLA_BEHAVIOUR)
-            .addJavadoc("@return the behaviour values of every generated version, built now\n")
-            .addStatement("$T behaviour = $T.builder()", BUILDER, VANILLA_BEHAVIOUR);
+            .addParameter(int.class, "newest")
+            .addJavadoc("@param newest the protocol of the newest served version: newer versions are not built\n"
+                + "@return the behaviour values of the generated versions up to that protocol, built now\n")
+            .addStatement("$T behaviour = $T.builder($L)", BUILDER, VANILLA_BEHAVIOUR, CodeBlock.join(generated, ", "));
         BehaviourModel.Version before = null;
         for (BehaviourModel.Version version : model.versions) {
+            if (before != null) {
+                load.beginControlFlow("if ($T." + names.versions.get(version.version().name()) + ".protocolVersion() > newest)", BehaviourLiterals.CAPTURES)
+                    .addStatement("return finish(behaviour)").endControlFlow();
+            }
             List<Op> ops = BehaviourDiff.diff(sim, version);
             String suffix = BehaviourNames.constant(version.version().name());
             String valuesClass = before == null ? "BehaviourBase" : "BehaviourChanges" + suffix;
@@ -98,11 +109,13 @@ public final class BehaviourCode {
         types.addAll(chunked("BehaviourMarks", "What the sources of captures said they post-processed (notes), the values other captures "
             + "disputed where nothing direct from BDS settles them, each for the versions it holds in, and the BDS defaults of custom content.",
             marks(model, literals, names), BUILDER, "b"));
-        load.addStatement("BehaviourMarks.load(behaviour)").addStatement("return behaviour.build()");
+        load.addStatement("return finish(behaviour)");
+        MethodSpec finish = MethodSpec.methodBuilder("finish").addModifiers(Modifier.PRIVATE, Modifier.STATIC).returns(VANILLA_BEHAVIOUR)
+            .addParameter(BUILDER, "behaviour").addStatement("BehaviourMarks.load(behaviour)").addStatement("return behaviour.build()").build();
         types.add(TypeSpec.classBuilder("BehaviourData").addModifiers(Modifier.PUBLIC, Modifier.FINAL)
             .addJavadoc("The bundled behaviour values of vanilla blocks and items, generated from the captures: what "
-                + "{@code VanillaBehaviour.bundled()} loads, the first time behaviour values are asked for.\n")
-            .addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build()).addMethod(load.build()).build());
+                + "{@code VanillaBehaviour} loads, up to the newest version a {@code Paletter} serves.\n")
+            .addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build()).addMethod(load.build()).addMethod(finish).build());
         Map<String, String> files = new TreeMap<>();
         String header = GENERATOR.substring(3) + " from " + input + "\nand the bundled palettes. Do not edit; see docs/data-pipeline.md.";
         // The constants by their names alone: .collisionShape(BOX_0_0_0_16_8_16), .destroyTime(CLOUDBURST_DATA_26_60)
@@ -148,13 +161,12 @@ public final class BehaviourCode {
     /** @return {@code RarityRules.builder()...build()} of the rules of a capture ({@link BehaviourStore.RarityCapture}) */
     static CodeBlock rarityRules(NbtMap rules) {
         CodeBlock.Builder code = CodeBlock.builder().add("$T.builder()", RARITY_RULES);
-        new TreeMap<>(rules.getCompound("enchanted")).forEach((base, rarity) -> code.add("\n.enchanted($T.$L, $T.$L)", BehaviourLiterals.ITEM_RARITY, base,
-            BehaviourLiterals.ITEM_RARITY, rarity));
+        new TreeMap<>(rules.getCompound("enchanted")).forEach((base, rarity) -> code.add("\n.enchanted($T.of($S), $T.of($S))", RARITY, base, RARITY, rarity));
         new java.util.TreeSet<>(rules.getList("exempt", NbtType.STRING)).forEach(item -> code.add("\n.exempt($S)", item));
-        new TreeMap<>(rules.getCompound("fixed")).forEach((item, rarity) -> code.add("\n.fixed($S, $T.$L)", item, BehaviourLiterals.ITEM_RARITY, rarity));
+        new TreeMap<>(rules.getCompound("fixed")).forEach((item, rarity) -> code.add("\n.fixed($S, $T.of($S))", item, RARITY, rarity));
         for (NbtMap tagged : rules.getList("tagged", NbtType.COMPOUND)) {
-            code.add("\n.tagged($S, $S, $L, $T.$L)", tagged.getString("item"), tagged.getString("tag"), tagged.getInt("int"),
-                BehaviourLiterals.ITEM_RARITY, tagged.getString("rarity"));
+            code.add("\n.tagged($S, $S, $L, $T.of($S))", tagged.getString("item"), tagged.getString("tag"), tagged.getInt("int"), RARITY,
+                tagged.getString("rarity"));
         }
         return code.add("\n.build()").build();
     }

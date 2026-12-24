@@ -2,21 +2,24 @@ package dev.opencollab.paletter.behaviour;
 
 import dev.opencollab.paletter.annotation.Internal;
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import dev.opencollab.paletter.Palette;
 import dev.opencollab.paletter.block.RegisteredBlockState;
 import dev.opencollab.paletter.internal.behaviour.Behaviour;
-import dev.opencollab.paletter.internal.behaviour.Column;
 
 /**
  * The behaviour values of one block state in one palette: {@code palette.resolve(state).behaviour()}. A handle is the
- * palette's values and the position of the state in them: {@code get} reads an array and neither allocates nor boxes.
- * Call {@code palette.resolve(...).behaviour().get(key)} on the hot path as it is; inlined, the handle costs nothing. Handles
- * are equal for the same state in the same palette; compare them with {@code equals}, not {@code ==}.
+ * palette's values and the position of the state in them: reading a value reads two arrays and allocates nothing (a
+ * boxed value is one shared instance). Call {@code palette.resolve(...).behaviour().getOrThrow(key)} on the hot path as it
+ * is; inlined, the handle costs nothing. Handles are equal for the same state in the same palette; compare them with
+ * {@code equals}, not {@code ==}.
  * <p>
- * {@code get} returns the value: what the user's component sets, else the vanilla value, else BDS's default for custom
- * content. It throws {@link IllegalStateException} where no value is known: a custom block that does not set
- * a key whose BDS default is not captured ({@link BlockBehaviour#DESTROY_TIME}, {@link BlockBehaviour#OUTLINE_SHAPE}).
- * {@code getOrElse} returns its fallback there instead. The keys are typed by whose values they read: the compiler rejects an {@link ItemBehaviour} key here.
+ * The value is what the user's component sets, else the vanilla value, else BDS's default for custom content. Where none
+ * is known (a custom block that does not set a key whose BDS default is not captured, such as
+ * {@link BlockBehaviour#DESTROY_TIME} or {@link BlockBehaviour#OUTLINE_SHAPE}), {@code get} returns null,
+ * {@code getOrElse} its fallback, and {@code getOrThrow} throws {@link IllegalStateException}. With
+ * {@code Paletter.Builder#behaviour(false)}, every one of them throws {@link IllegalStateException}. The keys are typed by
+ * whose values they read: the compiler rejects an {@link ItemBehaviour} key here.
  *
  * @since 1.0.0
  */
@@ -52,48 +55,33 @@ public final class BlockValues {
      * Returns the value of a float key.
      *
      * @param key a float key of blocks
-     * @return the value
-     * @throws IllegalStateException if no value is known
+     * @return the value, or null if none is known
      * @since 1.0.0
      */
-    public float get(@NonNull FloatKey<BlockValues> key) {
-        Column column = behaviour.blockColumn(key);
-        if (!column.known(index)) {
-            throw behaviour.missing(state(), key);
-        }
-        return column.getFloat(index);
+    public @Nullable Float get(@NonNull FloatKey<BlockValues> key) {
+        return (Float) value(key);
     }
 
     /**
      * Returns the value of an int key.
      *
      * @param key an int key of blocks
-     * @return the value
-     * @throws IllegalStateException if no value is known
+     * @return the value, or null if none is known
      * @since 1.0.0
      */
-    public int get(@NonNull IntKey<BlockValues> key) {
-        Column column = behaviour.blockColumn(key);
-        if (!column.known(index)) {
-            throw behaviour.missing(state(), key);
-        }
-        return column.getInt(index);
+    public @Nullable Integer get(@NonNull IntKey<BlockValues> key) {
+        return (Integer) value(key);
     }
 
     /**
      * Returns the value of a boolean key.
      *
      * @param key a boolean key of blocks
-     * @return the value
-     * @throws IllegalStateException if no value is known
+     * @return the value, or null if none is known
      * @since 1.0.0
      */
-    public boolean get(@NonNull BooleanKey<BlockValues> key) {
-        Column column = behaviour.blockColumn(key);
-        if (!column.known(index)) {
-            throw behaviour.missing(state(), key);
-        }
-        return column.getBoolean(index);
+    public @Nullable Boolean get(@NonNull BooleanKey<BlockValues> key) {
+        return (Boolean) value(key);
     }
 
     /**
@@ -101,17 +89,12 @@ public final class BlockValues {
      *
      * @param <T> the value type of the key
      * @param key an object key of blocks
-     * @return the value, never null
-     * @throws IllegalStateException if no value is known
+     * @return the value, or null if none is known
      * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
-    public <T> @NonNull T get(@NonNull ObjectKey<BlockValues, T> key) {
-        Object value = behaviour.blockColumn(key).get(index);
-        if (value == null) {
-            throw behaviour.missing(state(), key);
-        }
-        return (T) value;
+    public <T> @Nullable T get(@NonNull ObjectKey<BlockValues, T> key) {
+        return (T) value(key);
     }
 
     /**
@@ -123,8 +106,7 @@ public final class BlockValues {
      * @since 1.0.0
      */
     public float getOrElse(@NonNull FloatKey<BlockValues> key, float fallback) {
-        Column column = behaviour.blockColumn(key);
-        return column.known(index) ? column.getFloat(index) : fallback;
+        return value(key) instanceof Float v ? v : fallback;
     }
 
     /**
@@ -136,8 +118,7 @@ public final class BlockValues {
      * @since 1.0.0
      */
     public int getOrElse(@NonNull IntKey<BlockValues> key, int fallback) {
-        Column column = behaviour.blockColumn(key);
-        return column.known(index) ? column.getInt(index) : fallback;
+        return value(key) instanceof Integer v ? v : fallback;
     }
 
     /**
@@ -149,8 +130,7 @@ public final class BlockValues {
      * @since 1.0.0
      */
     public boolean getOrElse(@NonNull BooleanKey<BlockValues> key, boolean fallback) {
-        Column column = behaviour.blockColumn(key);
-        return column.known(index) ? column.getBoolean(index) : fallback;
+        return value(key) instanceof Boolean v ? v : fallback;
     }
 
     /**
@@ -163,29 +143,79 @@ public final class BlockValues {
      * @since 1.0.0
      */
     @SuppressWarnings("unchecked")
-    public <T> T getOrElse(@NonNull ObjectKey<BlockValues, T> key, T fallback) {
-        Object value = behaviour.blockColumn(key).get(index);
+    public <T> T getOrElse(@NonNull ObjectKey<BlockValues, T> key, @Nullable T fallback) {
+        Object value = value(key);
         return value == null ? fallback : (T) value;
     }
 
     /**
-     * Tells whether a value is known for a key, that is whether {@code get} returns one instead of throwing.
+     * Returns the value of a float key, which must be known.
      *
-     * @param key a key of blocks
-     * @return true if a value is known
-     * @throws IllegalArgumentException if the key is not a block key
-     * @throws IllegalStateException if behaviour values are switched off ({@code Paletter.Builder#behaviour(false)})
+     * @param key a float key of blocks
+     * @return the value
+     * @throws IllegalStateException if no value is known; the message says why ({@link #explain})
      * @since 1.0.0
      */
-    public boolean has(@NonNull BehaviourKey<?> key) {
-        return behaviour.blockColumn(key).known(index);
+    public float getOrThrow(@NonNull FloatKey<BlockValues> key) {
+        return (Float) known(key);
+    }
+
+    /**
+     * Returns the value of an int key, which must be known.
+     *
+     * @param key an int key of blocks
+     * @return the value
+     * @throws IllegalStateException if no value is known; the message says why ({@link #explain})
+     * @since 1.0.0
+     */
+    public int getOrThrow(@NonNull IntKey<BlockValues> key) {
+        return (Integer) known(key);
+    }
+
+    /**
+     * Returns the value of a boolean key, which must be known.
+     *
+     * @param key a boolean key of blocks
+     * @return the value
+     * @throws IllegalStateException if no value is known; the message says why ({@link #explain})
+     * @since 1.0.0
+     */
+    public boolean getOrThrow(@NonNull BooleanKey<BlockValues> key) {
+        return (Boolean) known(key);
+    }
+
+    /**
+     * Returns the value of an object key, which must be known.
+     *
+     * @param <T> the value type of the key
+     * @param key an object key of blocks
+     * @return the value, never null
+     * @throws IllegalStateException if no value is known; the message says why ({@link #explain})
+     * @since 1.0.0
+     */
+    @SuppressWarnings("unchecked")
+    public <T> @NonNull T getOrThrow(@NonNull ObjectKey<BlockValues, T> key) {
+        return (T) known(key);
+    }
+
+    private @Nullable Object value(BehaviourKey<?> key) {
+        return behaviour.blockColumn(key).get(index);
+    }
+
+    private Object known(BehaviourKey<?> key) {
+        Object value = value(key);
+        if (value == null) {
+            throw behaviour.missing(state(), key);
+        }
+        return value;
     }
 
     /**
      * For debugging: the value and where it comes from, e.g.
      * {@code 0.989 from CloudburstMC/Data@0021592 (CLOUDBURST_DATA, third party), 26.60}. Says whether the user set the
      * value, whether it is inherited from an older version's capture, and the other values of a disputed one. Builds the
-     * text on each call.
+     * text on each call from the bundled vanilla values, which it loads again (a second or two) if the garbage collector
+     * cleared them: not for the hot path.
      *
      * @param key the key to explain, of blocks
      * @return the explanation

@@ -5,7 +5,6 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.cloudburstmc.nbt.NbtMap;
 import org.cloudburstmc.protocol.bedrock.data.BlockPropertyData;
-import dev.opencollab.paletter.behaviour.BehaviourGroup;
 import dev.opencollab.paletter.internal.behaviour.VanillaBehaviour;
 import dev.opencollab.paletter.internal.shape.VoxelShapeCompiler;
 import dev.opencollab.paletter.internal.shape.VoxelShapeStore;
@@ -60,8 +59,7 @@ final class PaletteCompiler {
 
     static Palette vanilla(VanillaData loaded, @Nullable ExperimentStatuses statuses, CanonicalBlocks canonicalBlocks,
                            CanonicalItems canonicalItems, BlockInterner interner, Fallbacks fallbacks, VanillaContent content,
-                           CreativeOrdering ordering, Supplier<VanillaBehaviour> behaviour, Set<BehaviourGroup> behaviourGroups,
-                           VoxelShapeStore shapeStore) {
+                           CreativeOrdering ordering, @Nullable Supplier<VanillaBehaviour> behaviour, VoxelShapeStore shapeStore) {
         VanillaContent.Applied applied = content.apply(loaded, statuses);
         VanillaData data = applied.data();
         PaletteReportBuilder report = new PaletteReportBuilder();
@@ -89,7 +87,7 @@ final class PaletteCompiler {
         }
         Palette.Shapes shapes = new Palette.Shapes(vanillaShapes, VoxelShapeCompiler.compile(vanillaShapes, Map.of(), blocks, report));
         VanillaContent.ExperimentGating gating = shapeExperiment ? applied.gating().withEnabled(VoxelShapeStore.EXPERIMENT) : applied.gating();
-        return new Palette(data, List.of(), blocks, items, layout, creative, report, ordering, gating, behaviour, behaviourGroups, shapes, null);
+        return new Palette(data, List.of(), blocks, items, layout, creative, report, ordering, gating, behaviour, shapes, null);
     }
 
     /**
@@ -187,7 +185,7 @@ final class PaletteCompiler {
         layers.add(layer);
         Palette.Shapes shapes = shapes(parent, layer, layers, blocks, report);
         return new Palette(data, layers, blocks, itemPalette, layout, content, report, parent.ordering(), parent.gating(),
-            parent.behaviourData(), parent.behaviourGroups(), shapes, parent);
+            parent.behaviourData(), shapes, parent);
     }
 
     /**

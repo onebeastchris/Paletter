@@ -28,10 +28,12 @@ Results go to `paletter/build/results/jmh`. Lookups allocate nothing except the 
 | `HotPathBenchmark.decodeRuntimeId` | 46 ns |
 | `HotPathBenchmark.blockStateExact` (a state's `NbtMap` to its handle) | 371 ns |
 | `ContentionBenchmark.extend` / `resolveStateBehaviour` (eight threads) | 195 us / 20 ns |
+| `ContentionBenchmark.rarity` (eight threads) | not measured yet |
 | `StartupBenchmark.vanilla` (every release, with behaviour) | about 3 to 5 s |
 | `StartupBenchmark.withoutBehaviour` | about 2.2 to 3 s |
 
-Behaviour values cost about 1 to 2 s of `build()`; `behaviour(false)` skips them.
+Behaviour values cost about 1 to 2 s of `build()` (before the columns were built in one pass, not measured since);
+`behaviour(false)` skips them. A Paletter builds the generated behaviour data up to its newest served version only.
 
 ## Memory (JOL)
 
@@ -50,7 +52,7 @@ the commit.
 | every served version but the oldest | 18.3 MB |
 | `extend` by a layer of two blocks / with an item and a block in creative | 53 KB / 300 KB |
 | bundled behaviour values of every version, shared | 2.0 MB heap, 1.7 MB metaspace |
-| behaviour columns of the newest palette | 2.2 MB |
+| behaviour columns of the newest palette (dictionary coded, a byte per state and key) | not measured yet; 2.2 MB before |
 
 What keeps these small:
 

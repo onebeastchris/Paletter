@@ -35,6 +35,8 @@ final class ScriptApiValues {
     private final List<String> log;
     /** Sources whose colour had no 0xRRGGBBAA, once per value. */
     private final List<String> unexact = new ArrayList<>();
+    /** The values of value class keys no documented value is, logged once each. */
+    private final Set<String> undocumented = new HashSet<>();
 
     ScriptApiValues(JsonObject dump, List<String> log) {
         this.dump = dump;
@@ -166,7 +168,18 @@ final class ScriptApiValues {
             }
             case "Float" -> primitive.getAsFloat();
             case "String" -> primitive.getAsString();
-            default -> throw new IllegalStateException(key.name() + ": the Script API gives no " + key.type());
+            default -> {
+                if (!key.type().contains(".")) {
+                    throw new IllegalStateException(key.name() + ": the Script API gives no " + key.type());
+                }
+                // A component value class: the Script API names its values in PascalCase (PushPull for push_pull)
+                BehaviourKey<?> runtime = key.owner() == Owner.BLOCK ? BlockBehaviour.key(key.name()) : ItemBehaviour.key(key.name());
+                Object open = ValueClasses.of(runtime.type(), BehaviourKeys.addonValue(primitive.getAsString()));
+                if (!ValueClasses.known(open) && undocumented.add(source + " " + primitive)) {
+                    log.add(where + ": " + source + " " + primitive + " is no documented value of " + key.type());
+                }
+                yield open;
+            }
         };
     }
 

@@ -5,8 +5,8 @@ import org.cloudburstmc.nbt.NbtType;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
-import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.internal.behaviour.Provenance;
+import dev.opencollab.paletter.item.component.Rarity;
 import dev.opencollab.paletter.data.DataVersion;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -333,14 +333,14 @@ class BehaviourImportTest {
         BehaviourImport importer = new BehaviourImport(bundled());
         importer.rarity(bds);
         BehaviourStore store = BehaviourStore.read(new java.io.ByteArrayInputStream(bytes(importer.build())));
-        assertEquals(ItemRarity.RARE, store.item(ItemBehaviour.RARITY, "minecraft:sword", V1).value());
+        assertEquals(Rarity.Value.RARE, store.item(ItemBehaviour.RARITY, "minecraft:sword", V1).value());
         assertEquals(Provenance.Source.BINARY, store.item(ItemBehaviour.RARITY, "minecraft:sword", V1).capture().source());
         assertNull(store.item(ItemBehaviour.RARITY, "minecraft:other", V1), "not an item of the version");
-        assertEquals(ItemRarity.COMMON, store.defaultOf("1.0", ItemBehaviour.RARITY).value());
+        assertEquals(Rarity.Value.COMMON, store.defaultOf("1.0", ItemBehaviour.RARITY).value());
         NbtMap rules = store.rarityOf("1.0").rules();
-        assertEquals("EPIC", rules.getCompound("enchanted").getString("RARE"));
+        assertEquals("epic", rules.getCompound("enchanted").getString("rare"));
         assertEquals(List.of("minecraft:book"), rules.getList("exempt", NbtType.STRING));
-        assertEquals("EPIC", rules.getCompound("fixed").getString("minecraft:head"));
+        assertEquals("epic", rules.getCompound("fixed").getString("minecraft:head"));
         assertEquals(1, rules.getList("tagged", NbtType.COMPOUND).getFirst().getInt("int"));
         assertNull(store.rarityOf("2.0"), "V2 has no capture");
 

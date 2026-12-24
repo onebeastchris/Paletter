@@ -85,12 +85,18 @@ public class ContentionBenchmark {
 
     @Benchmark
     public float resolveStateBehaviour(Cursor cursor) {
-        return palette.resolve(states[cursor.step(states.length)]).behaviour().get(BlockBehaviour.FRICTION);
+        return palette.resolve(states[cursor.step(states.length)]).behaviour().getOrThrow(BlockBehaviour.FRICTION);
     }
 
     @Benchmark
     public int resolveItemBehaviour(Cursor cursor) {
         return palette.resolve(variants[cursor.step(variants.length)]).behaviour().getOrElse(ItemBehaviour.MAX_STACK_SIZE, 0);
+    }
+
+    /** The rarity of a stack: the rules are a field of the palette's behaviour, never loaded behind a lock. */
+    @Benchmark
+    public Object rarity(Cursor cursor) {
+        return palette.resolve(variants[cursor.step(variants.length)]).behaviour().rarity(true, null);
     }
 
     /**

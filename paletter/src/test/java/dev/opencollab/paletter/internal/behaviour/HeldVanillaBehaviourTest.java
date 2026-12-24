@@ -11,6 +11,7 @@ import dev.opencollab.paletter.behaviour.ItemValues;
 import dev.opencollab.paletter.block.CustomBlock;
 import dev.opencollab.paletter.block.component.Friction;
 import dev.opencollab.paletter.data.DataVersion;
+import dev.opencollab.paletter.item.CustomItem;
 import dev.opencollab.paletter.vanilla.BedrockBlockState;
 import dev.opencollab.paletter.vanilla.BedrockBlocks;
 import dev.opencollab.paletter.vanilla.BedrockItemVariant;
@@ -89,5 +90,24 @@ class HeldVanillaBehaviourTest {
         long own = GraphLayout.parseInstance(extended.behaviour().blockColumn(BlockBehaviour.FRICTION)).totalSize();
         long vanilla = GraphLayout.parseInstance(base.behaviour().blockColumn(BlockBehaviour.FRICTION)).totalSize();
         assertTrue(own < 1_000 && vanilla > 10_000, own + " / " + vanilla);
+    }
+
+    @Test
+    void readsAndCustomExtensionsNeverReadTheVanillaValues() {
+        Paletter paletter = newest();
+        Palette base = paletter.palette(paletter.newest().protocolVersion());
+        VanillaBehaviour.clear();
+
+        base.resolve(BedrockItems.DIAMOND_SWORD.base()).behaviour().rarity(true, null);
+        base.resolve(BedrockBlocks.STONE.defaultState()).behaviour().getOrThrow(BlockBehaviour.FRICTION);
+        // Custom content only: a layer that overrides a vanilla item reads the vanilla values of that item
+        CustomItem gem = CustomItem.builder("held:gem").build();
+        Palette extended = base.extend(PaletteLayer.builder("session").block(CustomBlock.builder("held:plain").build()).item(gem).build());
+        int plain = extended.blocks().block("held:plain").defaultState().getRuntimeId();
+        assertEquals(0.6f, extended.resolveBlock(plain).behaviour().getOrThrow(BlockBehaviour.FRICTION), 1e-6f, "the BDS default");
+        extended.resolve(gem.type().base()).behaviour().rarity(false, null);
+        synchronized (VanillaBehaviour.RETAINED) {
+            assertTrue(VanillaBehaviour.RETAINED.isEmpty(), "loaded again: " + VanillaBehaviour.RETAINED.keySet());
+        }
     }
 }

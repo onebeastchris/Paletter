@@ -4,7 +4,6 @@ import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import dev.opencollab.paletter.Palette;
 import dev.opencollab.paletter.annotation.Internal;
-import dev.opencollab.paletter.behaviour.BehaviourGroup;
 import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockValues;
@@ -19,11 +18,10 @@ import dev.opencollab.paletter.item.RegisteredItem;
 import dev.opencollab.paletter.property.Properties;
 import org.cloudburstmc.nbt.NbtMap;
 
-import java.util.EnumSet;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
-import java.util.Set;
 import java.util.function.Supplier;
 
 /**
@@ -42,11 +40,16 @@ import java.util.function.Supplier;
  * component gets BDS's default for the key as the palette's version measured it (an older release's when it did not,
  * {@link Provenance#inherited()}), if it is known; else there is no value ({@link Provenance#unknownDefault()}).
  * <p>
- * Values are kept in dense columns, one per key ({@link BehaviourKey#ordinal()}), of the {@link BehaviourGroup groups} the
- * {@code Paletter} loads only: {@link #loadAll} builds them when a palette is compiled (else the first time a key is asked
- * for), and a key of another group throws. The handles ({@link BlockValues}, {@link ItemValues}) are a behaviour and a position in its columns. A palette
- * that extends another one ({@link Palette#extend}) has the other one's states first: their handles and columns are the
- * other palette's (their values are the same), and only the states the layers added have columns here. A {@link Provenance} is only built by {@link #provenance} and {@link #explain}.
+ * Values are kept in dense columns, one per key ({@link BehaviourKey#ordinal()}), all built by {@link #load} in one pass:
+ * {@code Paletter.Builder#build()} and {@link Palette#extend} call it, and a palette they did not compile builds them on
+ * its first read, under this behaviour's monitor. Once they are built, no read touches the vanilla values: the rarity
+ * rules and the defaults of custom content are read once, when the behaviour of a vanilla palette is made, and an
+ * extension of custom content only never reads them (an override of a vanilla item does, when it is built). The handles
+ * ({@link BlockValues}, {@link ItemValues}) are a behaviour and a position in its columns. A palette that extends another
+ * one ({@link Palette#extend}) has the other one's states first: their handles and columns are the other palette's (their
+ * values are the same), and only the states the layers added have columns here. A {@link Provenance} is only built by
+ * {@link #provenance} and {@link #explain}, for debugging: they read the vanilla values, loading them again if the garbage
+ * collector cleared them.
  */
 @Internal
 public final class Behaviour {
@@ -55,21 +58,19 @@ public final class Behaviour {
     private final Palette palette;
     private final BlockRegistry blocks;
     /**
-     * The vanilla values, asked for only when a column or a provenance is built: a resolution and its handle need none.
+     * The vanilla values, asked for only when the columns or a provenance are built: a resolution and its handle need none.
      * Never kept here: the supplier gives the values shared by the Paletters of the same versions, held softly, so once the
-     * columns are built a palette holds no second copy of them (a provenance asks again, and they are loaded again if
-     * the garbage collector cleared them). A {@code Paletter} built with {@code behaviour(false)} gives a supplier that
-     * throws, so nothing loads them (the generated classes are not even loaded).
+     * columns are built a palette holds no second copy of them. Null with {@code Paletter.Builder#behaviour(false)}: nothing
+     * loads them (the generated classes are not even loaded), and asking for a value throws.
      */
-    private final Supplier<VanillaBehaviour> data;
-    /** The groups whose keys have values: the others throw, and are never built. */
-    private final Set<BehaviourGroup> groups;
+    private final @Nullable Supplier<VanillaBehaviour> data;
     /**
-     * The BDS defaults of custom content of the palette's version ({@link VanillaBehaviour#customDefaults}), a few entries
-     * kept from the first time they are read (the instance every palette of the version shares), and shared with the
-     * extensions, which have the same version: an extension of custom content only never reads the vanilla values.
+     * The BDS defaults of custom content of the palette's version ({@link VanillaBehaviour#customDefaults}): a few entries,
+     * the instance every palette of the version shares, and its extensions too (they have the same version).
      */
-    private volatile @Nullable Map<BehaviourKey<?>, VanillaBehaviour.Default> defaults;
+    private final Map<BehaviourKey<?>, VanillaBehaviour.Default> defaults;
+    /** The rules of item rarity of the palette's version ({@link VanillaBehaviour#rarityRules}), shared like {@link #defaults}. */
+    private final @Nullable RarityRules rarityRules;
     /** The behaviour of the palette this one extends, whose states come first here; null if there is none. */
     private final @Nullable Behaviour parent;
     /** The behaviour of the palette this one extends, whose items this one shares by instance; null if there is none. */
@@ -89,12 +90,24 @@ public final class Behaviour {
     /** The handles of the own items by position, made on first use ({@link #itemHandle}). */
     private final @Nullable ItemValues[] itemHandles;
     private final @Nullable Column[] itemColumns = new Column[KEYS];
+    /** Whether {@link #load} built the columns; written after them, so a reader that sees it sees them. */
+    private volatile boolean loaded;
 
-    private Behaviour(Palette palette, Supplier<VanillaBehaviour> data, Set<BehaviourGroup> groups, @Nullable Behaviour parent) {
+    private Behaviour(Palette palette, @Nullable Supplier<VanillaBehaviour> data, @Nullable Behaviour parent) {
         this.palette = palette;
         this.data = data;
-        this.groups = groups;
-        this.defaults = parent == null ? null : parent.defaults;
+        if (parent != null) {
+            this.defaults = parent.defaults;
+            this.rarityRules = parent.rarityRules;
+        } else if (data == null) {
+            this.defaults = Map.of();
+            this.rarityRules = null;
+        } else {
+            // The root is made when its palette is compiled: the vanilla values are read here, never on a read of a value
+            VanillaBehaviour all = data.get();
+            this.defaults = all.customDefaults(palette.version());
+            this.rarityRules = all.rarityRules(palette.version());
+        }
         this.blocks = palette.blocks();
         boolean extending = parent != null && blocks.extendsStatesOf(parent.blocks);
         this.parent = extending ? parent : null;
@@ -113,17 +126,16 @@ public final class Behaviour {
      */
     public static @NonNull Behaviour of(@NonNull Palette palette, @NonNull VanillaBehaviour data, @Nullable Behaviour parent) {
         Objects.requireNonNull(data);
-        return of(palette, () -> data, EnumSet.allOf(BehaviourGroup.class), parent);
+        return of(palette, () -> data, parent);
     }
 
     /**
-     * @param data the vanilla values, asked for the first time a column or a provenance needs them
-     * @param groups the groups whose keys have values
+     * @param data the vanilla values, asked for now if {@code parent} is null and again when the columns or a provenance
+     *             need them; null if behaviour values are switched off ({@code Paletter.Builder#behaviour(false)})
      * @param parent the behaviour of the palette this one extends (its block states come first in this one), or null
      */
-    public static @NonNull Behaviour of(@NonNull Palette palette, @NonNull Supplier<VanillaBehaviour> data, @NonNull Set<BehaviourGroup> groups,
-                                        @Nullable Behaviour parent) {
-        return new Behaviour(Objects.requireNonNull(palette), Objects.requireNonNull(data), Set.copyOf(groups), parent);
+    public static @NonNull Behaviour of(@NonNull Palette palette, @Nullable Supplier<VanillaBehaviour> data, @Nullable Behaviour parent) {
+        return new Behaviour(Objects.requireNonNull(palette), data, parent);
     }
 
     // ---- Handles and columns ----
@@ -190,20 +202,11 @@ public final class Behaviour {
     }
 
     /**
-     * The rules of item rarity of the palette's version ({@link VanillaBehaviour#rarityRules}): one instance per version,
-     * which the palettes that extend this one read through it.
-     *
-     * @throws IllegalStateException if no capture read the rules
+     * @return the rules of item rarity of the palette's version ({@link VanillaBehaviour#rarityRules}), one instance per
+     * version; null if no capture read them for it or an older release, or behaviour values are switched off
      */
-    public @NonNull RarityRules rarityRules() {
-        if (itemParent != null) {
-            return itemParent.rarityRules();
-        }
-        RarityRules rules = data.get().rarityRules(palette.version());
-        if (rules == null) {
-            throw new IllegalStateException("No capture read the rarity rules of " + palette.version().name() + " or an older release");
-        }
-        return rules;
+    public @Nullable RarityRules rarityRules() {
+        return rarityRules;
     }
 
     /**
@@ -217,81 +220,101 @@ public final class Behaviour {
     /**
      * @return the values of a key for the own states of this behaviour, by the index of their {@link BlockValues}
      * @throws IllegalArgumentException if the key is not a block key
+     * @throws IllegalStateException if behaviour values are switched off
      */
     public @NonNull Column blockColumn(@NonNull BehaviourKey<?> key) {
         Column column = blockColumns[key.ordinal()];
-        return column != null ? column : buildBlocks(key);
-    }
-
-    /**
-     * Reads the vanilla values and builds the block and item column of every key of the loaded groups now, instead of on
-     * the first lookup of each key. Called for the palettes a {@code Paletter} compiles and their extensions (not with
-     * {@code behaviour(false)}).
-     */
-    public void loadAll() {
-        for (BehaviourKey<?> key : BlockBehaviour.keys()) {
-            if (groups.contains(key.group())) {
-                blockColumn(key);
-            }
+        if (column != null) {
+            return column;
         }
-        for (BehaviourKey<?> key : ItemBehaviour.keys()) {
-            if (groups.contains(key.group())) {
-                itemColumn(key);
-            }
-        }
-    }
-
-    /** For tests: whether the column of every key of the loaded groups is built, and no other. */
-    public boolean loaded() {
-        for (BehaviourKey<?> key : BlockBehaviour.keys()) {
-            if ((blockColumns[key.ordinal()] != null) != groups.contains(key.group())) {
-                return false;
-            }
-        }
-        for (BehaviourKey<?> key : ItemBehaviour.keys()) {
-            if ((itemColumns[key.ordinal()] != null) != groups.contains(key.group())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private synchronized Column buildBlocks(BehaviourKey<?> key) {
         require(key, BehaviourKey.Owner.BLOCK);
-        Column column = blockColumns[key.ordinal()];
-        if (column == null) {
-            BlockRegistry registry = blocks;
-            Object[] values = new Object[registry.size() - base];
-            Lookup lookup = new Lookup();
-            for (int i = 0; i < values.length; i++) {
-                values[i] = value(registry.byIndex(base + i), key, lookup);
-            }
-            blockColumns[key.ordinal()] = column = Column.of(key.type(), values);
-        }
-        return column;
+        load();
+        return Objects.requireNonNull(blockColumns[key.ordinal()]);
     }
 
     /**
      * @return the values of a key for the items of this behaviour, by the index of their {@link ItemValues}
      * @throws IllegalArgumentException if the key is not an item key
+     * @throws IllegalStateException if behaviour values are switched off
      */
     public @NonNull Column itemColumn(@NonNull BehaviourKey<?> key) {
         Column column = itemColumns[key.ordinal()];
-        return column != null ? column : buildItems(key);
+        if (column != null) {
+            return column;
+        }
+        require(key, BehaviourKey.Owner.ITEM);
+        load();
+        return Objects.requireNonNull(itemColumns[key.ordinal()]);
     }
 
-    private synchronized Column buildItems(BehaviourKey<?> key) {
-        require(key, BehaviourKey.Owner.ITEM);
-        Column column = itemColumns[key.ordinal()];
-        if (column == null) {
-            Object[] values = new Object[items.size()];
-            Lookup lookup = new Lookup();
-            for (int i = 0; i < values.length; i++) {
-                values[i] = value(items.get(i), key, lookup);
-            }
-            itemColumns[key.ordinal()] = column = Column.of(key.type(), values);
+    /**
+     * Builds the block and item column of every key now, instead of on the first read. Called for the palettes a
+     * {@code Paletter} compiles and their extensions, unless behaviour values are switched off.
+     *
+     * @throws IllegalStateException if behaviour values are switched off
+     */
+    public void load() {
+        if (!loaded) {
+            loadNow();
         }
-        return column;
+    }
+
+    private synchronized void loadNow() {
+        if (loaded) {
+            return;
+        }
+        if (data == null) {
+            throw switchedOff();
+        }
+        Lookup lookup = new Lookup();
+        buildBlocks(lookup);
+        buildItems(lookup);
+        loaded = true;
+    }
+
+    /** For tests: whether {@link #load} built the columns. */
+    public boolean loaded() {
+        return loaded;
+    }
+
+    /** What the values of one own state are read from, looked up once for all keys. */
+    private record OwnState(RegisteredBlockState state, @Nullable Properties properties, @Nullable List<String> components,
+                            VanillaVersion.@Nullable BlockEntry entry) {
+    }
+
+    /** One pass over the own states, then a column per key from what the pass looked up. */
+    private void buildBlocks(Lookup lookup) {
+        OwnState[] states = new OwnState[blocks.size() - base];
+        for (int i = 0; i < states.length; i++) {
+            RegisteredBlockState state = blocks.byIndex(base + i);
+            RegisteredBlock block = blocks.block(state.identifier());
+            Properties properties = block == null ? null : block.properties(state);
+            states[i] = state.isCustom()
+                ? new OwnState(state, properties, block == null ? null : block.components(state).stream().map(c -> c.name()).toList(), null)
+                : new OwnState(state, properties, null, entry(state, lookup));
+        }
+        Object[] values = new Object[states.length];
+        for (BehaviourKey<?> key : BlockBehaviour.keys()) {
+            for (int i = 0; i < values.length; i++) {
+                values[i] = value(states[i], key, lookup);
+            }
+            blockColumns[key.ordinal()] = Column.of(values);
+        }
+    }
+
+    private void buildItems(Lookup lookup) {
+        // The component names of each item, null for a vanilla item without components
+        List<@Nullable List<String>> components = new ArrayList<>(items.size());
+        for (RegisteredItem item : items) {
+            components.add(item.isCustom() || !item.components().isEmpty() ? item.components().stream().map(c -> c.name()).toList() : null);
+        }
+        Object[] values = new Object[items.size()];
+        for (BehaviourKey<?> key : ItemBehaviour.keys()) {
+            for (int i = 0; i < values.length; i++) {
+                values[i] = value(items.get(i), components.get(i), key, lookup);
+            }
+            itemColumns[key.ordinal()] = Column.of(values);
+        }
     }
 
     // ---- Where a value comes from ----
@@ -327,14 +350,14 @@ public final class Behaviour {
         return explain(resolve(item, key), item, key);
     }
 
-    /** @return the exception of a {@code get} that finds no value, saying why */
+    /** @return the exception of a {@code getOrThrow} that finds no value, saying why */
     public @NonNull IllegalStateException missing(@NonNull RegisteredBlockState state, @NonNull BehaviourKey<?> key) {
-        return new IllegalStateException(key + " of " + state + " has no value (getOrElse takes a fallback): " + explain(state, key));
+        return new IllegalStateException(key + " of " + state + " has no value (get returns null, getOrElse takes a fallback): " + explain(state, key));
     }
 
-    /** @return the exception of a {@code get} that finds no value, saying why */
+    /** @return the exception of a {@code getOrThrow} that finds no value, saying why */
     public @NonNull IllegalStateException missing(@NonNull RegisteredItem item, @NonNull BehaviourKey<?> key) {
-        return new IllegalStateException(key + " of " + item + " has no value (getOrElse takes a fallback): " + explain(item, key));
+        return new IllegalStateException(key + " of " + item + " has no value (get returns null, getOrElse takes a fallback): " + explain(item, key));
     }
 
     private String explain(@Nullable Value value, Object subject, BehaviourKey<?> key) {
@@ -375,8 +398,7 @@ public final class Behaviour {
 
     public @Nullable Value resolve(@NonNull RegisteredBlockState state, @NonNull BehaviourKey<?> key) {
         require(key, BehaviourKey.Owner.BLOCK);
-        Lookup lookup = new Lookup();
-        return state.isCustom() ? customBlock(state, key, lookup) : vanilla(state, key, lookup);
+        return state.isCustom() ? customBlock(state, key) : vanilla(state, key, new Lookup());
     }
 
     public @Nullable Value resolve(@NonNull RegisteredItem item, @NonNull BehaviourKey<?> key) {
@@ -386,7 +408,7 @@ public final class Behaviour {
     }
 
     /**
-     * The vanilla values one column build or one resolution reads, asked for the first time a vanilla state or item needs
+     * The vanilla values one {@link #load} or one resolution reads, asked for the first time a vanilla state or item needs
      * them and then the same instance throughout (the marks of a provenance belong to the instance its values came from).
      */
     private final class Lookup {
@@ -411,15 +433,6 @@ public final class Behaviour {
         }
     }
 
-    /** @return the BDS defaults of custom content of the palette's version, read once */
-    private Map<BehaviourKey<?>, VanillaBehaviour.Default> defaults(Lookup lookup) {
-        Map<BehaviourKey<?>, VanillaBehaviour.Default> found = defaults;
-        if (found == null) {
-            defaults = found = lookup.all().customDefaults(palette.version());
-        }
-        return found;
-    }
-
     /**
      * A bundled value of a block state ({@code states}) or of an item ({@code states} empty); the capture that decided it is
      * looked up only when asked for (the value path needs it only where there is a wire value too).
@@ -431,15 +444,17 @@ public final class Behaviour {
         }
     }
 
-    /** @return the bundled value of a vanilla block state, or null if there is none */
-    private @Nullable Hit blockHit(RegisteredBlockState state, BehaviourKey<?> key, Lookup lookup) {
+    /** @return the bundled values of a vanilla block state, or null if there are none */
+    private VanillaVersion.@Nullable BlockEntry entry(RegisteredBlockState state, Lookup lookup) {
         VanillaVersion values = lookup.values();
         VanillaVersion.BlockEntry entry = values == null ? null : values.block(state.identifier());
-        if (entry == null || !entry.covers(state.states())) {
-            return null;
-        }
-        Object value = VanillaVersion.value(entry, key, state.states());
-        return value == null ? null : new Hit(value, values, key, state.identifier(), state.states(), false);
+        return entry != null && entry.covers(state.states()) ? entry : null;
+    }
+
+    /** @return the bundled value of a vanilla block state, its {@link #entry}, or null if there is none */
+    private @Nullable Hit blockHit(RegisteredBlockState state, VanillaVersion.@Nullable BlockEntry entry, BehaviourKey<?> key, Lookup lookup) {
+        Object value = entry == null ? null : VanillaVersion.value(entry, key, state.states());
+        return value == null ? null : new Hit(value, lookup.values(), key, state.identifier(), state.states(), false);
     }
 
     /** @return the bundled value of a vanilla item, or null if there is none */
@@ -452,26 +467,26 @@ public final class Behaviour {
     private @Nullable Value vanilla(RegisteredBlockState state, BehaviourKey<?> key, Lookup lookup) {
         RegisteredBlock block = blocks.block(state.identifier());
         Value wire = block == null ? null : vanillaWire(key, block.properties(state));
-        return choose(blockHit(state, key, lookup), wire, lookup);
+        return choose(blockHit(state, entry(state, lookup), key, lookup), wire, lookup);
     }
 
     private @Nullable Value vanilla(RegisteredItem item, BehaviourKey<?> key, Lookup lookup) {
         return choose(itemHit(item, key, lookup), vanillaWire(key, item.properties()), lookup);
     }
 
-    private @Nullable Value customBlock(RegisteredBlockState state, BehaviourKey<?> key, Lookup lookup) {
+    private @Nullable Value customBlock(RegisteredBlockState state, BehaviourKey<?> key) {
         RegisteredBlock block = blocks.block(state.identifier());
         if (block == null) {
             return null;
         }
         return custom(key, block.properties(state), block.components(state).stream().map(c -> c.name()).toList(),
-            block.origin().layer(), lookup);
+            block.origin().layer());
     }
 
     private @Nullable Value customItem(RegisteredItem item, BehaviourKey<?> key, Lookup lookup) {
         List<String> names = item.components().stream().map(c -> c.name()).toList();
         if (item.isCustom()) {
-            return custom(key, item.properties(), names, item.origin().layer(), lookup);
+            return custom(key, item.properties(), names, item.origin().layer());
         }
         // A vanilla item a layer overrides: the components the layer set win over every vanilla value
         Value value = userSet(key, item.properties(), names, item.origin().layer());
@@ -538,7 +553,7 @@ public final class Behaviour {
      * A custom block or item: the user's component, else what Paletter sends for it anyway, else BDS's default for the
      * key, else unknown.
      */
-    private Value custom(BehaviourKey<?> key, Properties properties, List<String> components, @Nullable String layer, Lookup lookup) {
+    private Value custom(BehaviourKey<?> key, Properties properties, List<String> components, @Nullable String layer) {
         Value user = userSet(key, properties, components, layer);
         if (user != null) {
             return user;
@@ -549,7 +564,7 @@ public final class Behaviour {
             return new Value(sent, new Provenance(Provenance.Source.WIRE, "component data Paletter sends, not set by the user",
                 version, version));
         }
-        VanillaBehaviour.Default fallback = defaults(lookup).get(key);
+        VanillaBehaviour.Default fallback = defaults.get(key);
         if (fallback == null) {
             return new Value(null, Provenance.unknownDefault(version));
         }
@@ -570,24 +585,23 @@ public final class Behaviour {
     // ---- Values only: what the columns are built from. The decisions of the methods above without the provenance, which
     // costs more than the value and is not needed for a column. BehaviourTest.theHandlesHoldTheValuesOfTheProvenancePath holds the two to the same values. ----
 
-    private @Nullable Object value(RegisteredBlockState state, BehaviourKey<?> key, Lookup lookup) {
-        RegisteredBlock block = blocks.block(state.identifier());
-        if (state.isCustom()) {
-            return block == null ? null
-                : customValue(key, block.properties(state), block.components(state).stream().map(c -> c.name()).toList(), lookup);
+    private @Nullable Object value(OwnState own, BehaviourKey<?> key, Lookup lookup) {
+        Properties properties = own.properties();
+        if (own.state().isCustom()) {
+            return properties == null ? null : customValue(key, properties, Objects.requireNonNull(own.components()));
         }
-        return chooseValue(blockHit(state, key, lookup), block == null ? null : WireRules.value(key, block.properties(state)));
+        return chooseValue(blockHit(own.state(), own.entry(), key, lookup), properties == null ? null : WireRules.value(key, properties));
     }
 
-    private @Nullable Object value(RegisteredItem item, BehaviourKey<?> key, Lookup lookup) {
-        if (!item.isCustom() && item.components().isEmpty()) {
+    /** @param components the item's component names, null for a vanilla item without components */
+    private @Nullable Object value(RegisteredItem item, @Nullable List<String> components, BehaviourKey<?> key, Lookup lookup) {
+        if (components == null) {
             return vanillaValue(item, key, lookup);
         }
-        List<String> names = item.components().stream().map(c -> c.name()).toList();
         if (item.isCustom()) {
-            return customValue(key, item.properties(), names, lookup);
+            return customValue(key, item.properties(), components);
         }
-        Object user = userValue(key, item.properties(), names);
+        Object user = userValue(key, item.properties(), components);
         return user != null ? user : vanillaValue(item, key, lookup);
     }
 
@@ -595,7 +609,7 @@ public final class Behaviour {
         return chooseValue(itemHit(item, key, lookup), WireRules.value(key, item.properties()));
     }
 
-    private @Nullable Object customValue(BehaviourKey<?> key, Properties properties, List<String> components, Lookup lookup) {
+    private @Nullable Object customValue(BehaviourKey<?> key, Properties properties, List<String> components) {
         Object user = userValue(key, properties, components);
         if (user != null) {
             return user;
@@ -604,7 +618,7 @@ public final class Behaviour {
         if (sent != null) {
             return sent;
         }
-        VanillaBehaviour.Default fallback = defaults(lookup).get(key);
+        VanillaBehaviour.Default fallback = defaults.get(key);
         return fallback == null ? null : fallback.value();
     }
 
@@ -619,18 +633,18 @@ public final class Behaviour {
 
     /**
      * @throws IllegalArgumentException if the key is not one of the owner
-     * @throws IllegalStateException if the key's group is not loaded: nothing is read or built for it
+     * @throws IllegalStateException if behaviour values are switched off: nothing is read or built
      */
     private void require(BehaviourKey<?> key, BehaviourKey.Owner owner) {
         if (key.owner() != owner) {
             throw new IllegalArgumentException(key + " is not a " + owner.name().toLowerCase(java.util.Locale.ROOT) + " key");
         }
-        if (groups.isEmpty()) {
-            throw new IllegalStateException("Behaviour values are switched off for this Paletter (Paletter.Builder#behaviour(false))");
+        if (data == null) {
+            throw switchedOff();
         }
-        if (!groups.contains(key.group())) {
-            throw new IllegalStateException(key + " is in the behaviour group " + key.group() + ", which this Paletter does not load (it loads "
-                + groups.stream().sorted().toList() + "): add " + key.group() + " to Paletter.Builder#behaviour(BehaviourGroup...)");
-        }
+    }
+
+    private static IllegalStateException switchedOff() {
+        return new IllegalStateException("Behaviour values are switched off for this Paletter (Paletter.Builder#behaviour(false))");
     }
 }

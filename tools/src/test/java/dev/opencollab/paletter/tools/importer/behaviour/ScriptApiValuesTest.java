@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import org.cloudburstmc.nbt.NbtMap;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.block.component.Movable;
 import org.junit.jupiter.api.Test;
 
 import java.util.ArrayList;
@@ -14,6 +15,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 class ScriptApiValuesTest {
     /** Two states of a block with a legacy alias state, a tinted block, and two items; columns as the behaviour dump writes them. */
@@ -59,6 +61,24 @@ class ScriptApiValuesTest {
         // keys covering different states are different captures: a capture never confirms a value it does not have
         assertEquals(Set.of(Set.of(1), Set.of(1, 2, 3)), Set.copyOf(groups.stream().map(group -> group.ids).map(Set::copyOf).toList()));
         assertEquals(List.of(), log);
+    }
+
+    /** The Script API's names of a value class's values are its add-on values; one the documentation lacks stays, and is logged once. */
+    @Test
+    void scriptApiNamesBecomeComponentValues() {
+        JsonObject dump = JsonParser.parseString("""
+            {"states": [["minecraft:piston", {}], ["minecraft:wobbly", {}], ["minecraft:wobbly_too", {}]],
+             "permutation": {},
+             "placed": {"BlockMovableComponent.movementType": [["PushPull", "Wobble"], [0, 1, 1]]},
+             "world": {"dependent": {}}}
+            """).getAsJsonObject();
+        Map<Integer, NbtMap> palette = Map.of(1, state("minecraft:piston", NbtMap.EMPTY), 2, state("minecraft:wobbly", NbtMap.EMPTY),
+            3, state("minecraft:wobbly_too", NbtMap.EMPTY));
+        List<String> log = new ArrayList<>();
+        Map<Integer, Object> values = new ScriptApiValues(dump, log).blocks(palette, "test").getFirst().byKey.get(BlockBehaviour.MOVEMENT_TYPE);
+        assertSame(Movable.MovementType.PUSH_PULL, values.get(1));
+        assertEquals(Movable.MovementType.of("wobble"), values.get(2));
+        assertEquals(List.of("test: BlockMovableComponent.movementType \"Wobble\" is no documented value of Movable.MovementType"), log);
     }
 
     /**

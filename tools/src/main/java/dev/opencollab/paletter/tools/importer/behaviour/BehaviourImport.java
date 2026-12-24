@@ -16,7 +16,6 @@ import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
-import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.tools.verify.whitebox.Rarity;
 import org.cloudburstmc.nbt.NbtMapBuilder;
 import org.cloudburstmc.nbt.NbtType;
@@ -212,15 +211,15 @@ public final class BehaviourImport {
             customDefaults.add(new CustomDefault(entry.getKey(), ItemBehaviour.RARITY, rarity(json.get("customDefault")), Provenance.Source.BINARY,
                 reference));
             NbtMapBuilder enchanted = NbtMap.builder();
-            json.getAsJsonObject("enchanted").entrySet().forEach(e -> enchanted.putString(rarity(new JsonPrimitive(e.getKey())).name(),
-                rarity(e.getValue()).name()));
+            json.getAsJsonObject("enchanted").entrySet().forEach(e -> enchanted.putString(rarity(new JsonPrimitive(e.getKey())).value(),
+                rarity(e.getValue()).value()));
             NbtMapBuilder fixed = NbtMap.builder();
-            json.getAsJsonObject("fixed").entrySet().forEach(e -> fixed.putString(e.getKey(), rarity(e.getValue()).name()));
+            json.getAsJsonObject("fixed").entrySet().forEach(e -> fixed.putString(e.getKey(), rarity(e.getValue()).value()));
             List<NbtMap> tagged = new ArrayList<>();
             for (JsonElement element : json.getAsJsonArray("tagged")) {
                 JsonObject rule = element.getAsJsonObject();
                 tagged.add(NbtMap.builder().putString("item", rule.get("item").getAsString()).putString("tag", rule.get("tag").getAsString())
-                    .putInt("int", rule.get("int").getAsInt()).putString("rarity", rarity(rule.get("rarity")).name()).build());
+                    .putInt("int", rule.get("int").getAsInt()).putString("rarity", rarity(rule.get("rarity")).value()).build());
             }
             List<String> exempt = new ArrayList<>();
             json.getAsJsonArray("enchantedExempt").forEach(item -> exempt.add(item.getAsString()));
@@ -229,9 +228,9 @@ public final class BehaviourImport {
         }
     }
 
-    /** @return a rarity as {@code rarity.json} names it: {@code common}, ... */
-    private static ItemRarity rarity(JsonElement name) {
-        return ItemRarity.valueOf(name.getAsString().toUpperCase(java.util.Locale.ROOT));
+    /** @return a rarity as {@code rarity.json} names it: {@code common}, ... (the whitebox {@link Rarity} is imported) */
+    private static dev.opencollab.paletter.item.component.Rarity.Value rarity(JsonElement name) {
+        return dev.opencollab.paletter.item.component.Rarity.Value.of(name.getAsString());
     }
 
     private static Object typed(BehaviourKey<?> key, JsonElement value, Path file) throws IOException {
@@ -245,6 +244,8 @@ public final class BehaviourImport {
             return value.getAsString();
         } else if (key.type() == BlockShape.class) {
             return shape(value.getAsJsonArray());
+        } else if (ValueClasses.is(key.type())) {
+            return ValueClasses.of(key.type(), BehaviourKeys.addonValue(value.getAsString()));
         }
         throw new IOException(file + ": defaults of " + key + " are not supported (type " + key.type().getSimpleName() + ")");
     }

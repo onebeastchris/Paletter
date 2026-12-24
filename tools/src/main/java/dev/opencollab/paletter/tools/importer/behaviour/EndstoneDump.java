@@ -10,6 +10,8 @@ import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.block.component.MapColor;
+import dev.opencollab.paletter.tools.generate.component.BehaviourKeys;
 
 import java.io.IOException;
 import java.io.Reader;
@@ -36,7 +38,7 @@ final class EndstoneDump {
         Map.entry("canContainLiquidSource", new Field(BlockBehaviour.CAN_CONTAIN_LIQUID, JsonElement::getAsBoolean)),
         Map.entry("requiresCorrectToolForDrops", new Field(BlockBehaviour.REQUIRES_CORRECT_TOOL, JsonElement::getAsBoolean)),
         Map.entry("mapColor", new Field(BlockBehaviour.MAP_COLOR, e -> Integer.parseUnsignedInt(e.getAsString().substring(1), 16))),
-        Map.entry("tintMethod", new Field(BlockBehaviour.MAP_COLOR_TINT_METHOD, JsonElement::getAsString)),
+        Map.entry("tintMethod", new Field(BlockBehaviour.MAP_COLOR_TINT_METHOD, e -> MapColor.TintMethod.of(BehaviourKeys.addonValue(e.getAsString())))),
         Map.entry("flameOdds", new Field(BlockBehaviour.FLAME_ODDS, JsonElement::getAsInt)),
         Map.entry("burnOdds", new Field(BlockBehaviour.BURN_ODDS, JsonElement::getAsInt)),
         Map.entry("translucency", new Field(BlockBehaviour.TRANSLUCENCY, EndstoneDump::toFloat)),

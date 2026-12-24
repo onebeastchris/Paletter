@@ -14,14 +14,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Compiles generated behaviour sources and runs their {@code BehaviourData.load()} in a class loader of their own: the
+ * Compiles generated behaviour sources and runs their {@code BehaviourData.load(newest)} in a class loader of their own: the
  * generated package comes from the compiled files, everything else (the runtime) from the test's class path.
  */
 final class CompiledBehaviour {
     private CompiledBehaviour() {
     }
 
-    static VanillaBehaviour load(Map<String, String> files, Path directory) throws Exception {
+    /** @param newest the protocol of the newest version to build */
+    static VanillaBehaviour load(Map<String, String> files, Path directory, int newest) throws Exception {
         Path sources = Files.createDirectories(directory.resolve("sources"));
         Path classes = Files.createDirectories(directory.resolve("classes"));
         List<String> arguments = new ArrayList<>(List.of("-proc:none", "-nowarn", "-classpath", System.getProperty("java.class.path"),
@@ -50,7 +51,7 @@ final class CompiledBehaviour {
                 }
             }
         }) {
-            return (VanillaBehaviour) loader.loadClass(generated + "BehaviourData").getMethod("load").invoke(null);
+            return (VanillaBehaviour) loader.loadClass(generated + "BehaviourData").getMethod("load", int.class).invoke(null, newest);
         }
     }
 }

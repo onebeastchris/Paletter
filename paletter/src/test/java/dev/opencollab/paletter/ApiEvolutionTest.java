@@ -1,5 +1,9 @@
 package dev.opencollab.paletter;
 
+import dev.opencollab.paletter.behaviour.BehaviourKey;
+import dev.opencollab.paletter.behaviour.BlockBehaviour;
+import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.behaviour.ItemBehaviour;
 import dev.opencollab.paletter.creative.CreativeNode;
 import dev.opencollab.paletter.item.component.RenderOffsets;
 import org.junit.jupiter.api.Test;
@@ -15,7 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * What Bedrock defines stays open (docs/architecture.md, "API evolution"): the component packages have no public records but the shapes
- * fixed by definition, no enums of documented values, and every sealed type Bedrock adds variants to has its sentinel.
+ * fixed by definition, no enums of documented values (nor do the behaviour keys), and every sealed type Bedrock adds variants to has its sentinel.
  */
 class ApiEvolutionTest {
     /** The packages of the generated components and the hand-written wire-only ones. */
@@ -75,6 +79,20 @@ class ApiEvolutionTest {
         }
         assertEquals(List.of(), enums, "documented values are open value classes, not enums");
         assertTrue(open > 20, "only " + open + " open value classes found");
+    }
+
+    @Test
+    void behaviourKeysUseComponentValueClassesNotEnums() throws Exception {
+        List<BehaviourKey<?>> keys = new ArrayList<>(BlockBehaviour.keys());
+        keys.addAll(ItemBehaviour.keys());
+        Set<Class<?>> plain = Set.of(Float.class, Integer.class, Boolean.class, String.class, BlockShape.class);
+        for (BehaviourKey<?> key : keys) {
+            Class<?> type = key.type();
+            if (!plain.contains(type)) {
+                assertTrue(COMPONENT_PACKAGES.contains(type.getPackageName()) && !type.isEnum(), key + " is a " + type.getName());
+                assertEquals(type, type.getMethod("of", String.class).getReturnType(), key.toString());
+            }
+        }
     }
 
     @Test

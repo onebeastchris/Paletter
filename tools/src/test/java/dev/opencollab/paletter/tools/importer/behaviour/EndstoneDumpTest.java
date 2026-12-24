@@ -3,6 +3,7 @@ package dev.opencollab.paletter.tools.importer.behaviour;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
+import dev.opencollab.paletter.block.component.MapColor;
 import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
@@ -18,7 +19,7 @@ class EndstoneDumpTest {
     /** The schema before October 2026 (CloudburstMC/Data block_properties.json, Allay block_states_raw.json). */
     private static final String OLD = """
         [{"name": "minecraft:ice", "blockStateHash": 4294967295, "hardness": 0.5, "friction": 0.98, "isSolid": true,
-          "lightDampening": 2, "mapColor": "#a0a0ffff", "liquidReactionOnTouch": "BLOCKING",
+          "lightDampening": 2, "mapColor": "#a0a0ffff", "tintMethod": "DefaultFoliage", "liquidReactionOnTouch": "BLOCKING",
           "collisionShape": [[0.0, 0.0, 0.0, 1.0, 1.0, 1.0]], "outlineShape": [0.0, 0.0, 0.0, 1.0, 1.0, 1.0],
           "liquidClipShape": [-1.2e36, 0, 0, 0, 0, 0], "newField": 1}]
         """;
@@ -36,6 +37,7 @@ class EndstoneDumpTest {
         assertEquals(Map.of(-1, 0.98f), values.byKey.get(BlockBehaviour.FRICTION), "unsigned hashes wrap to int");
         assertEquals(Map.of(-1, true), values.byKey.get(BlockBehaviour.SOLID));
         assertEquals(Map.of(-1, 0xa0a0ffff), values.byKey.get(BlockBehaviour.MAP_COLOR));
+        assertEquals(Map.of(-1, MapColor.TintMethod.DEFAULT_FOLIAGE), values.byKey.get(BlockBehaviour.MAP_COLOR_TINT_METHOD), "the add-on value");
         // the reaction as the Script API's three booleans
         assertEquals(Map.of(-1, true), values.byKey.get(BlockBehaviour.LIQUID_BLOCKING));
         assertEquals(Map.of(-1, false), values.byKey.get(BlockBehaviour.DESTROYED_BY_LIQUID));

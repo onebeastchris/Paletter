@@ -101,7 +101,7 @@ public final class ResolvedItem {
 
     /**
      * The behaviour values (max stack size, durability, attack damage, ...) of the item sent, in the palette that
-     * resolved it: {@code palette.resolve(variant).behaviour().get(ItemBehaviour.MAX_STACK_SIZE)}. Values are per item
+     * resolved it: {@code palette.resolve(variant).behaviour().getOrThrow(ItemBehaviour.MAX_STACK_SIZE)}. Values are per item
      * type, not per aux value or fallback: they are those of {@link #definition()}, and the handle is the same for the
      * same item in a palette, whichever variant resolved to it. A palette that extends another one shares the handles
      * of the items it did not change. A handle is made on each call: compare it with {@code equals}, not {@code ==}.

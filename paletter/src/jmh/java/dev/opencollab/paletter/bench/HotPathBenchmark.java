@@ -212,7 +212,7 @@ public class HotPathBenchmark {
     /** A block by runtime id to its values, what a chunk palette read does. */
     @Benchmark
     public float blockBehaviour() {
-        return palette.resolveBlock(runtimeIds[nextBlock()]).behaviour().get(BlockBehaviour.FRICTION);
+        return palette.resolveBlock(runtimeIds[nextBlock()]).behaviour().getOrThrow(BlockBehaviour.FRICTION);
     }
 
     @Benchmark
@@ -222,7 +222,7 @@ public class HotPathBenchmark {
 
     @Benchmark
     public float resolveStateBehaviour() {
-        return palette.resolve(states[nextBlock()]).behaviour().get(BlockBehaviour.FRICTION);
+        return palette.resolve(states[nextBlock()]).behaviour().getOrThrow(BlockBehaviour.FRICTION);
     }
 
     @Benchmark

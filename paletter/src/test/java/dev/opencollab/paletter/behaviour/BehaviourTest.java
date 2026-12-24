@@ -12,6 +12,7 @@ import dev.opencollab.paletter.block.component.CollisionBox;
 import dev.opencollab.paletter.block.component.DestructibleByMining;
 import dev.opencollab.paletter.block.component.Friction;
 import dev.opencollab.paletter.block.component.LightEmission;
+import dev.opencollab.paletter.block.component.Movable;
 import dev.opencollab.paletter.data.DataVersion;
 import dev.opencollab.paletter.internal.behaviour.Behaviour;
 import dev.opencollab.paletter.internal.behaviour.Capture;
@@ -22,6 +23,7 @@ import dev.opencollab.paletter.item.CustomItem;
 import dev.opencollab.paletter.item.RegisteredItem;
 import dev.opencollab.paletter.item.component.MaxStackSize;
 import dev.opencollab.paletter.item.component.Rarity;
+import dev.opencollab.paletter.item.component.UseAnimation;
 import dev.opencollab.paletter.vanilla.BedrockBlocks;
 import dev.opencollab.paletter.vanilla.BedrockItems;
 import org.cloudburstmc.nbt.NbtMap;
@@ -63,22 +65,22 @@ class BehaviourTest {
         return value == null ? null : value.value();
     }
 
-    /** @return what {@code getOrElse} says, boxed, null where there is no value */
+    /** @return what {@code get} says, null where there is no value */
     private static Object boxed(BlockValues values, BehaviourKey<?> key) {
         return switch (key) {
-            case FloatKey k -> Float.isNaN(values.getOrElse(k, Float.NaN)) ? null : values.getOrElse(k, Float.NaN);
-            case IntKey k -> values.getOrElse(k, Integer.MIN_VALUE) == Integer.MIN_VALUE ? null : values.getOrElse(k, 0);
-            case BooleanKey k -> values.getOrElse(k, false) != values.getOrElse(k, true) ? null : values.getOrElse(k, false);
-            case ObjectKey k -> values.getOrElse(k, null);
+            case FloatKey k -> values.get(k);
+            case IntKey k -> values.get(k);
+            case BooleanKey k -> values.get(k);
+            case ObjectKey k -> values.get(k);
         };
     }
 
     private static Object boxed(ItemValues values, BehaviourKey<?> key) {
         return switch (key) {
-            case FloatKey k -> Float.isNaN(values.getOrElse(k, Float.NaN)) ? null : values.getOrElse(k, Float.NaN);
-            case IntKey k -> values.getOrElse(k, Integer.MIN_VALUE) == Integer.MIN_VALUE ? null : values.getOrElse(k, 0);
-            case BooleanKey k -> values.getOrElse(k, false) != values.getOrElse(k, true) ? null : values.getOrElse(k, false);
-            case ObjectKey k -> values.getOrElse(k, null);
+            case FloatKey k -> values.get(k);
+            case IntKey k -> values.get(k);
+            case BooleanKey k -> values.get(k);
+            case ObjectKey k -> values.get(k);
         };
     }
 
@@ -86,12 +88,12 @@ class BehaviourTest {
     void vanillaBlockValuesInEveryVersion() {
         for (DataVersion version : PALETTER.versions()) {
             Palette palette = PALETTER.vanilla(version);
-            assertEquals(0.98f, palette.resolve(BedrockBlocks.ICE.defaultState()).behaviour().get(BlockBehaviour.FRICTION), version.name());
-            assertEquals(0.989f, palette.resolve(BedrockBlocks.BLUE_ICE.defaultState()).behaviour().get(BlockBehaviour.FRICTION), version.name());
-            assertEquals(0.6f, palette.resolve(BedrockBlocks.STONE.defaultState()).behaviour().get(BlockBehaviour.FRICTION), version.name());
-            assertEquals(1.5f, palette.resolve(BedrockBlocks.STONE.defaultState()).behaviour().get(BlockBehaviour.DESTROY_TIME), version.name());
-            assertEquals(BlockShape.FULL_CUBE, palette.resolve(BedrockBlocks.STONE.defaultState()).behaviour().get(BlockBehaviour.COLLISION_SHAPE));
-            assertEquals(BlockShape.EMPTY, palette.resolve(BedrockBlocks.AIR.defaultState()).behaviour().get(BlockBehaviour.COLLISION_SHAPE));
+            assertEquals(0.98f, palette.resolve(BedrockBlocks.ICE.defaultState()).behaviour().getOrThrow(BlockBehaviour.FRICTION), version.name());
+            assertEquals(0.989f, palette.resolve(BedrockBlocks.BLUE_ICE.defaultState()).behaviour().getOrThrow(BlockBehaviour.FRICTION), version.name());
+            assertEquals(0.6f, palette.resolve(BedrockBlocks.STONE.defaultState()).behaviour().getOrThrow(BlockBehaviour.FRICTION), version.name());
+            assertEquals(1.5f, palette.resolve(BedrockBlocks.STONE.defaultState()).behaviour().getOrThrow(BlockBehaviour.DESTROY_TIME), version.name());
+            assertEquals(BlockShape.FULL_CUBE, palette.resolve(BedrockBlocks.STONE.defaultState()).behaviour().getOrThrow(BlockBehaviour.COLLISION_SHAPE));
+            assertEquals(BlockShape.EMPTY, palette.resolve(BedrockBlocks.AIR.defaultState()).behaviour().getOrThrow(BlockBehaviour.COLLISION_SHAPE));
         }
     }
 
@@ -108,7 +110,7 @@ class BehaviourTest {
 
     @Test
     void stairsHaveSeveralBoxes() {
-        BlockShape shape = latest().resolve(BedrockBlocks.OAK_STAIRS.defaultState()).behaviour().get(BlockBehaviour.COLLISION_SHAPE);
+        BlockShape shape = latest().resolve(BedrockBlocks.OAK_STAIRS.defaultState()).behaviour().getOrThrow(BlockBehaviour.COLLISION_SHAPE);
         assertTrue(shape.boxes().size() >= 2, shape.toString());
     }
 
@@ -206,13 +208,14 @@ class BehaviourTest {
     @Test
     void vanillaItemValues() {
         Palette palette = latest();
-        assertEquals(16, palette.resolve(BedrockItems.ENDER_PEARL.base()).behaviour().get(ItemBehaviour.MAX_STACK_SIZE));
-        assertEquals(1561, palette.resolve(BedrockItems.DIAMOND_SWORD.base()).behaviour().get(ItemBehaviour.MAX_DURABILITY));
-        assertEquals(32, palette.resolve(BedrockItems.APPLE.base()).behaviour().get(ItemBehaviour.USE_DURATION), "from the component data");
+        assertEquals(16, palette.resolve(BedrockItems.ENDER_PEARL.base()).behaviour().getOrThrow(ItemBehaviour.MAX_STACK_SIZE));
+        assertEquals(1561, palette.resolve(BedrockItems.DIAMOND_SWORD.base()).behaviour().getOrThrow(ItemBehaviour.MAX_DURABILITY));
+        assertEquals(32, palette.resolve(BedrockItems.APPLE.base()).behaviour().getOrThrow(ItemBehaviour.USE_DURATION), "from the component data");
         RegisteredItem apple = Objects.requireNonNull(palette.itemDefinition(BedrockItems.APPLE.identifier()));
         assertEquals(Provenance.Source.WIRE, palette.behaviour().provenance(apple, ItemBehaviour.USE_DURATION).source());
         ItemValues bow = palette.resolve(BedrockItems.BOW.base()).behaviour();
-        assertThrows(IllegalStateException.class, () -> bow.get(ItemBehaviour.USE_DURATION), "native item: no source has it");
+        assertNull(bow.get(ItemBehaviour.USE_DURATION), "native item: no source has it");
+        assertThrows(IllegalStateException.class, () -> bow.getOrThrow(ItemBehaviour.USE_DURATION));
         assertEquals(-1, bow.getOrElse(ItemBehaviour.USE_DURATION, -1));
     }
 
@@ -221,24 +224,24 @@ class BehaviourTest {
     void itemRarity() {
         Palette palette = latest();
         NbtMap ominous = NbtMap.builder().putInt("Type", 1).build();
-        assertEquals(ItemRarity.EPIC, palette.resolve(BedrockItems.ELYTRA.base()).behaviour().get(ItemBehaviour.RARITY));
+        assertEquals(Rarity.Value.EPIC, palette.resolve(BedrockItems.ELYTRA.base()).behaviour().getOrThrow(ItemBehaviour.RARITY));
         ItemValues stone = palette.resolve(BedrockItems.STONE.base()).behaviour();
-        assertEquals(ItemRarity.COMMON, stone.rarity(false, null));
-        assertEquals(ItemRarity.RARE, stone.rarity(true, null), "an enchanted stack is one step higher");
+        assertEquals(Rarity.Value.COMMON, stone.rarity(false, null));
+        assertEquals(Rarity.Value.RARE, stone.rarity(true, null), "an enchanted stack is one step higher");
         ItemValues book = palette.resolve(BedrockItems.ENCHANTED_BOOK.base()).behaviour();
-        assertEquals(book.get(ItemBehaviour.RARITY), book.rarity(true, null), "exempt from the upgrade");
-        assertEquals(ItemRarity.EPIC, palette.resolve(BedrockItems.DRAGON_HEAD.base()).behaviour().rarity(true, null), "a rarity of its own");
+        assertEquals(book.getOrThrow(ItemBehaviour.RARITY), book.rarity(true, null), "exempt from the upgrade");
+        assertEquals(Rarity.Value.EPIC, palette.resolve(BedrockItems.DRAGON_HEAD.base()).behaviour().rarity(true, null), "a rarity of its own");
         ItemValues banner = palette.resolve(BedrockItems.BANNER.base()).behaviour();
-        assertEquals(ItemRarity.UNCOMMON, banner.rarity(false, ominous));
-        assertEquals(ItemRarity.COMMON, banner.rarity(false, NbtMap.builder().putInt("Type", 0).build()));
-        assertEquals(ItemRarity.RARE, banner.rarity(true, null));
+        assertEquals(Rarity.Value.UNCOMMON, banner.rarity(false, ominous));
+        assertEquals(Rarity.Value.COMMON, banner.rarity(false, NbtMap.builder().putInt("Type", 0).build()));
+        assertEquals(Rarity.Value.RARE, banner.rarity(true, null));
 
         CustomItem gem = CustomItem.builder("test:gem").component(Rarity.of(Rarity.Value.RARE)).build();
         CustomItem plain = CustomItem.builder("test:plain").build();
         Palette custom = Paletter.builder().layer(PaletteLayer.builder("test").item(gem).item(plain).build()).build()
             .palette(LATEST.protocolVersion());
-        assertEquals(ItemRarity.EPIC, custom.resolve(gem.type().base()).behaviour().rarity(true, null), "from its component");
-        assertEquals(ItemRarity.COMMON, custom.resolve(plain.type().base()).behaviour().rarity(false, ominous), "the BDS default");
+        assertEquals(Rarity.Value.EPIC, custom.resolve(gem.type().base()).behaviour().rarity(true, null), "from its component");
+        assertEquals(Rarity.Value.COMMON, custom.resolve(plain.type().base()).behaviour().rarity(false, ominous), "the BDS default");
     }
 
     @Test
@@ -255,32 +258,32 @@ class BehaviourTest {
         RegisteredBlockState state = palette.blocks().block("test:slab").defaultState();
         BlockValues values = palette.resolveBlock(state.getRuntimeId()).behaviour();
 
-        assertEquals(0.9f, values.get(BlockBehaviour.FRICTION), 1e-6f);
-        assertEquals(3f, values.get(BlockBehaviour.DESTROY_TIME));
-        assertEquals(10, values.get(BlockBehaviour.LIGHT_EMISSION));
-        assertEquals(BlockShape.of(0, 0, 0, 1, 0.5f, 1), values.get(BlockBehaviour.COLLISION_SHAPE));
-        assertEquals(0f, values.get(BlockBehaviour.EXPLOSION_RESISTANCE), "not on the wire: the BDS default");
+        assertEquals(0.9f, values.getOrThrow(BlockBehaviour.FRICTION), 1e-6f);
+        assertEquals(3f, values.getOrThrow(BlockBehaviour.DESTROY_TIME));
+        assertEquals(10, values.getOrThrow(BlockBehaviour.LIGHT_EMISSION));
+        assertEquals(BlockShape.of(0, 0, 0, 1, 0.5f, 1), values.getOrThrow(BlockBehaviour.COLLISION_SHAPE));
+        assertEquals(0f, values.getOrThrow(BlockBehaviour.EXPLOSION_RESISTANCE), "not on the wire: the BDS default");
         assertTrue(palette.behaviour().provenance(state, BlockBehaviour.EXPLOSION_RESISTANCE).bdsDefault());
         assertEquals(Provenance.Source.USER, palette.behaviour().provenance(state, BlockBehaviour.FRICTION).source());
         assertTrue(values.explain(BlockBehaviour.FRICTION).contains("(USER)"), values.explain(BlockBehaviour.FRICTION));
 
-        assertEquals(16, palette.resolve(ruby.type().base()).behaviour().get(ItemBehaviour.MAX_STACK_SIZE));
-        assertEquals(0.98f, palette.resolve(BedrockBlocks.ICE.defaultState()).behaviour().get(BlockBehaviour.FRICTION), "vanilla next to it");
+        assertEquals(16, palette.resolve(ruby.type().base()).behaviour().getOrThrow(ItemBehaviour.MAX_STACK_SIZE));
+        assertEquals(0.98f, palette.resolve(BedrockBlocks.ICE.defaultState()).behaviour().getOrThrow(BlockBehaviour.FRICTION), "vanilla next to it");
     }
 
     @Test
     void keysAreChecked() {
         BlockValues stone = latest().resolve(BedrockBlocks.STONE.defaultState()).behaviour();
-        // get and getOrElse with a key of the other owner do not compile; the untyped methods check at run time
-        assertThrows(IllegalArgumentException.class, () -> stone.has(ItemBehaviour.MAX_STACK_SIZE));
+        // get, getOrElse and getOrThrow with a key of the other owner do not compile; explain checks at run time
         assertThrows(IllegalArgumentException.class, () -> stone.explain(ItemBehaviour.MAX_STACK_SIZE));
-        assertThrows(IllegalArgumentException.class, () -> latest().resolve(BedrockItems.APPLE.base()).behaviour().has(BlockBehaviour.FRICTION));
+        assertThrows(IllegalArgumentException.class, () -> latest().resolve(BedrockItems.APPLE.base()).behaviour().explain(BlockBehaviour.FRICTION));
         assertSame(BlockBehaviour.FRICTION, BlockBehaviour.key("friction"));
         assertEquals(null, BlockBehaviour.key("max_stack_size"));
         // A custom block that sets nothing has no value for a key whose BDS default was never captured
         Palette custom = latest().extend(PaletteLayer.builder("test").block(CustomBlock.builder("test:plain").build()).build());
         BlockValues plain = custom.resolveBlock(custom.blocks().block("test:plain").defaultState().getRuntimeId()).behaviour();
-        IllegalStateException missing = assertThrows(IllegalStateException.class, () -> plain.get(BlockBehaviour.DESTROY_TIME), "no default captured");
+        assertNull(plain.get(BlockBehaviour.DESTROY_TIME), "no default captured");
+        IllegalStateException missing = assertThrows(IllegalStateException.class, () -> plain.getOrThrow(BlockBehaviour.DESTROY_TIME));
         assertTrue(missing.getMessage().contains("block:destroy_time") && missing.getMessage().contains("has no value"), missing.getMessage());
         assertEquals(2f, plain.getOrElse(BlockBehaviour.DESTROY_TIME, 2f));
         assertEquals(3f, plain.getOrElse(BlockBehaviour.DESTROY_TIME, 3f));
@@ -338,7 +341,7 @@ class BehaviourTest {
                 String direction = state.states().getString("minecraft:cardinal_direction");
                 BlockShape expected = probedPanel(direction, state.states().getByte("open_bit") != 0, state.states().getByte("door_hinge_bit") != 0);
                 Provenance provenance = palette.behaviour().provenance(state, BlockBehaviour.COLLISION_SHAPE);
-                assertEquals(expected, palette.resolveBlock(state.getRuntimeId()).behaviour().get(BlockBehaviour.COLLISION_SHAPE), state.toString());
+                assertEquals(expected, palette.resolveBlock(state.getRuntimeId()).behaviour().getOrThrow(BlockBehaviour.COLLISION_SHAPE), state.toString());
                 assertEquals(Provenance.Source.BDS_PROBE, provenance.source(), state.toString());
                 assertFalse(provenance.thirdParty());
                 assertFalse(provenance.disputed());
@@ -430,7 +433,7 @@ class BehaviourTest {
         for (BehaviourKey<?> key : List.of(BlockBehaviour.DESTROY_TIME, BlockBehaviour.OUTLINE_SHAPE)) {
             if (!measured.contains(key)) {
                 assertTrue(behaviour.provenance(state, key).unknownDefault(), key.toString());
-                // get has no value to give; getOrElse gives the fallback
+                // get gives null, getOrThrow throws, getOrElse gives the fallback
                 assertThrows(IllegalStateException.class, () -> strict(values, key), key.toString());
                 assertNull(boxed(values, key), key.toString());
                 assertTrue(values.explain(key).contains("(UNKNOWN_DEFAULT)"), values.explain(key));
@@ -444,13 +447,13 @@ class BehaviourTest {
         }
     }
 
-    /** @return what {@code get} says, boxed; it throws where there is no value */
+    /** @return what {@code getOrThrow} says, boxed; it throws where there is no value */
     private static Object strict(BlockValues values, BehaviourKey<?> key) {
         return switch (key) {
-            case FloatKey k -> values.get(k);
-            case IntKey k -> values.get(k);
-            case BooleanKey k -> values.get(k);
-            case ObjectKey k -> values.get(k);
+            case FloatKey k -> values.getOrThrow(k);
+            case IntKey k -> values.getOrThrow(k);
+            case BooleanKey k -> values.getOrThrow(k);
+            case ObjectKey k -> values.getOrThrow(k);
         };
     }
 
@@ -464,11 +467,11 @@ class BehaviourTest {
 
         Provenance friction = behaviour.provenance(state, BlockBehaviour.FRICTION);
         assertTrue(friction.userSet());
-        assertEquals(0.9f, palette.resolveBlock(state.getRuntimeId()).behaviour().get(BlockBehaviour.FRICTION), 1e-6f, "component 0.1: engine friction 1 - 0.1");
+        assertEquals(0.9f, palette.resolveBlock(state.getRuntimeId()).behaviour().getOrThrow(BlockBehaviour.FRICTION), 1e-6f, "component 0.1: engine friction 1 - 0.1");
         assertFalse(friction.thirdParty());
 
         // No component and no known BDS default: no value, and the provenance says why
-        assertThrows(IllegalStateException.class, () -> palette.resolveBlock(state.getRuntimeId()).behaviour().get(BlockBehaviour.DESTROY_TIME));
+        assertThrows(IllegalStateException.class, () -> palette.resolveBlock(state.getRuntimeId()).behaviour().getOrThrow(BlockBehaviour.DESTROY_TIME));
         Provenance destroy = behaviour.provenance(state, BlockBehaviour.DESTROY_TIME);
         assertTrue(destroy.unknownDefault());
         assertEquals(Provenance.Source.UNKNOWN_DEFAULT, destroy.source());
@@ -492,13 +495,13 @@ class BehaviourTest {
         Behaviour behaviour = Behaviour.of(palette, builder.build(), null);
         BlockValues values = behaviour.block(palette.blocks().indexOf(palette.blocks().block("test:block").defaultState()));
 
-        assertEquals(1f, values.get(BlockBehaviour.DESTROY_TIME));
+        assertEquals(1f, values.getOrThrow(BlockBehaviour.DESTROY_TIME));
         Provenance provenance = behaviour.provenance(values.state(), BlockBehaviour.DESTROY_TIME);
         assertEquals(Provenance.Source.BDS_DEFAULT, provenance.source());
         assertTrue(provenance.bdsDefault());
         assertFalse(provenance.userSet());
         assertTrue(provenance.reference().contains("BDS_PROBE") && provenance.reference().contains("test capture"), provenance.reference());
-        assertEquals(0.9f, values.get(BlockBehaviour.FRICTION), 1e-6f, "what the user set wins");
+        assertEquals(0.9f, values.getOrThrow(BlockBehaviour.FRICTION), 1e-6f, "what the user set wins");
         assertEquals(-1f, values.getOrElse(BlockBehaviour.EXPLOSION_RESISTANCE, -1f), "another key without a default stays unknown");
     }
 
@@ -588,7 +591,7 @@ class BehaviourTest {
 
         assertEquals(stone, session.resolve(BedrockBlocks.STONE.defaultState()).behaviour(), "a shared state has the values of the parent palette");
         int custom = session.blocks().block("test:block").defaultState().getRuntimeId();
-        assertEquals(0.9f, session.resolveBlock(custom).behaviour().get(BlockBehaviour.FRICTION), 1e-6f);
+        assertEquals(0.9f, session.resolveBlock(custom).behaviour().getOrThrow(BlockBehaviour.FRICTION), 1e-6f);
         assertNull(base.resolveBlock(custom), "not a state of the parent");
 
         // Another layer on top of the session still shares them, and the first session's block
@@ -596,7 +599,7 @@ class BehaviourTest {
         Palette second = session.extend(PaletteLayer.builder("second").block(other).build());
         assertEquals(stone, second.resolve(BedrockBlocks.STONE.defaultState()).behaviour());
         assertEquals(session.resolveBlock(custom).behaviour(), second.resolveBlock(custom).behaviour());
-        assertEquals(0.8f, second.resolveBlock(second.blocks().block("test:other").defaultState().getRuntimeId()).behaviour().get(BlockBehaviour.FRICTION), 1e-6f);
+        assertEquals(0.8f, second.resolveBlock(second.blocks().block("test:other").defaultState().getRuntimeId()).behaviour().getOrThrow(BlockBehaviour.FRICTION), 1e-6f);
 
         // A layer without blocks adds no states: every value is the parent's
         Palette items = base.extend(PaletteLayer.builder("items").item(CustomItem.builder("test:i").build()).build());
@@ -633,7 +636,7 @@ class BehaviourTest {
     void overriddenItemsAreUserSetForTheComponentsOfTheLayer() {
         Palette palette = mixed();
         RegisteredItem apple = Objects.requireNonNull(palette.itemDefinition(BedrockItems.APPLE.identifier()));
-        assertEquals(3, palette.resolve(BedrockItems.APPLE.base()).behaviour().get(ItemBehaviour.MAX_STACK_SIZE));
+        assertEquals(3, palette.resolve(BedrockItems.APPLE.base()).behaviour().getOrThrow(ItemBehaviour.MAX_STACK_SIZE));
         assertTrue(palette.behaviour().provenance(apple, ItemBehaviour.MAX_STACK_SIZE).userSet());
         assertFalse(palette.behaviour().provenance(apple, ItemBehaviour.USE_DURATION).userSet());
         RegisteredItem pearl = Objects.requireNonNull(palette.itemDefinition(BedrockItems.ENDER_PEARL.identifier()));
@@ -649,8 +652,10 @@ class BehaviourTest {
     }
 
     @Test
-    void aColumnIsBuiltOnceWhenSeveralThreadsAskAtTheSameTime() throws Exception {
-        Behaviour behaviour = latest().extend(PaletteLayer.builder("racing").build()).behaviour();
+    void loadRunsOnceUnderConcurrentReads() throws Exception {
+        // Not compiled by a Paletter: the first reads build the columns
+        Behaviour behaviour = Behaviour.of(latest(), VanillaBehaviour.bundled(PALETTER.versions()).get(), null);
+        assertFalse(behaviour.loaded());
         try (java.util.concurrent.ExecutorService pool = java.util.concurrent.Executors.newFixedThreadPool(8)) {
             List<java.util.concurrent.Future<Object>> columns = new java.util.ArrayList<>();
             for (int i = 0; i < 8; i++) {
@@ -661,5 +666,18 @@ class BehaviourTest {
                 assertSame(columns.get(i % 2).get(), columns.get(i).get());
             }
         }
+        assertTrue(behaviour.loaded());
+    }
+
+    @Test
+    void valuesUseTheComponentValueClasses() {
+        Palette palette = latest();
+        assertSame(Movable.MovementType.PUSH_PULL, palette.resolve(BedrockBlocks.STONE.defaultState()).behaviour().getOrThrow(BlockBehaviour.MOVEMENT_TYPE));
+        assertSame(Movable.MovementType.IMMOVABLE, palette.resolve(BedrockBlocks.OBSIDIAN.defaultState()).behaviour().getOrThrow(BlockBehaviour.MOVEMENT_TYPE));
+        assertSame(Movable.Sticky.SAME, palette.resolve(BedrockBlocks.SLIME.defaultState()).behaviour().getOrThrow(BlockBehaviour.MOVABLE_STICKY));
+        // Read back from what the palette sends for the component
+        CustomItem potion = CustomItem.builder("test:potion").component(UseAnimation.of(UseAnimation.Value.DRINK)).build();
+        Palette custom = palette.extend(PaletteLayer.builder("test").item(potion).build());
+        assertSame(UseAnimation.Value.DRINK, custom.resolve(potion.type().base()).behaviour().getOrThrow(ItemBehaviour.USE_ANIMATION));
     }
 }

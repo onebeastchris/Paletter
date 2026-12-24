@@ -5,11 +5,11 @@ import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.CodeBlock;
 import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockShape;
-import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.tools.importer.behaviour.CellFit.ByProperty;
 import dev.opencollab.paletter.tools.importer.behaviour.CellFit.Constant;
 import dev.opencollab.paletter.tools.importer.behaviour.CellFit.Fit;
 import dev.opencollab.paletter.tools.importer.behaviour.CellFit.Table;
+import dev.opencollab.paletter.tools.importer.behaviour.ValueClasses;
 import org.checkerframework.checker.nullness.qual.Nullable;
 
 import java.util.ArrayList;
@@ -18,12 +18,11 @@ import java.util.Locale;
 
 /**
  * Values, captures and cells as Java source: {@code 1.5f}, {@code BehaviourShapes.BOX_0_0_0_16_8_16},
- * {@code BehaviourCaptures.CLOUDBURST_DATA_26_60}, {@code BehaviourTables.ACACIA_STAIRS_COLLISION_SHAPE}, and the setter
- * calls made of them.
+ * {@code Movable.MovementType.of("push")}, {@code BehaviourCaptures.CLOUDBURST_DATA_26_60},
+ * {@code BehaviourTables.ACACIA_STAIRS_COLLISION_SHAPE}, and the setter calls made of them.
  */
 final class BehaviourLiterals {
     static final ClassName BLOCK_SHAPE = ClassName.get(BlockShape.class);
-    static final ClassName ITEM_RARITY = ClassName.get(ItemRarity.class);
     static final ClassName CAPTURES = ClassName.get(BehaviourCode.PACKAGE, "BehaviourCaptures");
 
     private final BehaviourNames names;
@@ -64,7 +63,7 @@ final class BehaviourLiterals {
             case BlockShape shape when shape.equals(BlockShape.EMPTY) -> CodeBlock.of("$T.EMPTY", BLOCK_SHAPE);
             case BlockShape shape when shape.equals(BlockShape.FULL_CUBE) -> CodeBlock.of("$T.FULL_CUBE", BLOCK_SHAPE);
             case BlockShape shape -> constant(names.shapes.get(shape));
-            case ItemRarity rarity -> CodeBlock.of("$T.$L", ITEM_RARITY, rarity.name());
+            case Object v when ValueClasses.is(v.getClass()) -> CodeBlock.of("$T.of($S)", ClassName.get(v.getClass()), ValueClasses.value(v));
             default -> throw new IllegalArgumentException("No literal for " + value.getClass());
         };
     }

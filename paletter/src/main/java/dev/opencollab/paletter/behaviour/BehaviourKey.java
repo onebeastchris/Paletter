@@ -8,12 +8,14 @@ import java.util.Objects;
 /**
  * A typed behaviour property of blocks or items: what Bedrock Dedicated Server knows about vanilla content but never
  * sends to clients (friction, destroy time, collision shapes, attack damage, ...). The keys are the constants of
- * {@link BlockBehaviour} and {@link ItemBehaviour}. Their type says what {@code get} returns: a {@link FloatKey} a
- * {@code float}, an {@link IntKey} an {@code int}, a {@link BooleanKey} a {@code boolean} (none of them boxed) and an
- * {@link ObjectKey} its object. Each of those is typed by the values it reads ({@link BlockValues} or {@link ItemValues}),
- * so {@code get} with a key of the other owner does not compile.
+ * {@link BlockBehaviour} and {@link ItemBehaviour}. Their type says what {@code getOrThrow} and {@code getOrElse} return:
+ * a {@link FloatKey} a {@code float}, an {@link IntKey} an {@code int}, a {@link BooleanKey} a {@code boolean} (none of
+ * them boxed; {@code get} boxes them, null where no value is known) and an {@link ObjectKey} its object. Each of those is
+ * typed by the values it reads ({@link BlockValues} or {@link ItemValues}), so {@code get} with a key of the other owner
+ * does not compile.
  *
- * @param <T> the value type: {@link Float}, {@link Integer}, {@link Boolean}, {@link String} or {@link BlockShape}
+ * @param <T> the value type: {@link Float}, {@link Integer}, {@link Boolean}, {@link String}, {@link BlockShape} or a
+ *            value class of a component (such as {@code Movable.MovementType})
  * @since 1.0.0
  */
 public abstract sealed class BehaviourKey<T> permits FloatKey, IntKey, BooleanKey, ObjectKey {
@@ -33,14 +35,12 @@ public abstract sealed class BehaviourKey<T> permits FloatKey, IntKey, BooleanKe
     private final Owner owner;
     private final Class<T> type;
     private final int ordinal;
-    private final BehaviourGroup group;
 
-    BehaviourKey(String name, Owner owner, Class<T> type, int ordinal, BehaviourGroup group) {
+    BehaviourKey(String name, Owner owner, Class<T> type, int ordinal) {
         this.name = Objects.requireNonNull(name);
         this.owner = Objects.requireNonNull(owner);
         this.type = Objects.requireNonNull(type);
         this.ordinal = ordinal;
-        this.group = Objects.requireNonNull(group);
     }
 
     /**
@@ -66,21 +66,12 @@ public abstract sealed class BehaviourKey<T> permits FloatKey, IntKey, BooleanKe
     /**
      * The type of the values of the key.
      *
-     * @return the class of the value type: {@link Float}, {@link Integer}, {@link Boolean}, {@link String} or {@link BlockShape}
+     * @return the class of the value type: {@link Float}, {@link Integer}, {@link Boolean}, {@link String}, {@link BlockShape}
+     *         or a value class of a component
      * @since 1.0.0
      */
     public @NonNull Class<T> type() {
         return type;
-    }
-
-    /**
-     * The group the key is loaded with ({@code Paletter.Builder#behaviour(BehaviourGroup...)}).
-     *
-     * @return the group of the key
-     * @since 1.0.0
-     */
-    public @NonNull BehaviourGroup group() {
-        return group;
     }
 
     /**

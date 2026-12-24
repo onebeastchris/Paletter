@@ -45,8 +45,6 @@ import java.util.TreeSet;
  */
 public final class Rarity {
     public static final String FILE = "rarity.json";
-    /** By the value of the field: what {@code Item::getRarity} returns. */
-    static final List<String> NAMES = List.of("common", "uncommon", "rare", "epic");
     private static final long FNV_OFFSET = 0xcbf29ce484222325L;
     private static final long FNV_PRIME = 0x100000001b3L;
     /** An initializer of names sets at least this many item names. */
@@ -199,7 +197,7 @@ public final class Rarity {
                 rule.addProperty("item", item);
                 rule.addProperty("tag", byTag.tag());
                 rule.addProperty("int", byTag.value());
-                rule.addProperty("rarity", NAMES.get(byTag.rarity()));
+                rule.addProperty("rarity", rarityName(byTag.rarity()));
                 tagged.add(rule);
             }
         }
@@ -215,7 +213,7 @@ public final class Rarity {
         JsonArray unknown = new JsonArray();
         for (String item : new TreeSet<>(items)) {
             if (named.contains(fnv(item))) {
-                base.addProperty(item, NAMES.get(stored.getOrDefault(item, 0)));
+                base.addProperty(item, rarityName(stored.getOrDefault(item, 0)));
             } else {
                 unknown.add(item);
             }
@@ -224,17 +222,17 @@ public final class Rarity {
         out.add("unknown", unknown);
         JsonObject enchanted = new JsonObject();
         for (int i = 0; i < getRarity.upgrade().length; i++) {
-            enchanted.addProperty(NAMES.get(i), NAMES.get(getRarity.upgrade()[i]));
+            enchanted.addProperty(rarityName(i), rarityName(getRarity.upgrade()[i]));
         }
         out.add("enchanted", enchanted);
         JsonArray exempt = new JsonArray();
         getRarity.exempt().stream().map(this::name).sorted().forEach(exempt::add);
         out.add("enchantedExempt", exempt);
         JsonObject fixedJson = new JsonObject();
-        fixed.forEach((item, rarity) -> fixedJson.addProperty(item, NAMES.get(rarity)));
+        fixed.forEach((item, rarity) -> fixedJson.addProperty(item, rarityName(rarity)));
         out.add("fixed", fixedJson);
         out.add("tagged", tagged);
-        out.addProperty("customDefault", NAMES.getFirst());
+        out.addProperty("customDefault", rarityName(0));
         JsonObject anchors = new JsonObject();
         anchors.addProperty("getRarity", hex(getRarity.function()));
         anchors.addProperty("getBaseRaritySlot", hex(getRarity.slot()));
@@ -243,6 +241,12 @@ public final class Rarity {
         anchors.addProperty("nameStatics", statics.size());
         out.add("anchors", anchors);
         return out;
+    }
+
+    /** @return the add-on name of a value of the field: what {@code Item::getRarity} returns */
+    private static String rarityName(int value) {
+        // BDS's ItemRarity enum is in the documented order; RarityBinaryTest pins the names
+        return dev.opencollab.paletter.item.component.Rarity.Value.known().get(value).value();
     }
 
     private static String hex(long value) {

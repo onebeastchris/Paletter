@@ -21,7 +21,6 @@ import dev.opencollab.paletter.internal.data.VanillaData;
 import dev.opencollab.paletter.internal.data.DataLoader;
 import dev.opencollab.paletter.internal.data.VanillaItem;
 import dev.opencollab.paletter.internal.CanonicalItems;
-import dev.opencollab.paletter.behaviour.BehaviourGroup;
 import dev.opencollab.paletter.block.CustomBlock;
 import dev.opencollab.paletter.internal.component.Wire;
 import dev.opencollab.paletter.item.CustomItem;
@@ -34,8 +33,6 @@ import dev.opencollab.paletter.vanilla.BedrockItemType;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.util.ArrayList;
-import java.util.Collections;
-import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -90,8 +87,6 @@ public final class Paletter {
     /** The loading contract of {@link #source}. */
     private final DataLoader sourceData;
     private final boolean previews;
-    /** The behaviour groups the palettes load ({@link Builder#behaviour(BehaviourGroup...)}); empty with {@code behaviour(false)}. */
-    private final Set<BehaviourGroup> behaviourGroups;
     private final List<DataVersion> versions;
     private final Fallbacks fallbacks;
     private final VanillaContent vanillaContent;
@@ -125,8 +120,8 @@ public final class Paletter {
     /** Whether {@link #releaseCompileData} ran. */
     private volatile boolean compileDataReleased;
     private final BlockInterner blockInterner = new BlockInterner();
-    /** The bundled behaviour values of the served versions, or none ({@link #noBehaviour()}). */
-    private final Supplier<VanillaBehaviour> behaviourData;
+    /** The bundled behaviour values of the served versions; null with {@link Builder#behaviour(boolean) behaviour(false)}. */
+    private final @Nullable Supplier<VanillaBehaviour> behaviourData;
     private volatile CanonicalBlocks canonicalBlocks;
     private volatile CanonicalItems canonicalItems;
 
@@ -134,7 +129,6 @@ public final class Paletter {
         this.source = builder.source;
         this.sourceData = PaletteDataSource.loader(source);
         this.previews = builder.previews;
-        this.behaviourGroups = Collections.unmodifiableSet(EnumSet.copyOf(builder.behaviour));
         this.versions = builder.protocols != null ? versionsOf(builder.protocols)
             : source.versions().stream().filter(this::available).filter(builder.versions).toList();
         if (versions.isEmpty()) {
@@ -153,7 +147,7 @@ public final class Paletter {
         this.failOn = builder.failOn;
         this.globalLayers = List.copyOf(builder.layers);
         this.invalidContent = builder.invalidContent;
-        this.behaviourData = behaviourGroups.isEmpty() ? Paletter::noBehaviour : VanillaBehaviour.bundled(versions);
+        this.behaviourData = builder.behaviour ? VanillaBehaviour.bundled(versions) : null;
     }
 
     /**
@@ -549,15 +543,7 @@ public final class Paletter {
     private Palette vanillaPalette(DataVersion version) {
         return vanilla.computeIfAbsent(version,
             key -> PaletteCompiler.vanilla(vanillaData(key), sourceData.experimentStatuses(key), canonicalBlocks(), canonicalItems(),
-                blockInterner, fallbacks, vanillaContent, creativeOrdering, behaviourData, behaviourGroups, sourceData.voxelShapes()));
-    }
-
-    /**
-     * The behaviour data of a Paletter built with {@code behaviour(false)}: none, and asking is an error. The generated
-     * behaviour classes are never loaded then: only {@link VanillaBehaviour#bundled()} loads them.
-     */
-    private static VanillaBehaviour noBehaviour() {
-        throw new IllegalStateException("Behaviour values are switched off for this Paletter (Paletter.Builder#behaviour(false))");
+                blockInterner, fallbacks, vanillaContent, creativeOrdering, behaviourData, sourceData.voxelShapes()));
     }
 
     /**
@@ -791,7 +777,7 @@ public final class Paletter {
             created[0] = true;
             Palette result = withLayers(vanillaPalette(v));
             // Everything a lookup on it would otherwise build on first use, here on the compiling thread
-            result.loadEagerly(!behaviourGroups.isEmpty());
+            result.loadEagerly(behaviourData != null);
             return result;
         });
         return new Compiled(palette, created[0]);
@@ -981,7 +967,7 @@ public final class Paletter {
         private Predicate<DataVersion> versions = version -> true;
         private int @Nullable [] protocols;
         private boolean previews;
-        private EnumSet<BehaviourGroup> behaviour = EnumSet.allOf(BehaviourGroup.class);
+        private boolean behaviour = true;
         /** For tests: compile the versions one after another, on the calling thread. */
         boolean sequential;
         /** For tests: false leaves every palette to compile on its first {@code palette(...)}, the way it was before build() compiled. */
@@ -1231,35 +1217,18 @@ public final class Paletter {
 
         /**
          * Loads the behaviour values ({@link Palette#resolve(dev.opencollab.paletter.vanilla.BedrockBlockState)}{@code .behaviour()},
-         * {@code ResolvedItem#behaviour()}) of every group with the palettes, or none. Off, the behaviour data is never read or
-         * kept, and asking for a behaviour value throws {@link IllegalStateException}; resolutions and everything else work as
-         * before. For consumers that never read behaviour values (a proxy that only translates).
+         * {@code ResolvedItem#behaviour()}) with the palettes, or none. On, {@link #build()} builds them for every served
+         * version (about a megabyte each) and {@link Palette#extend} for a layer's own content, so no read builds or loads
+         * anything. Off, the behaviour data is never read or kept (its generated classes are not even loaded), and asking
+         * for a behaviour value throws {@link IllegalStateException}; resolutions and everything else work as before. For
+         * consumers that never read behaviour values (a proxy that only translates).
          *
-         * @param behaviour whether behaviour values are loaded; default {@code true}, every group
+         * @param behaviour whether behaviour values are loaded; default {@code true}
          * @return this builder
-         * @see #behaviour(BehaviourGroup...)
          * @since 1.0.0
          */
         public @NonNull Builder behaviour(boolean behaviour) {
-            this.behaviour = behaviour ? EnumSet.allOf(BehaviourGroup.class) : EnumSet.noneOf(BehaviourGroup.class);
-            return this;
-        }
-
-        /**
-         * Loads the behaviour values of these groups only: each palette builds their values when it is compiled, and the other
-         * groups are never built. Reading a key of another group throws {@link IllegalStateException}, which names the group.
-         * The default is every group; no group is {@link #behaviour(boolean) behaviour(false)}.
-         *
-         * @param groups the groups to load
-         * @return this builder
-         * @since 1.0.0
-         */
-        public @NonNull Builder behaviour(@NonNull BehaviourGroup @NonNull ... groups) {
-            EnumSet<BehaviourGroup> chosen = EnumSet.noneOf(BehaviourGroup.class);
-            for (BehaviourGroup group : groups) {
-                chosen.add(Objects.requireNonNull(group));
-            }
-            this.behaviour = chosen;
+            this.behaviour = behaviour;
             return this;
         }
 

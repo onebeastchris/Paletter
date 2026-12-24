@@ -191,32 +191,32 @@ Behaviour values are what BDS uses but never sends: friction, destroy time, shap
 to a palette and are read from a resolution.
 
 ```java
-float ice = palette.resolve(BedrockBlocks.BLUE_ICE.defaultState()).behaviour().get(BlockBehaviour.FRICTION);
-BlockShape stairs = palette.resolve(state).behaviour().get(BlockBehaviour.COLLISION_SHAPE);
-int eating = palette.resolve(BedrockItems.APPLE).behaviour().get(ItemBehaviour.USE_DURATION);
+float ice = palette.resolve(BedrockBlocks.BLUE_ICE.defaultState()).behaviour().getOrThrow(BlockBehaviour.FRICTION);
+BlockShape stairs = palette.resolve(state).behaviour().getOrThrow(BlockBehaviour.COLLISION_SHAPE);
+Integer eating = palette.resolve(BedrockItems.BOW).behaviour().get(ItemBehaviour.USE_DURATION); // null: native code
+Movable.MovementType piston = palette.resolve(state).behaviour().getOrThrow(BlockBehaviour.MOVEMENT_TYPE); // PUSH_PULL, ...
 ```
 
 - Keys are the constants of `BlockBehaviour` and `ItemBehaviour`, typed by whose values they read. A resolution carries
   the values of what is sent: a fallback state has its replacement's values. Compare resolutions with `equals`.
-- `get` throws `IllegalStateException` when no value is known; `getOrElse(key, fallback)` and `has(key)` do not.
-  `explain(key)` is one line for debugging, not a format to parse.
+- Where no value is known, `get` returns null, `getOrElse(key, fallback)` the fallback, and `getOrThrow` throws
+  `IllegalStateException` saying why. `getOrThrow` and `getOrElse` of a number or boolean key are not boxed; `get` is
+  (one shared box per value, so it allocates nothing either). `explain(key)` is one line for debugging, not a format to parse.
+- Values Bedrock may add to are the value classes of the components, not enums: `Movable.MovementType`,
+  `Movable.Sticky`, `MapColor.TintMethod`, `UseAnimation.Value`, `Rarity.Value` (`of(...)` gives one Paletter does not know).
 - Custom blocks and items answer from their components (`Friction`, `LightEmission`, `CollisionBox`, ...); a key without its
   component gets the BDS default.
 - `ItemBehaviour.RARITY` is an item's base rarity. A stack's rarity is `rarity(enchanted, tag)`: BDS's rules of the
-  palette's version (skulls, the ominous banner, the step up of an enchanted stack). Items BDS names at run time have
-  no base rarity.
+  palette's version (skulls, the ominous banner, the step up of an enchanted stack); null if the rules or the base
+  rarity are not known. Items BDS names at run time have no base rarity.
 
 ```java
-ItemRarity rarity = palette.resolve(BedrockItems.DIAMOND_SWORD).behaviour().rarity(true, null); // RARE
+Rarity.Value rarity = palette.resolve(BedrockItems.DIAMOND_SWORD).behaviour().rarity(true, null); // RARE, null if unknown
 ```
 
-Load only what you read: `behaviour(BehaviourGroup...)` takes groups of keys (`SHAPES`, `MOVEMENT`, `MINING`, ...; every
-group by default). A key of another group throws `IllegalStateException` naming its group. `behaviour(false)` loads
-nothing: resolutions work, reading a value throws.
-
-```java
-Paletter paletter = Paletter.builder().behaviour(BehaviourGroup.SHAPES, BehaviourGroup.MINING).build();
-```
+`build()` builds the values of every served version (about a megabyte each) and `extend()` those of a layer's own
+content, so no read builds or loads anything. `behaviour(false)` loads nothing: resolutions work, reading a value throws
+`IllegalStateException`.
 
 ## Voxel shapes
 

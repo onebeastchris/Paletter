@@ -22,10 +22,12 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 /**
- * The behaviour values of vanilla blocks and items of every bundled data version, and where they come from: generated
- * code ({@code internal.behaviour.vanilla}, written by {@code behaviour import} in the tools) that builds this the
- * first time {@link #bundled()} is called (again if the garbage collector cleared it). A {@code Paletter} built with {@code behaviour(false)} never calls it, so the
- * generated classes are never loaded. A {@code Paletter} keeps only the versions it serves ({@link #retain}). Immutable.
+ * The behaviour values of vanilla blocks and items of the bundled data versions, and where they come from: generated
+ * code ({@code internal.behaviour.vanilla}, written by {@code behaviour import} in the tools) that builds this. A
+ * {@code Paletter} asks for the versions it serves ({@link #bundled(List)}): the generated data builds the versions up to
+ * the newest of them only (the classes of newer ones, such as a preview's, are never loaded), and the Paletters of the
+ * same versions share what is kept of them ({@link #retain}). With {@code behaviour(false)} it never asks, so the
+ * generated classes are never loaded. Immutable.
  * <p>
  * A palette of a version that has no data of its own uses the newest older one ({@link #version}), as for a preview.
  * Besides the values: what a capture's source said it post-processed, the values other captures disputed, both per
@@ -75,30 +77,16 @@ public final class VanillaBehaviour {
         this.rarity = rarity;
     }
 
-    /** The bundled values, kept softly: each {@code Paletter} holds what it serves ({@link #retain}), not all of them. */
-    private static volatile SoftReference<VanillaBehaviour> bundled = new SoftReference<>(null);
-
-    /** @return the bundled values, built on the first call and again once the garbage collector cleared them */
+    /** @return the values of every bundled version, built on each call: for tests and tools, a Paletter uses {@link #bundled(List)} */
     public static @NonNull VanillaBehaviour bundled() {
-        VanillaBehaviour data = bundled.get();
-        if (data != null) {
-            return data;
-        }
-        synchronized (VanillaBehaviour.class) {
-            data = bundled.get();
-            if (data == null) {
-                data = load();
-                bundled = new SoftReference<>(data);
-            }
-            return data;
-        }
+        return load(Integer.MAX_VALUE);
     }
 
     /**
      * The values {@linkplain #retain retained} for a list of served versions, one instance for every {@code Paletter} that
-     * serves them, kept softly. Guarded by itself.
+     * serves them, kept softly. Guarded by itself; read by the tests.
      */
-    private static final Map<List<DataVersion>, SoftReference<VanillaBehaviour>> RETAINED = new HashMap<>();
+    static final Map<List<DataVersion>, SoftReference<VanillaBehaviour>> RETAINED = new HashMap<>();
 
     /**
      * @param served the data versions to keep the values of
@@ -118,28 +106,29 @@ public final class VanillaBehaviour {
             VanillaBehaviour data = kept == null ? null : kept.get();
             if (data == null) {
                 RETAINED.values().removeIf(reference -> reference.get() == null);
-                data = bundled().retain(versions);
+                data = load(versions.stream().mapToInt(DataVersion::protocolVersion).max().orElseThrow()).retain(versions);
                 RETAINED.put(versions, new SoftReference<>(data));
             }
             return data;
         }
     }
 
-    /** For tests: drops the bundled and retained values, as the garbage collector may. */
+    /** For tests: drops the retained values, as the garbage collector may. */
     static void clear() {
         synchronized (RETAINED) {
             RETAINED.clear();
-            bundled = new SoftReference<>(null);
         }
     }
 
     /**
      * Loads the generated classes and builds the values. By name, not by a reference: the library compiles without the
      * generated package, so the generator (which runs on the compiled library) can always write it again (docs/updating.md).
+     *
+     * @param newestProtocol the protocol of the newest served version: newer versions are not built
      */
-    private static VanillaBehaviour load() {
+    private static VanillaBehaviour load(int newestProtocol) {
         try {
-            return (VanillaBehaviour) Class.forName(GENERATED).getMethod("load").invoke(null);
+            return (VanillaBehaviour) Class.forName(GENERATED).getMethod("load", int.class).invoke(null, newestProtocol);
         } catch (ReflectiveOperationException e) {
             throw new IllegalStateException("The generated behaviour data " + GENERATED + " is missing or broken: run "
                 + "./gradlew :tools:generateBehaviour", e);
@@ -299,12 +288,17 @@ public final class VanillaBehaviour {
         return null;
     }
 
-    public static @NonNull Builder builder() {
-        return new Builder();
+    /**
+     * @param generated every version of the generated data, oldest first, of which it may build the oldest only; a mark
+     *                  must name versions of these. None: the versions built
+     */
+    public static @NonNull Builder builder(@NonNull DataVersion @NonNull ... generated) {
+        return new Builder(List.of(generated));
     }
 
     /** What the generated data calls: the versions oldest first, then the marks and defaults. */
     public static final class Builder {
+        private final List<DataVersion> generated;
         private final List<VanillaVersion> versions = new ArrayList<>();
         private final List<Given> marks = new ArrayList<>();
         private final NavigableMap<DataVersion, Map<BehaviourKey<?>, Default>> defaults = new TreeMap<>();
@@ -313,7 +307,8 @@ public final class VanillaBehaviour {
         private final Map<String, BlockSchema.Parsed> schemas = new HashMap<>();
         private @Nullable VanillaVersionBuilder current;
 
-        private Builder() {
+        private Builder(List<DataVersion> generated) {
+            this.generated = generated;
         }
 
         /** @return the builder of the next version, from the values of the version before (none for the first) */
@@ -363,9 +358,17 @@ public final class VanillaBehaviour {
             return this;
         }
 
+        /**
+         * @throws IllegalArgumentException if a mark names a version that is not generated, or its versions are out of order
+         * @throws IllegalStateException if the versions built are not the oldest generated ones, in order
+         */
         public @NonNull VanillaBehaviour build() {
             finish();
-            List<String> names = versions.stream().map(v -> v.version().name()).toList();
+            List<String> built = versions.stream().map(v -> v.version().name()).toList();
+            List<String> names = generated.isEmpty() ? built : generated.stream().map(DataVersion::name).toList();
+            if (built.size() > names.size() || !names.subList(0, built.size()).equals(built)) {
+                throw new IllegalStateException("Built " + built + ", not the oldest of the generated versions " + names);
+            }
             Map<MarkKey, List<Mark>> byKey = new HashMap<>();
             for (Given given : marks) {
                 int from = names.indexOf(given.from());
@@ -374,7 +377,11 @@ public final class VanillaBehaviour {
                     throw new IllegalArgumentException("A mark of " + given.key() + " for versions " + given.from() + " to " + given.to()
                         + " of " + names);
                 }
-                byKey.computeIfAbsent(given.key(), k -> new ArrayList<>()).add(new Mark(given.alternative(), given.value(), from, to));
+                // A mark of versions newer than the built ones only is dropped, one that reaches into them is cut short
+                if (from < built.size()) {
+                    byKey.computeIfAbsent(given.key(), k -> new ArrayList<>())
+                        .add(new Mark(given.alternative(), given.value(), from, Math.min(to, built.size() - 1)));
+                }
             }
             byKey.replaceAll((key, list) -> List.copyOf(list));
             NavigableMap<DataVersion, Map<BehaviourKey<?>, Default>> measured = new TreeMap<>();

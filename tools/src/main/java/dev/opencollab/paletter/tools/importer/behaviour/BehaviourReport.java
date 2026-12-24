@@ -177,7 +177,7 @@ final class BehaviourReport {
             + "the component is absent) is what the behaviour probe capture of the palette's version measured, with that capture as "
             + "reference. A version whose capture did not measure a key, or that has none, inherits the newest older release's "
             + "measurement (never a preview's), and `explain` says so; a key no such capture measured has no value "
-            + "(`UNKNOWN_DEFAULT`: `get` throws, `getOrElse` gives the fallback).\n\n");
+            + "(`UNKNOWN_DEFAULT`: `get` gives null, `getOrThrow` throws, `getOrElse` the fallback).\n\n");
         if (customDefaults.isEmpty()) {
             out.append("Known defaults: none yet. Every default of a custom block or item is unknown.\n\n");
         } else {

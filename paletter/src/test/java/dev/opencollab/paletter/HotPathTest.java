@@ -239,11 +239,14 @@ class HotPathTest {
         long[] sum = {0};
         long allocated = allocatedBy(() -> {
             for (BedrockBlockState state : states) {
-                sum[0] += Float.floatToIntBits(palette.resolve(state).behaviour().get(BlockBehaviour.FRICTION));
+                sum[0] += Float.floatToIntBits(palette.resolve(state).behaviour().getOrThrow(BlockBehaviour.FRICTION));
             }
         });
         // Holds interpreted too: the resolutions are cached, not scalar-replaced
         assertTrue(allocated < 1024, allocated + " bytes allocated by " + states.length + " lookups");
+        // A boxed value is a shared instance of the column
+        allocated = allocated(states.length, i -> palette.resolve(states[i]).behaviour().get(BlockBehaviour.FRICTION) == null ? 0 : 1);
+        assertTrue(allocated < 4096, allocated + " bytes allocated by " + ROUNDS * states.length + " boxed lookups");
     }
 
     /** What a chunk or inventory writer asks per block and per stack: ids of states, definitions of ids. */
@@ -281,6 +284,8 @@ class HotPathTest {
         long allocated = allocated(variants.size(),
             i -> palette.resolve(variants.get(i)).behaviour().getOrElse(ItemBehaviour.MAX_STACK_SIZE, 0));
         assertTrue(allocated < 4096, allocated + " bytes allocated by " + ROUNDS * variants.size() + " lookups");
+        allocated = allocated(variants.size(), i -> palette.resolve(variants.get(i)).behaviour().rarity(true, null) == null ? 0 : 1);
+        assertTrue(allocated < 4096, allocated + " bytes allocated by " + ROUNDS * variants.size() + " rarities");
     }
 
     /** Six layers: the lookups of the canonical table are merged past four maps, and give what the base gives for vanilla items. */
@@ -322,7 +327,7 @@ class HotPathTest {
         long[] sum = {0};
         long allocated = allocatedBy(() -> {
             for (int runtimeId : runtimeIds) {
-                sum[0] += Float.floatToIntBits(palette.resolveBlock(runtimeId).behaviour().get(BlockBehaviour.FRICTION));
+                sum[0] += Float.floatToIntBits(palette.resolveBlock(runtimeId).behaviour().getOrThrow(BlockBehaviour.FRICTION));
             }
         });
         assertTrue(allocated < 1024, allocated + " bytes allocated by " + runtimeIds.length + " lookups");

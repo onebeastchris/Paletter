@@ -17,12 +17,15 @@ import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 /**
- * The bundled behaviour values are generated classes ({@code internal.behaviour.vanilla}), loaded by the first
- * {@code VanillaBehaviour.bundled()}: a {@code Paletter} built with {@code behaviour(false)} never loads one. Checked in a
- * class loader of its own that loads the library's classes itself, so what other tests of this JVM loaded does not count.
+ * The bundled behaviour values are generated classes ({@code internal.behaviour.vanilla}), loaded when a {@code Paletter}
+ * builds its palettes: one built with {@code behaviour(false)} never loads one, and one that serves releases only never
+ * loads the classes of a newer preview. Checked in a class loader of its own that loads the library's classes itself, so
+ * what other tests of this JVM loaded does not count.
  */
 class BehaviourLoadingTest {
     private static final String PACKAGE = BehaviourData.class.getPackageName();
@@ -73,13 +76,18 @@ class BehaviourLoadingTest {
         }
     }
 
-    /** Builds a Paletter of the newest release in the loader, with behaviour on or off, and uses it. */
-    private static void build(Isolated loader, boolean behaviour) throws ReflectiveOperationException {
-        String newest = PaletteDataSource.bundled().versions().stream().filter(v -> !v.isPreview()).reduce((a, b) -> b).map(DataVersion::toString).orElseThrow();
-        Predicate<Object> versions = version -> version.toString().equals(newest);
+    private static DataVersion newestRelease() {
+        return PaletteDataSource.bundled().versions().stream().filter(v -> !v.isPreview()).reduce((a, b) -> b).orElseThrow();
+    }
+
+    /** Builds a Paletter of one version in the loader, with behaviour on or off, and uses it. */
+    private static void build(Isolated loader, DataVersion version, boolean behaviour) throws ReflectiveOperationException {
+        String served = version.toString();
+        Predicate<Object> versions = v -> v.toString().equals(served);
         Class<?> paletter = loader.loadClass(Paletter.class.getName());
         Object builder = paletter.getMethod("builder").invoke(null);
         builder.getClass().getMethod("behaviour", boolean.class).invoke(builder, behaviour);
+        builder.getClass().getMethod("previews", boolean.class).invoke(builder, version.isPreview());
         builder.getClass().getMethod("versions", Predicate.class).invoke(builder, versions);
         Object built = builder.getClass().getMethod("build").invoke(builder);
         assertEquals(1, ((List<?>) paletter.getMethod("versions").invoke(built)).size());
@@ -90,13 +98,31 @@ class BehaviourLoadingTest {
         List<String> generated = generated();
         assertTrue(generated.size() > 10, generated.toString());
         try (Isolated off = new Isolated()) {
-            build(off, false);
+            build(off, newestRelease(), false);
             assertTrue(off.loaded(List.of(Paletter.class.getName())).size() == 1, "the library was loaded by the isolated loader");
             assertEquals(List.of(), off.loaded(generated));
         }
         try (Isolated on = new Isolated()) {
-            build(on, true);
+            build(on, newestRelease(), true);
             assertTrue(on.loaded(generated).contains(BehaviourData.class.getName()), "the build loads the values when they are on");
+        }
+    }
+
+    @Test
+    void servingReleasesNeverLoadsThePreviewsGeneratedClasses() throws Exception {
+        DataVersion preview = PaletteDataSource.bundled().versions().getLast();
+        assumeTrue(preview.isPreview(), "no preview is bundled");
+        String suffix = preview.name().replace('.', '_');
+        List<String> previews = generated().stream().filter(name -> name.contains(suffix)).toList();
+        assertFalse(previews.isEmpty(), "no generated class of " + preview);
+        try (Isolated releases = new Isolated()) {
+            build(releases, newestRelease(), true);
+            assertTrue(releases.loaded(generated()).contains(BehaviourData.class.getName()));
+            assertEquals(List.of(), releases.loaded(previews));
+        }
+        try (Isolated withPreview = new Isolated()) {
+            build(withPreview, preview, true);
+            assertFalse(withPreview.loaded(previews).isEmpty(), "serving the preview builds its values");
         }
     }
 }

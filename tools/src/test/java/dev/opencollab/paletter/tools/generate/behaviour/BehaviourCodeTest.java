@@ -62,20 +62,20 @@ class BehaviourCodeTest {
     @Test
     void rarityRulesAreGeneratedInOrder() {
         NbtMap rules = NbtMap.builder()
-            .putCompound("enchanted", NbtMap.builder().putString("RARE", "EPIC").putString("COMMON", "RARE").build())
+            .putCompound("enchanted", NbtMap.builder().putString("rare", "epic").putString("common", "rare").build())
             .putList("exempt", NbtType.STRING, List.of("minecraft:book"))
-            .putCompound("fixed", NbtMap.builder().putString("minecraft:zombie_head", "UNCOMMON").putString("minecraft:dragon_head", "EPIC").build())
+            .putCompound("fixed", NbtMap.builder().putString("minecraft:zombie_head", "uncommon").putString("minecraft:dragon_head", "epic").build())
             .putList("tagged", NbtType.COMPOUND, List.of(NbtMap.builder().putString("item", "minecraft:banner").putString("tag", "Type")
-                .putInt("int", 1).putString("rarity", "UNCOMMON").build()))
+                .putInt("int", 1).putString("rarity", "uncommon").build()))
             .build();
         assertEquals("""
             dev.opencollab.paletter.internal.behaviour.RarityRules.builder()
-            .enchanted(dev.opencollab.paletter.behaviour.ItemRarity.COMMON, dev.opencollab.paletter.behaviour.ItemRarity.RARE)
-            .enchanted(dev.opencollab.paletter.behaviour.ItemRarity.RARE, dev.opencollab.paletter.behaviour.ItemRarity.EPIC)
+            .enchanted(dev.opencollab.paletter.item.component.Rarity.Value.of("common"), dev.opencollab.paletter.item.component.Rarity.Value.of("rare"))
+            .enchanted(dev.opencollab.paletter.item.component.Rarity.Value.of("rare"), dev.opencollab.paletter.item.component.Rarity.Value.of("epic"))
             .exempt("minecraft:book")
-            .fixed("minecraft:dragon_head", dev.opencollab.paletter.behaviour.ItemRarity.EPIC)
-            .fixed("minecraft:zombie_head", dev.opencollab.paletter.behaviour.ItemRarity.UNCOMMON)
-            .tagged("minecraft:banner", "Type", 1, dev.opencollab.paletter.behaviour.ItemRarity.UNCOMMON)
+            .fixed("minecraft:dragon_head", dev.opencollab.paletter.item.component.Rarity.Value.of("epic"))
+            .fixed("minecraft:zombie_head", dev.opencollab.paletter.item.component.Rarity.Value.of("uncommon"))
+            .tagged("minecraft:banner", "Type", 1, dev.opencollab.paletter.item.component.Rarity.Value.of("uncommon"))
             .build()""", BehaviourCode.rarityRules(rules).toString());
     }
 
@@ -121,9 +121,10 @@ class BehaviourCodeTest {
     void nothingASourceSaysEndsAComment() {
         BehaviourCode.Result result = generate(store());
         String changes = file(result, "BehaviourChanges1_2");
-        assertTrue(changes.contains("// map_color_tint_method \"None\" -> \"x<U+000A>System.exit(1); // \\\\u000a System.exit(2);\": CloudburstMC/Data"), changes);
+        assertTrue(changes.contains("// map_color_tint_method none -> x<U+000A>System.exit(1); // \\\\u000a System.exit(2);: CloudburstMC/Data"), changes);
         // in code a string literal, which JavaPoet splits at the line break
-        assertTrue(changes.contains(".mapColorTintMethod(\"x\\n\"\n                        + \"System.exit(1); // \\\\u000a System.exit(2);\")"), changes);
+        assertTrue(changes.contains(".mapColorTintMethod(MapColor.TintMethod.of(\"x\\n\"") && changes.contains("+ \"System.exit(1); // \\\\u000a System.exit(2);\"))"),
+            changes);
         assertEquals("a<U+000A>b \\\\u000a *<U+002F>", BehaviourComments.safe("a\nb \\u000a */"));
     }
 
@@ -148,6 +149,17 @@ class BehaviourCodeTest {
     }
 
     @Test
+    void onlyTheVersionsUpToTheNewestServedOneAreBuilt(@TempDir Path classes) throws Exception {
+        BehaviourCode.Result result = generate(store());
+        String data = file(result, "BehaviourData");
+        // the builder knows every generated version, so a mark naming no version still throws when fewer are built
+        assertTrue(data.contains("VanillaBehaviour.Builder behaviour = VanillaBehaviour.builder(V1_1, V1_2, V1_3);"), data);
+        assertTrue(data.contains("if (V1_2.protocolVersion() > newest) {\n            return finish(behaviour);"), data);
+        assertEquals(List.of("1.1", "1.2"), CompiledBehaviour.load(result.files(), classes, 25).versions().stream()
+            .map(v -> v.version().name()).toList());
+    }
+
+    @Test
     void theSameStoreGivesTheSameFiles() {
         assertEquals(generate(store()).files(), generate(store()).files());
     }
@@ -166,7 +178,7 @@ class BehaviourCodeTest {
     @Test
     void theGeneratedCodeGivesTheStoresValues(@TempDir Path classes) throws Exception {
         BehaviourStore store = store();
-        VanillaBehaviour data = CompiledBehaviour.load(generate(store).files(), classes);
+        VanillaBehaviour data = CompiledBehaviour.load(generate(store).files(), classes, Integer.MAX_VALUE);
         for (BehaviourImport.Bundled palette : bundled()) {
             VanillaVersion values = data.version(palette.version());
             for (Map.Entry<Integer, NbtMap> state : palette.states().entrySet()) {

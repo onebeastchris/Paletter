@@ -9,8 +9,16 @@ Breaking changes since `main`:
 - `CreativeLayout#group(String)` and `CreativeEditor#group(String)` return `@Nullable` instead of `Optional`.
 - `PaletteException`'s constructors are `@Internal`.
 - Component vectors are Cloudburst's `Vector3f`; Paletter's own `Vec3` is gone.
-- Behaviour values load by `BehaviourGroup` (`Paletter.Builder#behaviour(BehaviourGroup...)`); reading a key of a group
-  that is not loaded throws.
+- Behaviour values: `BehaviourGroup`, `BehaviourKey#group()` and `Paletter.Builder#behaviour(BehaviourGroup...)` are
+  gone: `build()` builds every key. `behaviour(false)` is unchanged: nothing is loaded, reading throws.
+  `BlockValues#get` and `ItemValues#get` return the value boxed, null where none is known (they threw
+  `IllegalStateException`); `getOrThrow` is the old `get`, and `has(key)` is gone (`get(key) != null`). Migrate
+  `values.get(KEY)` to `values.getOrThrow(KEY)`: `float f = values.get(KEY)` still compiles, but throws
+  `NullPointerException` where the value is unknown. Values are the components' value classes: `MOVEMENT_TYPE` is a
+  `Movable.MovementType` (`"PushPull"` is `PUSH_PULL`), `MOVABLE_STICKY` a `Movable.Sticky`, `MAP_COLOR_TINT_METHOD` a
+  `MapColor.TintMethod` (`stem` and `red_stone_wire` are values the component does not list), `USE_ANIMATION` a
+  `UseAnimation.Value` instead of BDS's int id, and `ItemRarity` is gone for `Rarity.Value` (`RARITY`,
+  `ItemValues#rarity`, which returns null where the rarity is not known).
 - The item behaviour keys `ATTACK_DAMAGE`, `ARMOR_VALUE`, `TOUGHNESS`, `ENCHANT_VALUE`, `FURNACE_BURN_DURATION` and
   `FURNACE_XP_MULTIPLIER` are removed.
 - Behaviour keys an add-on component sets are named after it: `TINT_METHOD` is `MAP_COLOR_TINT_METHOD`, `STICKY_TYPE`
@@ -23,4 +31,5 @@ Breaking changes since `main`:
 
 Added: `Paletter.Builder#onInvalidContent`, `Paletter.Builder#protocols`, `Paletter#bundledNewest()`,
 `Palette#encode(BedrockItemVariant, int, BedrockBlockState)`, `BlockPlacerIcon`, item rarity
-(`ItemBehaviour.RARITY`, `ItemRarity`, `ItemValues#rarity`, read from the BDS server binary).
+(`ItemBehaviour.RARITY` as the component's `Rarity.Value`, `ItemValues#rarity`, read from the BDS server binary; null
+where the rules or the base rarity are not known).
