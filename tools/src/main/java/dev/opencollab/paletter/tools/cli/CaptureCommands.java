@@ -5,10 +5,8 @@ import dev.opencollab.paletter.tools.acquire.CapturePlatform;
 import dev.opencollab.paletter.tools.capture.client.Capture;
 import dev.opencollab.paletter.tools.capture.client.CaptureClient;
 import dev.opencollab.paletter.tools.capture.client.CaptureWriter;
-import dev.opencollab.paletter.tools.capture.client.CapturedData;
 import dev.opencollab.paletter.tools.capture.client.LevelDat;
 import dev.opencollab.paletter.tools.importer.BundledFiles;
-import dev.opencollab.paletter.tools.verify.Diff;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
@@ -17,7 +15,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.concurrent.Callable;
 
-/** The commands of the Bedrock capture client: {@code capture}, {@code experiments}, {@code compare}. */
+/** The commands of the Bedrock capture client: {@code client}, {@code experiments}. */
 final class CaptureCommands {
     private CaptureCommands() {
     }
@@ -100,20 +98,6 @@ final class CaptureCommands {
         public Integer call() throws Exception {
             LevelDat.enableExperiments(levelDat, enable);
             return 0;
-        }
-    }
-
-    @Command(name = "compare", description = "Diffs a capture directory against a bundled version.")
-    static final class CompareCommand implements Callable<Integer> {
-        @Option(names = "--capture", required = true, description = "The capture directory") Path capture;
-        @Option(names = "--data-version", description = "The bundled data version to compare with (default: the newest release)") String dataVersion;
-
-        @Override
-        public Integer call() throws Exception {
-            Diff diff = Diff.capture(CapturedData.read(capture), BundledFiles.bundled(dataVersion != null ? dataVersion : BundledFiles.newestRelease()));
-            diff.print(System.out);
-            System.out.println(diff.identical() ? "IDENTICAL" : "DIFFERENT");
-            return diff.identical() ? 0 : 1;
         }
     }
 }

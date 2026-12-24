@@ -417,22 +417,15 @@ class HandCodecsTest {
 
     @Test
     void blockDescriptorsAreTheFullTriple() {
-        WireNode placer = new WireNode();
-        BlockPlacer.UseOn use = BlockPlacer.UseOn.of(BedrockBlocks.WHITE_CANDLE.defaultState());
-        Wire.blockDescriptor(ctx, placer, "", use.name(), use.states(), use.tags());
-        NbtMap states = placer.build().getCompound("states");
-        assertEquals("minecraft:white_candle", placer.build().getString("name"));
-        assertEquals("", placer.build().getString("tags"), "item descriptors are always the full triple");
-        assertEquals(NbtMap.builder().putInt("candles", 0).putInt("lit", 0).build(), states);
-
-        WireNode entity = new WireNode();
-        Wire.blockDescriptor(ctx, entity, "", null, Map.of(), "q.any_tag('stone')");
-        assertEquals("", entity.build().getString("name"));
-        assertEquals("q.any_tag('stone')", entity.build().getString("tags"));
-
-        WireNode digger = new WireNode();
-        Wire.blockDescriptor(ctx, digger, "block", "minecraft:stone", Map.of(), null);
-        assertEquals(NbtMap.EMPTY, digger.build().getCompound("block").getCompound("states"));
+        BlockPlacer placer = BlockPlacer.builder().block("minecraft:stone").useOn(BlockPlacer.UseOn.of(BedrockBlocks.WHITE_CANDLE.defaultState()),
+            BlockPlacer.UseOn.builder().tags("q.any_tag('stone')").build()).build();
+        List<NbtMap> useOn = write(placer, ctx).getCompound("minecraft:block_placer").getList("use_on", NbtType.COMPOUND);
+        assertEquals("minecraft:white_candle", useOn.get(0).getString("name"));
+        assertEquals("", useOn.get(0).getString("tags"), "item descriptors are always the full triple");
+        assertEquals(NbtMap.builder().putInt("candles", 0).putInt("lit", 0).build(), useOn.get(0).getCompound("states"));
+        assertEquals("", useOn.get(1).getString("name"));
+        assertEquals("q.any_tag('stone')", useOn.get(1).getString("tags"));
+        assertEquals(NbtMap.EMPTY, useOn.get(1).getCompound("states"));
 
         NbtMap entry = filterEntry(PlacementFilter.BlockFilter.builder().name("minecraft:dirt").states(Map.of("x", 1)).build())
             .getList("states", NbtType.COMPOUND).getFirst();

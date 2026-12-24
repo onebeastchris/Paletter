@@ -186,9 +186,9 @@ Every version, commit or credential bumped by hand.
 | MicrosoftDocs/minecraft-creator commit (`DocsFetcher.PINNED_COMMIT`) | `tools/.../model/docs/DocsFetcher.java` | When the docs document new components: `docs --commit <sha>`, set `PINNED_COMMIT` to the same commit, review `data/model`, recapture (section b). |
 | CloudburstMC/Data commit | `data/behaviour/sources.json` | When they have dumps of a newer version: move the pin, run `import behaviour` on checkouts at them, commit `captures.nbt`, the generated behaviour classes and `REPORT.md`; review the `SOURCE ONLY` changes. |
 | Test data of `CloudburstDataTest` | `tools/src/test/resources/test-data/` and its `SOURCE.md` | With the pin above, and when a version's bundled data is refreshed from another BDS build: `git show <commit>:<file>` from a CloudburstMC/Data clone into the version's folder, update its row. |
-| Format version of the fixed add-ons (`FixedAddons.FORMAT_VERSION`) | `tools/.../model/addon/FixedAddons.java` and `data/model/fixtures.json` `formatVersion` | When BDS retires the format: change both, recapture (section b). |
-| Recipe unlock formats (`UnlockProbe.FORMATS`) | `tools/.../model/addon/UnlockProbe.java` | Add the formats a new build's `behavior_packs/**/recipes` use (copied from the 1.26.63.1 vanilla packs). |
-| Engine versions of the extra spec packs (`AddonWriter.ENGINE_VERSIONS`) | `tools/.../model/addon/AddonWriter.java` | When BDS refuses a `min_engine_version`: drop it, recapture. |
+| Format version of the add-ons (`formatVersion`) | `data/model/fixtures.json` | When BDS retires the format: change it, recapture (section b). |
+| Recipe unlock formats (`UnlockProbe.FORMATS`) | `tools/.../capture/addon/UnlockProbe.java` | Add the formats a new build's `behavior_packs/**/recipes` use (copied from the 1.26.63.1 vanilla packs). |
+| Engine versions of the extra spec packs (`AddonWriter.ENGINE_VERSIONS`) | `tools/.../capture/addon/AddonWriter.java` | When BDS refuses a `min_engine_version`: drop it, recapture. |
 | `@minecraft/server` of the Script API dump add-on | `data/addons/dump/manifest.json` | When BDS no longer ships `2.4.0`: set a stable version the build's `script-modules.json` lists. |
 | Script module of the script custom components (`scriptComponents.module`) | `data/model/fixtures.json` | Like the dump add-on's. |
 | Windows runner image (`windows-2025`) | `bds-data.yml`, `recapture.yml` | When GitHub retires the image: bump both, then run `bds-data.yml` with `verify-only` on the newest kept build; any difference is the image's. |

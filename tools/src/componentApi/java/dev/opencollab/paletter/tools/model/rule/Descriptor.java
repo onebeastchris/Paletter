@@ -9,8 +9,8 @@ import java.util.Map;
 
 /**
  * A block or item descriptor: the JSON value names a block or item (and, for a block, its states and tags) and the wire
- * leaves below the rule's {@code wire} are written by the encoder's descriptor primitive, which resolves them against the
- * palette's registry ({@code Wire.blockDescriptor}, {@code Wire.itemDescriptor}). What the registry decides (the types of
+ * leaves below the rule's {@code wire} are resolved against the palette's registry: a block's by the generated codec (its
+ * states through {@code Codec.BLOCK_STATES}), an item's by a hand codec. What the registry decides (the types of
  * the states, whether an item exists) is not a function of the JSON value, so no rule over the value fits it.
  * <ul>
  *   <li>{@code block}: the full triple {@code name}, {@code states}, {@code tags}, "" for what is not set;</li>

@@ -110,33 +110,6 @@ public final class Wire {
     }
 
     /**
-     * A block descriptor as item components send it: the full {@code {name, states, tags}} triple at {@code path} ("" for the
-     * node itself), "" for what is not set, the states as ints ({@link #states}).
-     */
-    public static void blockDescriptor(@NonNull WireContext ctx, @NonNull WireNode out, @NonNull String path, @Nullable String name,
-                                       @NonNull Map<String, Object> states, @Nullable String tags) {
-        String prefix = path.isEmpty() ? "" : path + ".";
-        out.put(prefix + "name", name == null ? "" : name);
-        out.put(prefix + "states", states(ctx, states));
-        out.put(prefix + "tags", tags == null ? "" : tags);
-    }
-
-    /**
-     * An item descriptor at {@code path}: {@code {name}} for an item the registry knows, {@code {}} for any other, which is
-     * reported for the field at {@code fieldPath} of the component. No item is the empty descriptor too (unverified: no capture
-     * has an entry without item).
-     */
-    public static void itemDescriptor(@NonNull WireContext ctx, @NonNull WireNode out, @NonNull String path, @NonNull String component,
-                                      @NonNull String fieldPath, @Nullable String item) {
-        NbtMap descriptor = item != null && ctx.registry().itemExists(item)
-            ? NbtMap.builder().putString("name", namespaced(item)).build() : NbtMap.EMPTY;
-        if (item != null && descriptor.isEmpty()) {
-            ctx.drop(component, fieldPath + " " + item + " is not an item");
-        }
-        out.put(path, descriptor);
-    }
-
-    /**
      * The states of an item component's block descriptor, as BDS 1.26.36.1 to 1.26.70.26 send them (the placers' {@code use_on}
      * and {@code dispense_on}, digger's {@code block}): every value an int, whatever the named block's states are. An int is
      * sent as given, a boolean as 1 or 0, and a string as 0 ({@code pillar_axis} {@code "x"}, {@code "y"}, {@code "z"} and

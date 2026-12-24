@@ -47,7 +47,7 @@ class UnlockProbeTest {
 
     @Test
     void theCreativeProbePackHasOneFilePerRecipe(@TempDir Path out) throws IOException {
-        FixedAddons.writeCreative(out);
+        FixedAddons.writeCreative(out, "1.26.30");
         Path recipes = out.resolve("behavior_pack/recipes");
         try (Stream<Path> files = Files.list(recipes)) {
             assertEquals(UnlockProbe.recipes().size(), files.count());

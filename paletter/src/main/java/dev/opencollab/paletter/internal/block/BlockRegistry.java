@@ -821,16 +821,6 @@ public final class BlockRegistry implements DefinitionRegistry<BlockDefinition> 
     }
 
     /**
-     * Whether this palette has the same states as another.
-     *
-     * @param other the registry to compare with
-     * @return true if this palette has exactly the states (and runtime ids) of the other one
-     */
-    public boolean sharesStatesWith(@NonNull BlockRegistry other) {
-        return table == other.table;
-    }
-
-    /**
      * Whether this palette extends the states of another.
      *
      * @param other the registry to compare with

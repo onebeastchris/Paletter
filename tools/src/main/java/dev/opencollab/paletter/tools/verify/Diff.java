@@ -2,7 +2,6 @@ package dev.opencollab.paletter.tools.verify;
 
 import dev.opencollab.paletter.internal.data.VanillaData;
 import dev.opencollab.paletter.tools.capture.bds.BdsDump;
-import dev.opencollab.paletter.tools.capture.client.CapturedData;
 import dev.opencollab.paletter.tools.capture.client.RecipeCapture;
 
 import java.io.IOException;
@@ -23,8 +22,6 @@ import java.util.Set;
  *   <li>{@link #vanilla} ({@link VanillaDiff}): two versions of vanilla data (bundled vs freshly captured, previous vs new):
  *       blocks and their states, items, item components, data driven blocks, creative layout, item tags, block defaults</li>
  *   <li>{@link #scriptApi} ({@link BdsDiff}): two Script API dumps of BDS</li>
- *   <li>{@link #capture} ({@link CaptureDiff}): a network capture against a bundled version (the {@code compare} command)</li>
- *   <li>{@link #bdsDump} ({@link BdsDiff}): a Script API dump against a bundled version (the {@code bds-compare} command)</li>
  *   <li>{@link #source} ({@link SourceDiff}): a directory in the CloudburstMC/Data layout against a bundled version, every
  *       aspect the bundled format keeps compared exactly (the {@code verify} command)</li>
  *   <li>{@link #recipes} ({@link RecipeDiff}): two recipe captures, normalised ({@link RecipeData#normalize}), by recipe id</li>
@@ -146,16 +143,6 @@ public final class Diff {
      */
     public static Diff recipes(RecipeCapture.Recipes previous, RecipeCapture.Recipes captured) {
         return RecipeDiff.of(previous, captured);
-    }
-
-    /** A network capture against a bundled version: items, item components, block properties, creative layout. */
-    public static Diff capture(CapturedData capture, VanillaData reference) {
-        return CaptureDiff.of(capture, reference);
-    }
-
-    /** A Script API dump against a bundled version: block states and defaults, items and stack sizes, item tags. */
-    public static Diff bdsDump(BdsDump dump, VanillaData data, Map<String, Map<String, List<String>>> tagSources) {
-        return BdsDiff.dump(dump, data, tagSources);
     }
 
     /** Two Script API dumps. */

@@ -72,16 +72,12 @@ class WireTest {
 
     @Test
     void descriptorStatesAreIntsAndAStringIsReportedAsZero() {
-        // BDS 1.26.36.1 to 1.26.70.26: names the block lacks and blocks the registry lacks are sent as given
-        WireNode unknown = new WireNode();
-        Wire.blockDescriptor(ctx, unknown, "", "minecraft:oak_log", Map.of("paletter_state", 1), null);
-        Wire.blockDescriptor(ctx, new WireNode(), "", "minecraft:paletter_unknown", Map.of("a", 1), null);
-        assertEquals(1, unknown.build().getCompound("states").getInt("paletter_state"));
+        // BDS 1.26.36.1 to 1.26.70.26: a state name the block lacks is sent as given
+        assertEquals(1, Wire.states(ctx, Map.of("paletter_state", 1)).getInt("paletter_state"));
         assertTrue(report.entries().isEmpty(), report.entries().toString());
         // a string is 0 (pillar_axis x, y, z and w alike), a boolean 1 or 0
-        WireNode lossy = new WireNode();
-        Wire.blockDescriptor(ctx, lossy, "", "minecraft:lever", Map.of("lever_direction", "east", "open_bit", true), null);
-        assertEquals(NbtMap.builder().putInt("lever_direction", 0).putInt("open_bit", 1).build(), lossy.build().getCompound("states"));
+        assertEquals(NbtMap.builder().putInt("lever_direction", 0).putInt("open_bit", 1).build(),
+            Wire.states(ctx, Map.of("lever_direction", "east", "open_bit", true)));
         assertEquals(1, report.warnings().size(), "the string's value is lost");
     }
 }

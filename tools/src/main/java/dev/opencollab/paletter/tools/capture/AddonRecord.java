@@ -84,12 +84,12 @@ public final class AddonRecord {
                 }
                 case PALETTE_PROBE -> files(root.resolve(Layout.PALETTE_PROBE_ADDON));
                 case VOXEL_SHAPES -> written(out -> {
-                    String format = AddonGenerator.formatVersionFor(FixedAddons.FORMAT_VERSION, build);
+                    String format = specFormat(model, build);
                     ShapeAddon.write(out, format, "[" + format.replace(".", ", ") + "]");
                 });
-                case CREATIVE_PROBE -> written(out -> FixedAddons.writeCreative(out, AddonGenerator.formatVersionFor(FixedAddons.FORMAT_VERSION, build)));
-                case CREATIVE_LARGE -> written(FixedAddons::writeCreativeLarge);
-                case CREATIVE_FILE_ORDER -> written(FixedAddons::writeCreativeFileOrder);
+                case CREATIVE_PROBE -> written(out -> FixedAddons.writeCreative(out, specFormat(model, build)));
+                case CREATIVE_LARGE -> written(out -> FixedAddons.writeCreativeLarge(out, Fixtures.read(model).formatVersion));
+                case CREATIVE_FILE_ORDER -> written(out -> FixedAddons.writeCreativeFileOrder(out, Fixtures.read(model).formatVersion));
                 case OVERRIDE -> packs(root.resolve(Layout.OVERRIDE_ADDON));
                 case PERMUTATION_TAGS -> packs(root.resolve(Layout.PERMUTATION_TAGS_ADDON));
             };

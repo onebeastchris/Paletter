@@ -8,17 +8,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code :tools:generateConstants} ({@code generate}) and {@code :tools:checkConstants} ({@code check}, part of
+ * {@code :tools:generateConstants} ({@code generate constants}) and {@code :tools:checkConstants} ({@code verify constants}, part of
  * {@code ./gradlew check}: fails if the committed constants, enums or history differ from what the committed data,
  * names and history give).
  */
 public final class Main {
     private Main() {
-    }
-
-    public static void main(String[] args) throws IOException {
-        GeneratedSources.Arguments arguments = GeneratedSources.Arguments.parse(args, false);
-        System.exit(run(arguments.root(), arguments.check()));
     }
 
     /** @return the process exit code: 1 if {@code check} found a file out of date */

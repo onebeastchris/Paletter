@@ -1,7 +1,6 @@
 package dev.opencollab.paletter.tools.importer;
 
 import dev.opencollab.paletter.tools.capture.Runs;
-import dev.opencollab.paletter.tools.capture.addon.FixedAddons;
 import dev.opencollab.paletter.tools.pipeline.UpdateContext;
 import dev.opencollab.paletter.tools.verify.Report;
 import dev.opencollab.paletter.tools.acquire.BdsDistribution;
@@ -11,6 +10,7 @@ import dev.opencollab.paletter.tools.capture.bds.ScriptModules;
 import dev.opencollab.paletter.tools.capture.bds.BdsDocGen;
 import dev.opencollab.paletter.tools.verify.Diff;
 import dev.opencollab.paletter.tools.Layout;
+import dev.opencollab.paletter.tools.model.Fixtures;
 import dev.opencollab.paletter.tools.model.Schema;
 import dev.opencollab.paletter.tools.model.SchemaExtract;
 import com.google.gson.JsonObject;
@@ -147,7 +147,7 @@ public final class ScriptApiStage {
             // the add-on tests both until a capture settles it
             Path feedback = ctx.root.resolve(Layout.MODEL).resolve("bds-feedback.json");
             List<String> disputes = Files.exists(feedback)
-                ? schema.forFormat(FixedAddons.FORMAT_VERSION).disputes(JsonParser.parseString(Files.readString(feedback, StandardCharsets.UTF_8)).getAsJsonObject()) : List.of();
+                ? schema.forFormat(Fixtures.read(ctx.root.resolve(Layout.MODEL)).formatVersion).disputes(JsonParser.parseString(Files.readString(feedback, StandardCharsets.UTF_8)).getAsJsonObject()) : List.of();
             ctx.report.check(disputes.isEmpty() ? Report.Status.PASS : Report.Status.DIFF, "BDS schema vs content log",
                 disputes.isEmpty() ? "agree" : disputes.size() + (disputes.size() == 1 ? " field" : " fields"));
             if (!disputes.isEmpty()) {

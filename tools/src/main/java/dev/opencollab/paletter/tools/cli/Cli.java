@@ -48,8 +48,7 @@ public final class Cli {
     @Command(name = "verify", description = "Checks committed data and code (exit 1 on a difference), and compares with other sources", subcommands = {
         GeneratorCommands.Constants.Check.class, GeneratorCommands.Components.Check.class, GeneratorCommands.Blocks.Check.class,
         BdsCommands.BehaviourCommand.Check.class, DataCommands.VoxelShapesCommand.CheckShapes.class, ModelCommands.CheckMappings.class,
-        DataCommands.VerifyCommand.class, DataCommands.DataDiffCommand.class, BdsCommands.BdsCompareCommand.class,
-        DataCommands.RecipesDiffCommand.class, CaptureCommands.CompareCommand.class, BdsCommands.WhiteboxCommand.class,
+        DataCommands.VerifyCommand.class, DataCommands.DataDiffCommand.class, DataCommands.RecipesDiffCommand.class, BdsCommands.WhiteboxCommand.class,
         BdsCommands.RarityCommand.class, BdsCommands.WhiteboxCoverageCommand.class, BdsCommands.BdsInventoryCommand.class
     })
     static final class Verify {

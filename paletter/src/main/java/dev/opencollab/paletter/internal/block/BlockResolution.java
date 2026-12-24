@@ -42,8 +42,4 @@ public record BlockResolution(@NonNull NbtMap requested, @Nullable RegisteredBlo
          */
         MISSING
     }
-
-    public boolean isExact() {
-        return kind == Kind.EXACT;
-    }
 }

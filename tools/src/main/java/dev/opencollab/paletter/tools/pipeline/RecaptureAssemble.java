@@ -61,8 +61,7 @@ public final class RecaptureAssemble {
      * What {@code update} does after its captures, with no BDS, in this order: the experiment marks of the bundled versions from the new experiment records;
      * the inference; the behaviour data from the new dumps and the third-party ones at their pins; the white-box coverage
      * (the committed whitebox.json: the binary did not change); the component API; the voxel shapes; the bundled recipes;
-     * the item variant names; the vanilla constants. {@code :paletter:apiDump} follows as a Gradle task, since it compiles
-     * what the generators wrote.
+     * the item variant names; the vanilla constants. recapture.yml then compiles what the generators wrote.
      */
     public static final List<Step> STEPS = List.of(
         new Step("import experiment-marks", List.of("import", "experiment-marks")),

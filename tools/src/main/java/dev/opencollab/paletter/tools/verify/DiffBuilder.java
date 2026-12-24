@@ -1,7 +1,6 @@
 package dev.opencollab.paletter.tools.verify;
 
 import java.util.Collection;
-import java.util.LinkedHashSet;
 
 /** The base of the classes that fill a {@link Diff}: each compares one kind of data and writes its sections. */
 abstract class DiffBuilder {
@@ -28,10 +27,5 @@ abstract class DiffBuilder {
         if (!lines.isEmpty()) {
             put(title, lines);
         }
-    }
-
-    /** Like {@link #put}, repeated lines once. */
-    void putDistinct(String title, Collection<String> lines) {
-        put(title, new LinkedHashSet<>(lines));
     }
 }

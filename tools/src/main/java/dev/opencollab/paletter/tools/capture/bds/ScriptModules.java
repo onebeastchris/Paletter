@@ -22,8 +22,7 @@ import java.util.stream.Stream;
  * beta module reads the file: no lookup elsewhere, and a build without the file fails (the add-on cannot be run without a module).
  *
  * <p>The layout of {@code docs/script_modules} is read as either {@code @minecraft/server/<version>} or {@code @minecraft/server_<version>}
- * (a directory or a file of that name). TODO: unverified against a real docgen tree (none is committed or cached); a run that finds
- * none fails and names what it found, so the first recapture settles it.
+ * (a directory or a file of that name); a run that finds none fails and names what it found.
  */
 public final class ScriptModules {
     public static final String FILE = "script-modules.json";

@@ -46,13 +46,6 @@ public record ItemVariant(@NonNull String identifier, int damage, @Nullable NbtM
         return new ItemVariant(identifier, damage, blockState);
     }
 
-    /**
-     * @return true if this is the plain variant: damage 0 and no block state
-     */
-    public boolean isBase() {
-        return damage == 0 && blockState == null;
-    }
-
     @Override
     public String toString() {
         StringBuilder builder = new StringBuilder(identifier);

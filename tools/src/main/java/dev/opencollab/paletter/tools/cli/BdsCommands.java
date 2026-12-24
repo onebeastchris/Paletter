@@ -7,17 +7,12 @@ import dev.opencollab.paletter.tools.Stale;
 import dev.opencollab.paletter.tools.acquire.BuildNumber;
 import dev.opencollab.paletter.tools.acquire.Http;
 import com.google.gson.JsonObject;
-import dev.opencollab.paletter.internal.data.VanillaData;
 import dev.opencollab.paletter.tools.acquire.BdsDistribution;
 import dev.opencollab.paletter.tools.capture.bds.BdsDocGen;
-import dev.opencollab.paletter.tools.capture.bds.BdsDump;
 import dev.opencollab.paletter.tools.acquire.BdsFetch;
 import dev.opencollab.paletter.tools.verify.BdsInventory;
 import dev.opencollab.paletter.tools.acquire.BdsRun;
 import dev.opencollab.paletter.tools.capture.bds.ScriptApiDump;
-import dev.opencollab.paletter.tools.importer.BundledFiles;
-import dev.opencollab.paletter.tools.verify.Diff;
-import dev.opencollab.paletter.tools.importer.Importer;
 import dev.opencollab.paletter.tools.model.Schema;
 import dev.opencollab.paletter.tools.model.SchemaExtract;
 import dev.opencollab.paletter.tools.verify.whitebox.Rarity;
@@ -31,14 +26,12 @@ import picocli.CommandLine.Option;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.concurrent.Callable;
 
 /**
  * The commands that read BDS: its inventory, schema, code and dumps ({@code bds-inventory}, {@code bds-schema},
- * {@code whitebox}, {@code whitebox-coverage}, {@code bds-compare}, {@code script-dump}) and the behaviour data
+ * {@code whitebox}, {@code whitebox-coverage}, {@code script-dump}) and the behaviour data
  * ({@code behaviour}, {@code behaviour-probe}, {@code behaviour-dump}).
  */
 final class BdsCommands {
@@ -224,26 +217,6 @@ final class BdsCommands {
                 failed |= strict && !gaps.isEmpty();
             }
             return failed ? 1 : 0;
-        }
-    }
-
-    @Command(name = "bds-compare", description = "Cross-checks a BDS dump with a bundled version: block states and defaults against the block palette, "
-        + "items and stack sizes, item tags against the bundled ones (and against --item-tags, e.g. Geyser's item_tags.json).")
-    static final class BdsCompareCommand extends Rooted implements Callable<Integer> {
-        @Option(names = "--bds-dump", required = true, description = "The BDS dump to check (a dump.json.gz of data/bds)") Path bdsDump;
-        @Option(names = "--data-version", required = true, description = "The bundled data version to check it against, e.g. 26.60") String dataVersion;
-        @Option(names = "--item-tags", description = "An item tags file to check the bundled tags against too, e.g. Geyser's item_tags.json") Path itemTags;
-
-        @Override
-        public Integer call() throws Exception {
-            Map<String, Map<String, List<String>>> tagSources = new LinkedHashMap<>();
-            VanillaData data = BundledFiles.read(resources().resolve(dataVersion + ".nbt"));
-            tagSources.put("the bundled " + data.version().name() + " tags", data.itemTags());
-            if (itemTags != null) {
-                tagSources.put(itemTags.toString(), Importer.readItemTags(itemTags));
-            }
-            Diff.bdsDump(BdsDump.read(bdsDump), data, tagSources).print(System.out);
-            return 0;
         }
     }
 

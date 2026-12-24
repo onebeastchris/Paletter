@@ -95,8 +95,8 @@ final class ModelCommands {
                     Path model = root().resolve(Layout.MODEL);
                     new AddonGenerator(Model.read(model.resolve("components.json")), Fixtures.read(model).withNewestSchema(null)).write(out);
                 }
-                case CREATIVE -> FixedAddons.writeCreative(out);
-                case CREATIVE_LARGE -> FixedAddons.writeCreativeLarge(out);
+                case CREATIVE -> FixedAddons.writeCreative(out, Fixtures.read(root().resolve(Layout.MODEL)).formatVersion);
+                case CREATIVE_LARGE -> FixedAddons.writeCreativeLarge(out, Fixtures.read(root().resolve(Layout.MODEL)).formatVersion);
             }
             return 0;
         }

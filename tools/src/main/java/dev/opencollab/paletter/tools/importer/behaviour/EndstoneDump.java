@@ -159,14 +159,6 @@ final class EndstoneDump {
             || new java.math.BigDecimal(value).setScale(6, java.math.RoundingMode.DOWN).compareTo(java.math.BigDecimal.valueOf(printed)) == 0;
     }
 
-    private static Object wholeNumber(JsonElement element) {
-        double value = element.getAsDouble();
-        if (value != Math.rint(value)) {
-            throw new IllegalArgumentException("Expected a whole number, got " + value);
-        }
-        return (int) value;
-    }
-
     /** {@code [[minX, minY, minZ, maxX, maxY, maxZ], ...]} */
     static BlockShape boxes(JsonArray boxes) {
         float[] coordinates = new float[boxes.size() * 6];

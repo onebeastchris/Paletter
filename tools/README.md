@@ -31,7 +31,7 @@ flowchart LR
 | Pipeline | `pipeline` | all of the above | the daily data pull request, a full recapture | `update`, `ci daily\|recapture` |
 | Command line | `cli` | | | `--help` |
 
-Run by hand, not on the way to the jar: `verify cloudburst|data-diff|bds-compare|recipes-diff|compare` (comparisons),
+Run by hand, not on the way to the jar: `verify cloudburst|data-diff|recipes-diff` (comparisons),
 `verify whitebox|whitebox-coverage|bds-inventory` (what the binary can send; `bds-inventory` reads docgen), `dev inspect|export|blocks-export|baseline|fallback-gaps`
 (dumps of the bundled data), `capture client|experiments|addon`.
 

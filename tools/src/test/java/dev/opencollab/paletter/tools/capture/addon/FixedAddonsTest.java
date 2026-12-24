@@ -21,20 +21,21 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class FixedAddonsTest {
     private static final Path ROOT = Path.of(System.getProperty("paletter.root", ".."));
 
-    /**
-     * The format version is kept twice by hand (the fixed packs' constant and fixtures.json): bumping one alone would give the
-     * captures of one build two formats. Every committed spec capture was made with the one the build can load.
-     */
+    /** fixtures.json's {@code formatVersion}: the format of the committed packs. */
+    private static String format() throws IOException {
+        return dev.opencollab.paletter.tools.model.Fixtures.read(ROOT.resolve("data/model")).formatVersion;
+    }
+
+    /** Every committed spec capture was made with the format version of fixtures.json the build can load. */
     @Test
-    void theFormatVersionHasOneValueAndEveryCommittedCaptureUsedIt() throws IOException {
-        dev.opencollab.paletter.tools.model.Fixtures fixtures = dev.opencollab.paletter.tools.model.Fixtures.read(ROOT.resolve("data/model"));
-        assertEquals(FixedAddons.FORMAT_VERSION, fixtures.formatVersion, "FixedAddons.FORMAT_VERSION and fixtures.json formatVersion differ");
+    void everyCommittedCaptureUsedTheFormatVersion() throws IOException {
+        String format = format();
         try (Stream<Path> builds = Files.list(ROOT.resolve("data/bds"))) {
             for (Path build : builds.filter(Files::isDirectory).toList()) {
                 Path capture = build.resolve("spec/capture.json");
                 if (Files.exists(capture)) {
                     String used = com.google.gson.JsonParser.parseString(Files.readString(capture)).getAsJsonObject().get("formatVersion").getAsString();
-                    assertEquals(AddonGenerator.formatVersionFor(fixtures.formatVersion, build.getFileName().toString()), used,
+                    assertEquals(AddonGenerator.formatVersionFor(format, build.getFileName().toString()), used,
                         capture + " was made with another format version than the model's (recapture after a bump)");
                 }
             }
@@ -61,15 +62,15 @@ class FixedAddonsTest {
 
     @Test
     void creativeAddonIsTheCommittedPack(@TempDir Path out) throws IOException {
-        FixedAddons.writeCreative(out);
+        FixedAddons.writeCreative(out, format());
         assertSame(out.resolve("behavior_pack"), ROOT.resolve("data/addons/creative/behavior_pack"));
     }
 
     @Test
     void probesDoNotShareTheUuidsOfTheSpecAddon(@TempDir Path out) throws IOException {
         // update installs them on the server the spec capture reuses, and a world loads its packs by UUID
-        FixedAddons.writeCreative(out.resolve("creative"));
-        FixedAddons.writeCreativeLarge(out.resolve("large"));
+        FixedAddons.writeCreative(out.resolve("creative"), format());
+        FixedAddons.writeCreativeLarge(out.resolve("large"), format());
         for (Path manifest : List.of(out.resolve("creative/behavior_pack/manifest.json"), out.resolve("large/behavior_pack/manifest.json"))) {
             String uuid = com.google.gson.JsonParser.parseString(Files.readString(manifest)).getAsJsonObject()
                 .getAsJsonObject("header").get("uuid").getAsString();
@@ -80,8 +81,8 @@ class FixedAddonsTest {
     /** The file order probe is the creative order probe with its block files in reverse identifier order: a file per block, each moved. */
     @Test
     void theFileOrderProbeNamesTheBlockFilesInReverse(@TempDir Path out) throws IOException {
-        FixedAddons.writeCreative(out.resolve("creative"));
-        FixedAddons.writeCreativeFileOrder(out.resolve("order"));
+        FixedAddons.writeCreative(out.resolve("creative"), format());
+        FixedAddons.writeCreativeFileOrder(out.resolve("order"), format());
         Path blocks = out.resolve("creative/behavior_pack/blocks");
         List<String> files;
         try (Stream<Path> list = Files.list(blocks)) {
@@ -96,7 +97,7 @@ class FixedAddonsTest {
 
     @Test
     void largeProbeHasTheCapturedIdentifiers(@TempDir Path out) throws IOException {
-        FixedAddons.writeCreativeLarge(out);
+        FixedAddons.writeCreativeLarge(out, format());
         Path capture = ROOT.resolve("data/bds/1.26.63.1/creative-large");
         java.util.Set<String> unique = new java.util.TreeSet<>();
         for (String file : List.of("custom_block_properties.nbt", "custom_item_registry.nbt")) {

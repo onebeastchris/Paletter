@@ -30,7 +30,7 @@ import dev.opencollab.paletter.tools.capture.bds.ScriptApiDump;
 import dev.opencollab.paletter.tools.acquire.CapturePlatform;
 import dev.opencollab.paletter.tools.Layout;
 import dev.opencollab.paletter.tools.capture.addon.AddonGenerator;
-import dev.opencollab.paletter.tools.capture.addon.FixedAddons;
+import dev.opencollab.paletter.tools.model.Fixtures;
 import dev.opencollab.paletter.tools.importer.RecipeImport;
 import dev.opencollab.paletter.tools.generate.shape.ShapeImport;
 import dev.opencollab.paletter.tools.capture.client.Capture;
@@ -358,7 +358,7 @@ public final class Update {
         BdsDump dump;
         Runs runs = new Runs();
         runs.bdsVersion = distribution.version();
-        runs.formatVersion = AddonGenerator.formatVersionFor(FixedAddons.FORMAT_VERSION, distribution.version());
+        runs.formatVersion = AddonGenerator.formatVersionFor(Fixtures.read(ctx.root.resolve(Layout.MODEL)).formatVersion, distribution.version());
         try {
             // Step 1 of docs/data-pipeline.md ("Updating for a new BDS build"): the Script API dump
             Path dumpLog = work.resolve("bds-dump.log");

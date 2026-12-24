@@ -16,7 +16,7 @@ import dev.opencollab.paletter.tools.capture.client.CaptureWriter;
 import dev.opencollab.paletter.tools.capture.client.LevelDat;
 import dev.opencollab.paletter.tools.capture.client.VoxelShapeCapture;
 import dev.opencollab.paletter.tools.capture.addon.AddonGenerator;
-import dev.opencollab.paletter.tools.capture.addon.FixedAddons;
+import dev.opencollab.paletter.tools.model.Fixtures;
 import dev.opencollab.paletter.tools.capture.EducationProbe;
 
 import java.io.IOException;
@@ -95,7 +95,7 @@ public final class ShapeProbe {
         // A server kept from an earlier run still has the probe's pack: only the packs of BDS itself are read below
         BdsDistribution.deleteRecursively(server.resolve("behavior_packs").resolve(PACK));
         Files.createDirectories(out);
-        String formatVersion = AddonGenerator.formatVersionFor(FixedAddons.FORMAT_VERSION, bdsVersion);
+        String formatVersion = AddonGenerator.formatVersionFor(Fixtures.read(root.resolve(Layout.MODEL)).formatVersion, bdsVersion);
         String minEngine = "[" + formatVersion.replace(".", ", ") + "]";
         Files.writeString(out.resolve("vanilla-shapes.json"), shapesJson(bdsVersion, ShapeFiles.ofServer(server)));
 

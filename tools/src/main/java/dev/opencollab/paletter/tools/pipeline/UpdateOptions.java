@@ -54,8 +54,4 @@ public record UpdateOptions(BdsRun bds, Path report, String dataVersion, List<St
     public UpdateOptions withVerifyOnly(boolean verify) {
         return new UpdateOptions(bds, report, dataVersion, experiments, attribution, against, captureOnly, verify);
     }
-
-    public UpdateOptions withBds(BdsRun other) {
-        return new UpdateOptions(other, report, dataVersion, experiments, attribution, against, captureOnly, verifyOnly);
-    }
 }
