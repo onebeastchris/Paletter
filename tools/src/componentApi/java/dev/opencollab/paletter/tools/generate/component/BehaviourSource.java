@@ -60,7 +60,6 @@ final class BehaviourSource {
     private static final ClassName PROPERTIES = ClassName.get("dev.opencollab.paletter.property", "Properties");
     private static final ClassName NBT_MAP = ClassName.get("org.cloudburstmc.nbt", "NbtMap");
     private static final ClassName SHAPE_RULES = ClassName.get(INTERNAL_PKG, "ShapeRules");
-    private static final ClassName INTERNAL = ClassName.get("dev.opencollab.paletter.annotation", "Internal");
     private static final TypeName ANY_KEY = ParameterizedTypeName.get(BEHAVIOUR_KEY, WildcardTypeName.subtypeOf(Object.class));
 
     /** A probe-measured relation: engine = scale * component + offset. */
@@ -236,7 +235,7 @@ final class BehaviourSource {
         return switch (source.substring(0, source.indexOf(':'))) {
             case "SAPI" -> "the Script API's {@code " + name + "}";
             case "PROBE" -> "measured by {@code behaviour-probe} ({@code " + name + "})";
-            case "NATIVE" -> "{@code " + name + "} (native; from third-party dumps until Paletter captures it)";
+            case "NATIVE" -> "{@code " + name + "} (native; from third-party dumps)";
             case "BINARY" -> "{@code " + name + "}, read from the server binary";
             default -> throw new GenerationException("unknown source " + source);
         };
@@ -246,7 +245,6 @@ final class BehaviourSource {
 
     private static TypeSpec wireRules(List<Key> keys, JsonObject mappings, JsonObject probe, String probeReference) {
         TypeSpec.Builder type = TypeSpec.classBuilder("WireRules").addModifiers(Modifier.PUBLIC, Modifier.FINAL)
-            .addAnnotation(INTERNAL)
             .addJavadoc("Behaviour values read from the component data BDS sends (or Paletter sends for custom content): one rule per key.\n"
                 + "The same rules read vanilla wire data and custom components, so the tests check them against the vanilla dumps on\n"
                 + "the data driven blocks that carry both. Scalar rules are the inferred rules of {@code data/model/mappings.json}\n"

@@ -227,7 +227,7 @@ public final class BehaviourKeys {
             List.of("SAPI:ItemDurabilityComponent.maxDurability"), Conversion.ABSENT_ZERO,
             new Leaf("minecraft:durability", "max_durability")),
         item(Group.ITEM_USE, "use_duration", "Integer", "Ticks of using the item (eating, drinking, ...). Known for component based items (from what BDS sends); null for\n"
-            + "items whose use is native code (bow, trident, potion) until the native capture exists.",
+            + "items whose use is native code (bow, trident, potion).",
             List.of("NATIVE:Item.mMaxUseDuration"), new Leaf("minecraft:use_modifiers", "use_duration", "item_properties.use_duration")),
         item(Group.ITEM_USE, "use_animation", "Integer", "The use animation id BDS sends ({@code item_properties.use_animation}: 1 eat, 2 drink, 6 spear, ...).",
             List.of("NATIVE:Item.mUseAnim"), new Leaf("minecraft:use_animation", "value", "item_properties.use_animation")),

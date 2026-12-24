@@ -183,7 +183,7 @@ public final class ConstantsSource {
                          StateModel states, String version, String oldest) {
         List<String> doc = new ArrayList<>(List.of(
             "Every block type of Bedrock " + version + ", the newest bundled release. The constants are resolved against",
-            "the newest data of {@link dev.opencollab.paletter.Paletter#bundled()} on first use; referencing them loads nothing.",
+            "the newest bundled release ({@link dev.opencollab.paletter.Paletter#bundledNewest()}) on first use; referencing them loads nothing.",
             "<p>",
             "Constants are added when Bedrock adds blocks (binary compatible). Blocks Bedrock removes stay, deprecated, with the",
             "states they last had: palettes that have the block send it, the others resolve it through their",
@@ -256,7 +256,7 @@ public final class ConstantsSource {
     static String items(List<Constant> constants, Map<String, Integer> variants, Map<String, ClassName> types, String version, String oldest) {
         List<String> doc = new ArrayList<>(List.of(
             "Every item type of Bedrock " + version + ", the newest bundled release. The constants are resolved against",
-            "the newest data of {@link dev.opencollab.paletter.Paletter#bundled()} on first use; referencing them loads nothing.",
+            "the newest bundled release ({@link dev.opencollab.paletter.Paletter#bundledNewest()}) on first use; referencing them loads nothing.",
             "Variants that differ by aux are {@link BedrockItemType#variant(int)}; the items with variants BDS names have a",
             "constant of their own class with typed getters: {@code POTION.withEffect(BedrockPotionTypes.HEALING)}, {@code BED.lightBlue()}.",
             "<p>",
