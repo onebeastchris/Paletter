@@ -10,6 +10,9 @@ final class BehaviourChanges26_60Part2 {
     }
 
     static void part8(Changes v) {
+        // first coverage, dampens_vibrations = true: BDS Script API dump 1.26.63.1
+        // first coverage, occludes_vibrations = true: BDS Script API dump 1.26.63.1
+        v.change("minecraft:yellow_wool_slab").dampensVibrations(true).occludesVibrations(true);
         // first coverage, dampens_vibrations per state (8 of 40 states): BDS Script API dump 1.26.63.1
         // first coverage, occludes_vibrations per state (8 of 40 states): BDS Script API dump 1.26.63.1
         v.change("minecraft:yellow_wool_stairs")

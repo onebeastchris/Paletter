@@ -10,6 +10,248 @@ final class BehaviourBasePart7 {
     }
 
     static void part48(Changes v) {
+        v.item("minecraft:blast_furnace");
+        v.item("minecraft:blaze_powder");
+        v.item("minecraft:blaze_rod");
+        v.item("minecraft:blaze_spawn_egg");
+        v.item("minecraft:blue_bundle").maxStackSize(1).weight(4);
+        v.item("minecraft:blue_candle");
+        v.item("minecraft:blue_carpet");
+        v.item("minecraft:blue_concrete");
+        v.item("minecraft:blue_concrete_powder");
+        v.item("minecraft:blue_dye");
+        v.item("minecraft:blue_egg").maxStackSize(16).weight(4);
+        v.item("minecraft:blue_glazed_terracotta");
+        v.item("minecraft:blue_harness").maxStackSize(1).weight(64);
+        v.item("minecraft:blue_ice");
+        v.item("minecraft:blue_orchid").compostChance(65);
+        v.item("minecraft:blue_shulker_box").maxStackSize(1).weight(64);
+        v.item("minecraft:blue_stained_glass");
+        v.item("minecraft:blue_stained_glass_pane");
+        v.item("minecraft:blue_terracotta");
+        v.item("minecraft:blue_wool");
+        v.item("minecraft:bogged_spawn_egg");
+        v.item("minecraft:bolt_armor_trim_smithing_template");
+        v.item("minecraft:bone");
+        v.item("minecraft:bone_block");
+        v.item("minecraft:bone_meal");
+        v.item("minecraft:book");
+        v.item("minecraft:bookshelf");
+        v.item("minecraft:border_block");
+        v.item("minecraft:bordure_indented_banner_pattern").maxStackSize(1).weight(64);
+        v.item("minecraft:bow").maxStackSize(1).maxDurability(384).weight(64);
+        v.item("minecraft:bowl");
+        v.item("minecraft:brain_coral");
+        v.item("minecraft:brain_coral_block");
+        v.item("minecraft:brain_coral_fan");
+        v.item("minecraft:bread").compostChance(85);
+        v.item("minecraft:breeze_rod");
+        v.item("minecraft:breeze_spawn_egg");
+        v.item("minecraft:brewer_pottery_sherd");
+        v.item("minecraft:brewing_stand");
+        v.item("minecraft:brick");
+        v.item("minecraft:brick_block");
+        v.item("minecraft:brick_slab");
+        v.item("minecraft:brick_stairs");
+        v.item("minecraft:brick_wall");
+        v.item("minecraft:brown_bundle").maxStackSize(1).weight(4);
+        v.item("minecraft:brown_candle");
+        v.item("minecraft:brown_carpet");
+        v.item("minecraft:brown_concrete");
+        v.item("minecraft:brown_concrete_powder");
+        v.item("minecraft:brown_dye");
+        v.item("minecraft:brown_egg").maxStackSize(16).weight(4);
+        v.item("minecraft:brown_glazed_terracotta");
+        v.item("minecraft:brown_harness").maxStackSize(1).weight(64);
+        v.item("minecraft:brown_mushroom").compostChance(65);
+        v.item("minecraft:brown_mushroom_block").compostChance(85);
+        v.item("minecraft:brown_shulker_box").maxStackSize(1).weight(64);
+        v.item("minecraft:brown_stained_glass");
+        v.item("minecraft:brown_stained_glass_pane");
+        v.item("minecraft:brown_terracotta");
+        v.item("minecraft:brown_wool");
+    }
+
+    static void part49(Changes v) {
+        v.item("minecraft:brush").maxStackSize(1).maxDurability(64).weight(64);
+        v.item("minecraft:bubble_coral");
+        v.item("minecraft:bubble_coral_block");
+        v.item("minecraft:bubble_coral_fan");
+        v.item("minecraft:bucket").maxStackSize(16).weight(4);
+        v.item("minecraft:budding_amethyst");
+        v.item("minecraft:bundle").maxStackSize(1).weight(4);
+        v.item("minecraft:burn_pottery_sherd");
+        v.item("minecraft:bush").compostChance(30);
+        v.item("minecraft:cactus").compostChance(50);
+        v.item("minecraft:cactus_flower").compostChance(30);
+        v.item("minecraft:cake").compostChance(100);
+        v.item("minecraft:calcite");
+        v.item("minecraft:calibrated_sculk_sensor");
+        v.item("minecraft:camel_husk_spawn_egg");
+        v.item("minecraft:camel_spawn_egg");
+        v.item("minecraft:campfire");
+        v.item("minecraft:candle");
+        v.item("minecraft:carrot").compostChance(65);
+        v.item("minecraft:carrot_on_a_stick").maxStackSize(1).maxDurability(26).weight(64);
+        v.item("minecraft:cartography_table");
+        v.item("minecraft:carved_pumpkin").compostChance(65);
+        v.item("minecraft:cat_spawn_egg");
+        v.item("minecraft:cauldron");
+        v.item("minecraft:cave_spider_spawn_egg");
+        v.item("minecraft:chain_command_block");
+        v.item("minecraft:chainmail_boots").maxStackSize(1).maxDurability(195).weight(64);
+        v.item("minecraft:chainmail_chestplate").maxStackSize(1).maxDurability(240).weight(64);
+        v.item("minecraft:chainmail_helmet").maxStackSize(1).maxDurability(165).weight(64);
+        v.item("minecraft:chainmail_leggings").maxStackSize(1).maxDurability(225).weight(64);
+        v.item("minecraft:charcoal");
+        v.item("minecraft:cherry_boat").maxStackSize(1).weight(64);
+        v.item("minecraft:cherry_button");
+        v.item("minecraft:cherry_chest_boat").maxStackSize(1).weight(64);
+        v.item("minecraft:cherry_door");
+        v.item("minecraft:cherry_fence");
+        v.item("minecraft:cherry_fence_gate");
+        v.item("minecraft:cherry_hanging_sign").maxStackSize(16).weight(4);
+        v.item("minecraft:cherry_leaves").compostChance(30);
+        v.item("minecraft:cherry_log");
+        v.item("minecraft:cherry_planks");
+        v.item("minecraft:cherry_pressure_plate");
+        v.item("minecraft:cherry_sapling").compostChance(30);
+        v.item("minecraft:cherry_shelf");
+        v.item("minecraft:cherry_sign").maxStackSize(16).weight(4);
+        v.item("minecraft:cherry_slab");
+        v.item("minecraft:cherry_stairs");
+        v.item("minecraft:cherry_trapdoor");
+        v.item("minecraft:cherry_wood");
+        v.item("minecraft:chest");
+        v.item("minecraft:chest_minecart").maxStackSize(1).weight(64);
+        v.item("minecraft:chicken");
+        v.item("minecraft:chicken_spawn_egg");
+        v.item("minecraft:chipped_anvil");
+        v.item("minecraft:chiseled_bookshelf");
+        v.item("minecraft:chiseled_cinnabar");
+        v.item("minecraft:chiseled_copper");
+        v.item("minecraft:chiseled_deepslate");
+        v.item("minecraft:chiseled_nether_bricks");
+        v.item("minecraft:chiseled_polished_blackstone");
+    }
+
+    static void part50(Changes v) {
+        v.item("minecraft:chiseled_quartz_block");
+        v.item("minecraft:chiseled_red_sandstone");
+        v.item("minecraft:chiseled_resin_bricks");
+        v.item("minecraft:chiseled_sandstone");
+        v.item("minecraft:chiseled_stone_bricks");
+        v.item("minecraft:chiseled_sulfur");
+        v.item("minecraft:chiseled_tuff");
+        v.item("minecraft:chiseled_tuff_bricks");
+        v.item("minecraft:chorus_flower");
+        v.item("minecraft:chorus_fruit").cooldownCategory("minecraft:chorusfruit").cooldownTicks(20);
+        v.item("minecraft:chorus_plant");
+        v.item("minecraft:cinnabar");
+        v.item("minecraft:cinnabar_brick_slab");
+        v.item("minecraft:cinnabar_brick_stairs");
+        v.item("minecraft:cinnabar_brick_wall");
+        v.item("minecraft:cinnabar_bricks");
+        v.item("minecraft:cinnabar_slab");
+        v.item("minecraft:cinnabar_stairs");
+        v.item("minecraft:cinnabar_wall");
+        v.item("minecraft:clay");
+        v.item("minecraft:clay_ball");
+        v.item("minecraft:clock");
+        v.item("minecraft:closed_eyeblossom").compostChance(65);
+        v.item("minecraft:coal");
+        v.item("minecraft:coal_block");
+        v.item("minecraft:coal_ore");
+        v.item("minecraft:coarse_dirt");
+        v.item("minecraft:coast_armor_trim_smithing_template");
+        v.item("minecraft:cobbled_deepslate");
+        v.item("minecraft:cobbled_deepslate_slab");
+        v.item("minecraft:cobbled_deepslate_stairs");
+        v.item("minecraft:cobbled_deepslate_wall");
+        v.item("minecraft:cobblestone");
+        v.item("minecraft:cobblestone_slab");
+        v.item("minecraft:cobblestone_wall");
+        v.item("minecraft:cocoa_beans").compostChance(65);
+        v.item("minecraft:cod");
+        v.item("minecraft:cod_bucket").maxStackSize(1).weight(64);
+        v.item("minecraft:cod_spawn_egg");
+        v.item("minecraft:command_block");
+        v.item("minecraft:command_block_minecart").maxStackSize(1).weight(64);
+        v.item("minecraft:comparator");
+        v.item("minecraft:compass");
+        v.item("minecraft:composter");
+        v.item("minecraft:conduit");
+        v.item("minecraft:cooked_beef");
+        v.item("minecraft:cooked_chicken");
+        v.item("minecraft:cooked_cod");
+        v.item("minecraft:cooked_mutton");
+        v.item("minecraft:cooked_porkchop");
+        v.item("minecraft:cooked_rabbit");
+        v.item("minecraft:cooked_salmon");
+        v.item("minecraft:cookie").compostChance(85);
+        v.item("minecraft:copper_axe").maxStackSize(1).maxDurability(190).weight(64);
+        v.item("minecraft:copper_bars");
+        v.item("minecraft:copper_block");
+        v.item("minecraft:copper_boots").maxStackSize(1).maxDurability(143).weight(64);
+        v.item("minecraft:copper_bulb");
+        v.item("minecraft:copper_chain");
+        v.item("minecraft:copper_chest");
+    }
+
+    static void part51(Changes v) {
+        v.item("minecraft:copper_chestplate").maxStackSize(1).maxDurability(176).weight(64);
+        v.item("minecraft:copper_door");
+        v.item("minecraft:copper_golem_spawn_egg");
+        v.item("minecraft:copper_golem_statue");
+        v.item("minecraft:copper_grate");
+        v.item("minecraft:copper_helmet").maxStackSize(1).maxDurability(121).weight(64);
+        v.item("minecraft:copper_hoe").maxStackSize(1).maxDurability(190).weight(64);
+        v.item("minecraft:copper_horse_armor").maxStackSize(1).weight(64);
+        v.item("minecraft:copper_ingot");
+        v.item("minecraft:copper_lantern");
+        v.item("minecraft:copper_leggings").maxStackSize(1).maxDurability(165).weight(64);
+        v.item("minecraft:copper_nautilus_armor").maxStackSize(1).weight(64);
+        v.item("minecraft:copper_nugget");
+        v.item("minecraft:copper_ore");
+        v.item("minecraft:copper_pickaxe").maxStackSize(1).maxDurability(190).weight(64);
+        v.item("minecraft:copper_shovel").maxStackSize(1).maxDurability(190).weight(64);
+        v.item("minecraft:copper_spear")
+                .maxStackSize(1)
+                .maxDurability(190)
+                .weight(64)
+                .cooldownCategory("minecraft:spear")
+                .cooldownTicks(17);
+        v.item("minecraft:copper_sword").maxStackSize(1).maxDurability(190).weight(64);
+        v.item("minecraft:copper_torch");
+        v.item("minecraft:copper_trapdoor");
+        v.item("minecraft:cornflower").compostChance(65);
+        v.item("minecraft:cow_spawn_egg");
+        v.item("minecraft:cracked_deepslate_bricks");
+        v.item("minecraft:cracked_deepslate_tiles");
+        v.item("minecraft:cracked_nether_bricks");
+        v.item("minecraft:cracked_polished_blackstone_bricks");
+        v.item("minecraft:cracked_stone_bricks");
+        v.item("minecraft:crafter");
+        v.item("minecraft:crafting_table");
+        v.item("minecraft:creaking_heart");
+        v.item("minecraft:creaking_spawn_egg");
+        v.item("minecraft:creeper_banner_pattern").maxStackSize(1).weight(64);
+        v.item("minecraft:creeper_head");
+        v.item("minecraft:creeper_spawn_egg");
+        v.item("minecraft:crimson_button");
+        v.item("minecraft:crimson_door");
+        v.item("minecraft:crimson_fence");
+        v.item("minecraft:crimson_fence_gate");
+        v.item("minecraft:crimson_fungus").compostChance(65);
+        v.item("minecraft:crimson_hanging_sign").maxStackSize(16).weight(4);
+        v.item("minecraft:crimson_hyphae");
+        v.item("minecraft:crimson_nylium");
+        v.item("minecraft:crimson_planks");
+        v.item("minecraft:crimson_pressure_plate");
+        v.item("minecraft:crimson_roots").compostChance(65);
+        v.item("minecraft:crimson_shelf");
+        v.item("minecraft:crimson_sign").maxStackSize(16).weight(4);
+        v.item("minecraft:crimson_slab");
         v.item("minecraft:crimson_stairs");
         v.item("minecraft:crimson_stem");
         v.item("minecraft:crimson_trapdoor");
@@ -22,6 +264,9 @@ final class BehaviourBasePart7 {
         v.item("minecraft:cut_red_sandstone_slab");
         v.item("minecraft:cut_sandstone");
         v.item("minecraft:cut_sandstone_slab");
+    }
+
+    static void part52(Changes v) {
         v.item("minecraft:cyan_bundle").maxStackSize(1).weight(4);
         v.item("minecraft:cyan_candle");
         v.item("minecraft:cyan_carpet");
@@ -70,9 +315,6 @@ final class BehaviourBasePart7 {
         v.item("minecraft:dead_fire_coral_block");
         v.item("minecraft:dead_fire_coral_fan");
         v.item("minecraft:dead_horn_coral");
-    }
-
-    static void part49(Changes v) {
         v.item("minecraft:dead_horn_coral_block");
         v.item("minecraft:dead_horn_coral_fan");
         v.item("minecraft:dead_tube_coral");
@@ -85,6 +327,9 @@ final class BehaviourBasePart7 {
         v.item("minecraft:deepslate_brick_stairs");
         v.item("minecraft:deepslate_brick_wall");
         v.item("minecraft:deepslate_bricks");
+    }
+
+    static void part53(Changes v) {
         v.item("minecraft:deepslate_coal_ore");
         v.item("minecraft:deepslate_copper_ore");
         v.item("minecraft:deepslate_diamond_ore");
@@ -138,9 +383,6 @@ final class BehaviourBasePart7 {
         v.item("minecraft:dripstone_block");
         v.item("minecraft:dropper");
         v.item("minecraft:drowned_spawn_egg");
-    }
-
-    static void part50(Changes v) {
         v.item("minecraft:dune_armor_trim_smithing_template");
         v.item("minecraft:echo_shard");
         v.item("minecraft:egg").maxStackSize(16).weight(4);
@@ -153,6 +395,9 @@ final class BehaviourBasePart7 {
         v.item("minecraft:enchanted_book").maxStackSize(1).weight(64);
         v.item("minecraft:enchanted_golden_apple");
         v.item("minecraft:enchanting_table");
+    }
+
+    static void part54(Changes v) {
         v.item("minecraft:end_brick_stairs");
         v.item("minecraft:end_bricks");
         v.item("minecraft:end_crystal");
@@ -205,9 +450,6 @@ final class BehaviourBasePart7 {
         v.item("minecraft:firework_rocket");
         v.item("minecraft:firework_star");
         v.item("minecraft:fishing_rod").maxStackSize(1).maxDurability(384).weight(64);
-    }
-
-    static void part51(Changes v) {
         v.item("minecraft:fletching_table");
         v.item("minecraft:flint");
         v.item("minecraft:flint_and_steel").maxStackSize(1).maxDurability(64).weight(64);
@@ -220,6 +462,9 @@ final class BehaviourBasePart7 {
         v.item("minecraft:fox_spawn_egg");
         v.item("minecraft:frame");
         v.item("minecraft:friend_pottery_sherd");
+    }
+
+    static void part55(Changes v) {
         v.item("minecraft:frog_spawn");
         v.item("minecraft:frog_spawn_egg");
         v.item("minecraft:frosted_ice");
@@ -277,9 +522,6 @@ final class BehaviourBasePart7 {
         v.item("minecraft:grass_block").compostChance(30);
         v.item("minecraft:grass_path");
         v.item("minecraft:gravel");
-    }
-
-    static void part52(Changes v) {
         v.item("minecraft:gray_bundle").maxStackSize(1).weight(4);
         v.item("minecraft:gray_candle");
         v.item("minecraft:gray_carpet");
@@ -292,247 +534,5 @@ final class BehaviourBasePart7 {
         v.item("minecraft:gray_stained_glass");
         v.item("minecraft:gray_stained_glass_pane");
         v.item("minecraft:gray_terracotta");
-        v.item("minecraft:gray_wool");
-        v.item("minecraft:green_bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:green_candle");
-        v.item("minecraft:green_carpet");
-        v.item("minecraft:green_concrete");
-        v.item("minecraft:green_concrete_powder");
-        v.item("minecraft:green_dye");
-        v.item("minecraft:green_glazed_terracotta");
-        v.item("minecraft:green_harness").maxStackSize(1).weight(64);
-        v.item("minecraft:green_shulker_box").maxStackSize(1).weight(64);
-        v.item("minecraft:green_stained_glass");
-        v.item("minecraft:green_stained_glass_pane");
-        v.item("minecraft:green_terracotta");
-        v.item("minecraft:green_wool");
-        v.item("minecraft:grindstone");
-        v.item("minecraft:guardian_spawn_egg");
-        v.item("minecraft:gunpowder");
-        v.item("minecraft:guster_banner_pattern").maxStackSize(1).weight(64);
-        v.item("minecraft:guster_pottery_sherd");
-        v.item("minecraft:hanging_roots").compostChance(30);
-        v.item("minecraft:happy_ghast_spawn_egg");
-        v.item("minecraft:hardened_clay");
-        v.item("minecraft:hay_block").compostChance(85);
-        v.item("minecraft:heart_of_the_sea");
-        v.item("minecraft:heart_pottery_sherd");
-        v.item("minecraft:heartbreak_pottery_sherd");
-        v.item("minecraft:heavy_core");
-        v.item("minecraft:heavy_weighted_pressure_plate");
-        v.item("minecraft:hoglin_spawn_egg");
-        v.item("minecraft:honey_block");
-        v.item("minecraft:honey_bottle").maxStackSize(16).weight(4);
-        v.item("minecraft:honeycomb");
-        v.item("minecraft:honeycomb_block");
-        v.item("minecraft:hopper");
-        v.item("minecraft:hopper_minecart").maxStackSize(1).weight(64);
-        v.item("minecraft:horn_coral");
-        v.item("minecraft:horn_coral_block");
-        v.item("minecraft:horn_coral_fan");
-        v.item("minecraft:horse_spawn_egg");
-        v.item("minecraft:host_armor_trim_smithing_template");
-        v.item("minecraft:howl_pottery_sherd");
-        v.item("minecraft:husk_spawn_egg");
-        v.item("minecraft:ice");
-        v.item("minecraft:infested_chiseled_stone_bricks");
-        v.item("minecraft:infested_cobblestone");
-        v.item("minecraft:infested_cracked_stone_bricks");
-        v.item("minecraft:infested_deepslate");
-        v.item("minecraft:infested_mossy_stone_bricks");
-    }
-
-    static void part53(Changes v) {
-        v.item("minecraft:infested_stone");
-        v.item("minecraft:infested_stone_bricks");
-        v.item("minecraft:ink_sac");
-        v.item("minecraft:iron_axe").maxStackSize(1).maxDurability(250).weight(64);
-        v.item("minecraft:iron_bars");
-        v.item("minecraft:iron_block");
-        v.item("minecraft:iron_boots").maxStackSize(1).maxDurability(195).weight(64);
-        v.item("minecraft:iron_chain");
-        v.item("minecraft:iron_chestplate").maxStackSize(1).maxDurability(240).weight(64);
-        v.item("minecraft:iron_door");
-        v.item("minecraft:iron_golem_spawn_egg");
-        v.item("minecraft:iron_helmet").maxStackSize(1).maxDurability(165).weight(64);
-        v.item("minecraft:iron_hoe").maxStackSize(1).maxDurability(250).weight(64);
-        v.item("minecraft:iron_horse_armor").maxStackSize(1).weight(64);
-        v.item("minecraft:iron_ingot");
-        v.item("minecraft:iron_leggings").maxStackSize(1).maxDurability(225).weight(64);
-        v.item("minecraft:iron_nautilus_armor").maxStackSize(1).weight(64);
-        v.item("minecraft:iron_nugget");
-        v.item("minecraft:iron_ore");
-        v.item("minecraft:iron_pickaxe").maxStackSize(1).maxDurability(250).weight(64);
-        v.item("minecraft:iron_shovel").maxStackSize(1).maxDurability(250).weight(64);
-        v.item("minecraft:iron_spear")
-                .maxStackSize(1)
-                .maxDurability(250)
-                .weight(64)
-                .cooldownCategory("minecraft:spear")
-                .cooldownTicks(19);
-        v.item("minecraft:iron_sword").maxStackSize(1).maxDurability(250).weight(64);
-        v.item("minecraft:iron_trapdoor");
-        v.item("minecraft:jigsaw");
-        v.item("minecraft:jukebox");
-        v.item("minecraft:jungle_boat").maxStackSize(1).weight(64);
-        v.item("minecraft:jungle_button");
-        v.item("minecraft:jungle_chest_boat").maxStackSize(1).weight(64);
-        v.item("minecraft:jungle_door");
-        v.item("minecraft:jungle_fence");
-        v.item("minecraft:jungle_fence_gate");
-        v.item("minecraft:jungle_hanging_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:jungle_leaves").compostChance(30);
-        v.item("minecraft:jungle_log");
-        v.item("minecraft:jungle_planks");
-        v.item("minecraft:jungle_pressure_plate");
-        v.item("minecraft:jungle_sapling").compostChance(30);
-        v.item("minecraft:jungle_shelf");
-        v.item("minecraft:jungle_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:jungle_slab");
-        v.item("minecraft:jungle_stairs");
-        v.item("minecraft:jungle_trapdoor");
-        v.item("minecraft:jungle_wood");
-        v.item("minecraft:kelp").compostChance(30);
-        v.item("minecraft:ladder");
-        v.item("minecraft:lantern");
-        v.item("minecraft:lapis_block");
-        v.item("minecraft:lapis_lazuli");
-        v.item("minecraft:lapis_ore");
-        v.item("minecraft:large_amethyst_bud");
-        v.item("minecraft:large_fern").compostChance(65);
-        v.item("minecraft:lava_bucket").maxStackSize(1).weight(64);
-        v.item("minecraft:lead");
-        v.item("minecraft:leaf_litter").compostChance(30);
-        v.item("minecraft:leather");
-        v.item("minecraft:leather_boots").maxStackSize(1).maxDurability(65).weight(64);
-        v.item("minecraft:leather_chestplate").maxStackSize(1).maxDurability(80).weight(64);
-        v.item("minecraft:leather_helmet").maxStackSize(1).maxDurability(55).weight(64);
-        v.item("minecraft:leather_horse_armor").maxStackSize(1).weight(64);
-    }
-
-    static void part54(Changes v) {
-        v.item("minecraft:leather_leggings").maxStackSize(1).maxDurability(75).weight(64);
-        v.item("minecraft:lectern");
-        v.item("minecraft:lever");
-        v.item("minecraft:light_block_0");
-        v.item("minecraft:light_block_1");
-        v.item("minecraft:light_block_10");
-        v.item("minecraft:light_block_11");
-        v.item("minecraft:light_block_12");
-        v.item("minecraft:light_block_13");
-        v.item("minecraft:light_block_14");
-        v.item("minecraft:light_block_15");
-        v.item("minecraft:light_block_2");
-        v.item("minecraft:light_block_3");
-        v.item("minecraft:light_block_4");
-        v.item("minecraft:light_block_5");
-        v.item("minecraft:light_block_6");
-        v.item("minecraft:light_block_7");
-        v.item("minecraft:light_block_8");
-        v.item("minecraft:light_block_9");
-        v.item("minecraft:light_blue_bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:light_blue_candle");
-        v.item("minecraft:light_blue_carpet");
-        v.item("minecraft:light_blue_concrete");
-        v.item("minecraft:light_blue_concrete_powder");
-        v.item("minecraft:light_blue_dye");
-        v.item("minecraft:light_blue_glazed_terracotta");
-        v.item("minecraft:light_blue_harness").maxStackSize(1).weight(64);
-        v.item("minecraft:light_blue_shulker_box").maxStackSize(1).weight(64);
-        v.item("minecraft:light_blue_stained_glass");
-        v.item("minecraft:light_blue_stained_glass_pane");
-        v.item("minecraft:light_blue_terracotta");
-        v.item("minecraft:light_blue_wool");
-        v.item("minecraft:light_gray_bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:light_gray_candle");
-        v.item("minecraft:light_gray_carpet");
-        v.item("minecraft:light_gray_concrete");
-        v.item("minecraft:light_gray_concrete_powder");
-        v.item("minecraft:light_gray_dye");
-        v.item("minecraft:light_gray_harness").maxStackSize(1).weight(64);
-        v.item("minecraft:light_gray_shulker_box").maxStackSize(1).weight(64);
-        v.item("minecraft:light_gray_stained_glass");
-        v.item("minecraft:light_gray_stained_glass_pane");
-        v.item("minecraft:light_gray_terracotta");
-        v.item("minecraft:light_gray_wool");
-        v.item("minecraft:light_weighted_pressure_plate");
-        v.item("minecraft:lightning_rod");
-        v.item("minecraft:lilac").compostChance(65);
-        v.item("minecraft:lily_of_the_valley").compostChance(65);
-        v.item("minecraft:lime_bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:lime_candle");
-        v.item("minecraft:lime_carpet");
-        v.item("minecraft:lime_concrete");
-        v.item("minecraft:lime_concrete_powder");
-        v.item("minecraft:lime_dye");
-        v.item("minecraft:lime_glazed_terracotta");
-        v.item("minecraft:lime_harness").maxStackSize(1).weight(64);
-        v.item("minecraft:lime_shulker_box").maxStackSize(1).weight(64);
-        v.item("minecraft:lime_stained_glass");
-        v.item("minecraft:lime_stained_glass_pane");
-        v.item("minecraft:lime_terracotta");
-    }
-
-    static void part55(Changes v) {
-        v.item("minecraft:lime_wool");
-        v.item("minecraft:lingering_potion").maxStackSize(1).weight(64);
-        v.item("minecraft:lit_pumpkin");
-        v.item("minecraft:llama_spawn_egg");
-        v.item("minecraft:lodestone");
-        v.item("minecraft:lodestone_compass");
-        v.item("minecraft:loom");
-        v.item("minecraft:mace").maxStackSize(1).maxDurability(500).weight(64);
-        v.item("minecraft:magenta_bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:magenta_candle");
-        v.item("minecraft:magenta_carpet");
-        v.item("minecraft:magenta_concrete");
-        v.item("minecraft:magenta_concrete_powder");
-        v.item("minecraft:magenta_dye");
-        v.item("minecraft:magenta_glazed_terracotta");
-        v.item("minecraft:magenta_harness").maxStackSize(1).weight(64);
-        v.item("minecraft:magenta_shulker_box").maxStackSize(1).weight(64);
-        v.item("minecraft:magenta_stained_glass");
-        v.item("minecraft:magenta_stained_glass_pane");
-        v.item("minecraft:magenta_terracotta");
-        v.item("minecraft:magenta_wool");
-        v.item("minecraft:magma");
-        v.item("minecraft:magma_cream");
-        v.item("minecraft:magma_cube_spawn_egg");
-        v.item("minecraft:mangrove_boat").maxStackSize(1).weight(64);
-        v.item("minecraft:mangrove_button");
-        v.item("minecraft:mangrove_chest_boat").maxStackSize(1).weight(64);
-        v.item("minecraft:mangrove_door");
-        v.item("minecraft:mangrove_fence");
-        v.item("minecraft:mangrove_fence_gate");
-        v.item("minecraft:mangrove_hanging_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:mangrove_leaves").compostChance(30);
-        v.item("minecraft:mangrove_log");
-        v.item("minecraft:mangrove_planks");
-        v.item("minecraft:mangrove_pressure_plate");
-        v.item("minecraft:mangrove_propagule").compostChance(30);
-        v.item("minecraft:mangrove_roots").compostChance(30);
-        v.item("minecraft:mangrove_shelf");
-        v.item("minecraft:mangrove_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:mangrove_slab");
-        v.item("minecraft:mangrove_stairs");
-        v.item("minecraft:mangrove_trapdoor");
-        v.item("minecraft:mangrove_wood");
-        v.item("minecraft:medium_amethyst_bud");
-        v.item("minecraft:melon_block").compostChance(65);
-        v.item("minecraft:melon_seeds").compostChance(30);
-        v.item("minecraft:melon_slice").compostChance(50);
-        v.item("minecraft:milk_bucket").maxStackSize(1).weight(64);
-        v.item("minecraft:minecart").maxStackSize(1).weight(64);
-        v.item("minecraft:miner_pottery_sherd");
-        v.item("minecraft:mob_spawner");
-        v.item("minecraft:mojang_banner_pattern").maxStackSize(1).weight(64);
-        v.item("minecraft:mooshroom_spawn_egg");
-        v.item("minecraft:moss_block").compostChance(65);
-        v.item("minecraft:moss_carpet").compostChance(30);
-        v.item("minecraft:mossy_cobblestone");
-        v.item("minecraft:mossy_cobblestone_slab");
-        v.item("minecraft:mossy_cobblestone_stairs");
-        v.item("minecraft:mossy_cobblestone_wall");
-        v.item("minecraft:mossy_stone_brick_slab");
     }
 }

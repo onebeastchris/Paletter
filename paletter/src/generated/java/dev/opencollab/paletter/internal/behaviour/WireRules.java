@@ -5,10 +5,10 @@ package dev.opencollab.paletter.internal.behaviour;
 import dev.opencollab.paletter.behaviour.BehaviourKey;
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
-import dev.opencollab.paletter.behaviour.ItemRarity;
+import dev.opencollab.paletter.item.component.Rarity;
+import dev.opencollab.paletter.item.component.UseAnimation;
 import dev.opencollab.paletter.property.Properties;
 import java.util.List;
-import java.util.Locale;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
 import org.cloudburstmc.nbt.NbtMap;
@@ -16,8 +16,8 @@ import org.cloudburstmc.nbt.NbtMap;
 /**
  * Behaviour values read from the component data BDS sends (or Paletter sends for custom content): one rule per key.
  * The same rules read vanilla wire data and custom components, so the tests check them against the vanilla dumps on
- * the data driven blocks that carry both. Scalar rules are the inferred rules of {@code data/model/mappings.json}
- * read backwards; the shapes are the hand-written {@link ShapeRules}.
+ * the data driven blocks that carry both. Scalar rules and the tables of component values are the inferred rules of
+ * {@code data/model/mappings.json} read backwards; the shapes are the hand-written {@link ShapeRules}.
  */
 public final class WireRules {
     private WireRules() {
@@ -111,12 +111,32 @@ public final class WireRules {
             return intOf(properties.component("item_properties"), "use_duration");
         }
         if (key == ItemBehaviour.USE_ANIMATION) {
-            // minecraft:use_animation value -> item_properties.use_animation (enum-table): the engine's item property, read as sent
-            return intOf(properties.component("item_properties"), "use_animation");
+            // minecraft:use_animation value -> item_properties.use_animation (enum-table): read back
+            return switch (intOf(properties.component("item_properties"), "use_animation")) {
+                case null -> null;
+                case 0 -> UseAnimation.Value.of("none");
+                case 1 -> UseAnimation.Value.of("eat");
+                case 2 -> UseAnimation.Value.of("drink");
+                case 3 -> UseAnimation.Value.of("block");
+                case 4 -> UseAnimation.Value.of("bow");
+                case 5 -> UseAnimation.Value.of("camera");
+                case 6 -> UseAnimation.Value.of("spear");
+                case 9 -> UseAnimation.Value.of("crossbow");
+                case 10 -> UseAnimation.Value.of("spyglass");
+                case 12 -> UseAnimation.Value.of("brush");
+                default -> null;
+            };
         }
         if (key == ItemBehaviour.RARITY) {
-            // minecraft:rarity value -> minecraft:rarity.value (table): the rarity's name
-            return rarityOf(properties.component("minecraft:rarity"), "value");
+            // minecraft:rarity value -> minecraft:rarity.value (table): read back
+            return switch (stringOf(properties.component("minecraft:rarity"), "value")) {
+                case null -> null;
+                case "common" -> Rarity.Value.of("common");
+                case "epic" -> Rarity.Value.of("epic");
+                case "rare" -> Rarity.Value.of("rare");
+                case "uncommon" -> Rarity.Value.of("uncommon");
+                default -> null;
+            };
         }
         return null;
     }
@@ -129,7 +149,7 @@ public final class WireRules {
         return map != null && map.get(field) instanceof Number number ? number.intValue() : null;
     }
 
-    private static @Nullable ItemRarity rarityOf(@Nullable NbtMap map, String field) {
-        return map != null && map.get(field) instanceof String name ? ItemRarity.valueOf(name.toUpperCase(Locale.ROOT)) : null;
+    private static @Nullable String stringOf(@Nullable NbtMap map, String field) {
+        return map != null && map.get(field) instanceof String value ? value : null;
     }
 }

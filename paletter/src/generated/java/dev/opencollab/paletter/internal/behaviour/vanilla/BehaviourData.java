@@ -7,32 +7,49 @@ import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourCaptur
 import dev.opencollab.paletter.internal.behaviour.VanillaBehaviour;
 
 /**
- * The bundled behaviour values of vanilla blocks and items, generated from the captures: what {@code VanillaBehaviour.bundled()} loads, the first time behaviour values are asked for.
+ * The bundled behaviour values of vanilla blocks and items, generated from the captures: what {@code VanillaBehaviour} loads, up to the newest version a {@code Paletter} serves.
  */
 public final class BehaviourData {
     private BehaviourData() {
     }
 
     /**
-     * @return the behaviour values of every generated version, built now
+     * @param newest the protocol of the newest served version: newer versions are not built
+     * @return the behaviour values of the generated versions up to that protocol, built now
      */
-    public static VanillaBehaviour load() {
-        VanillaBehaviour.Builder behaviour = VanillaBehaviour.builder();
+    public static VanillaBehaviour load(int newest) {
+        VanillaBehaviour.Builder behaviour = VanillaBehaviour.builder(V26_30, V26_40, V26_50, V26_60, V26_70);
         Changes v26_30 = new Changes(behaviour.version(V26_30));
         BehaviourBase.load(v26_30);
         BehaviourSources26_30.load(v26_30);
+        if (V26_40.protocolVersion() > newest) {
+            return finish(behaviour);
+        }
         Changes v26_40 = new Changes(behaviour.version(V26_40));
         BehaviourChanges26_40.load(v26_40);
         BehaviourSources26_40.load(v26_40);
+        if (V26_50.protocolVersion() > newest) {
+            return finish(behaviour);
+        }
         Changes v26_50 = new Changes(behaviour.version(V26_50));
         BehaviourChanges26_50.load(v26_50);
         BehaviourSources26_50.load(v26_50);
+        if (V26_60.protocolVersion() > newest) {
+            return finish(behaviour);
+        }
         Changes v26_60 = new Changes(behaviour.version(V26_60));
         BehaviourChanges26_60.load(v26_60);
         BehaviourSources26_60.load(v26_60);
+        if (V26_70.protocolVersion() > newest) {
+            return finish(behaviour);
+        }
         Changes v26_70 = new Changes(behaviour.version(V26_70));
         BehaviourChanges26_70.load(v26_70);
         BehaviourSources26_70.load(v26_70);
+        return finish(behaviour);
+    }
+
+    private static VanillaBehaviour finish(VanillaBehaviour.Builder behaviour) {
         BehaviourMarks.load(behaviour);
         return behaviour.build();
     }

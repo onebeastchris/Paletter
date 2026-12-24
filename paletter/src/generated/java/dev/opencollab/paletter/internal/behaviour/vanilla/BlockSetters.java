@@ -4,6 +4,8 @@ package dev.opencollab.paletter.internal.behaviour.vanilla;
 
 import dev.opencollab.paletter.behaviour.BlockBehaviour;
 import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.block.component.MapColor;
+import dev.opencollab.paletter.block.component.Movable;
 import dev.opencollab.paletter.internal.behaviour.Cell;
 import dev.opencollab.paletter.internal.behaviour.VanillaVersion;
 
@@ -500,7 +502,7 @@ public final class BlockSetters {
     /**
      * {@link BlockBehaviour#MAP_COLOR_TINT_METHOD}: one value for every state
      */
-    public BlockSetters mapColorTintMethod(String value) {
+    public BlockSetters mapColorTintMethod(MapColor.TintMethod value) {
         values[VanillaVersion.index(BlockBehaviour.MAP_COLOR_TINT_METHOD)] = value;
         return this;
     }
@@ -692,7 +694,7 @@ public final class BlockSetters {
     /**
      * {@link BlockBehaviour#MOVEMENT_TYPE}: one value for every state
      */
-    public BlockSetters movementType(String value) {
+    public BlockSetters movementType(Movable.MovementType value) {
         values[VanillaVersion.index(BlockBehaviour.MOVEMENT_TYPE)] = value;
         return this;
     }
@@ -724,7 +726,7 @@ public final class BlockSetters {
     /**
      * {@link BlockBehaviour#MOVABLE_STICKY}: one value for every state
      */
-    public BlockSetters movableSticky(String value) {
+    public BlockSetters movableSticky(Movable.Sticky value) {
         values[VanillaVersion.index(BlockBehaviour.MOVABLE_STICKY)] = value;
         return this;
     }

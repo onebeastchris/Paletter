@@ -276,7 +276,7 @@ Values the source itself says it post-processed after reading BDS (`explain` say
 
 ## Custom content: defaults
 
-Behaviour of custom blocks and items matches BDS: `explain` tells a component the user set (`USER`) from a BDS default. The default of a key (what BDS uses when the component is absent) is what the behaviour probe capture of the palette's version measured, with that capture as reference. A version whose capture did not measure a key, or that has none, inherits the newest older release's measurement (never a preview's), and `explain` says so; a key no such capture measured has no value (`UNKNOWN_DEFAULT`: `get` throws, `getOrElse` gives the fallback).
+Behaviour of custom blocks and items matches BDS: `explain` tells a component the user set (`USER`) from a BDS default. The default of a key (what BDS uses when the component is absent) is what the behaviour probe capture of the palette's version measured, with that capture as reference. A version whose capture did not measure a key, or that has none, inherits the newest older release's measurement (never a preview's), and `explain` says so; a key no such capture measured has no value (`UNKNOWN_DEFAULT`: `get` gives null, `getOrThrow` throws, `getOrElse` the fallback).
 
 - 26.30: `block:friction` = 0.6 (BDS_PROBE: data/bds/1.26.36.1/behaviour-probe/capture.json (BDS 1.26.36.1, Build ID 48444138))
 - 26.30: `block:light_dampening` = 15 (BDS_PROBE: data/bds/1.26.36.1/behaviour-probe/capture.json (BDS 1.26.36.1, Build ID 48444138))
@@ -340,7 +340,7 @@ Every pair of captures of the same version, on the ids both cover. The stronger 
 
 | Key | Compared | Different | Examples (CLOUDBURST_DATA / SCRIPT_API) |
 |---|---|---|---|
-| `block:map_color_tint_method` | 135 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): None / Grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): None / Grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): None / Grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
+| `block:map_color_tint_method` | 135 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): none / grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): none / grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): none / grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
 
 ### 26.40: CLOUDBURST_DATA vs BDS_PROBE
 
@@ -358,7 +358,7 @@ Every pair of captures of the same version, on the ids both cover. The stronger 
 
 | Key | Compared | Different | Examples (CLOUDBURST_DATA / SCRIPT_API) |
 |---|---|---|---|
-| `block:map_color_tint_method` | 135 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): None / Grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): None / Grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): None / Grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
+| `block:map_color_tint_method` | 135 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): none / grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): none / grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): none / grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
 
 ### 26.50: CLOUDBURST_DATA vs BDS_PROBE
 
@@ -376,7 +376,7 @@ Every pair of captures of the same version, on the ids both cover. The stronger 
 
 | Key | Compared | Different | Examples (CLOUDBURST_DATA / SCRIPT_API) |
 |---|---|---|---|
-| `block:map_color_tint_method` | 528 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): None / Grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): None / Grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): None / Grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
+| `block:map_color_tint_method` | 528 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): none / grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): none / grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): none / grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
 
 ### 26.60: CLOUDBURST_DATA vs BDS_PROBE
 
@@ -394,7 +394,7 @@ Every pair of captures of the same version, on the ids both cover. The stronger 
 
 | Key | Compared | Different | Examples (CLOUDBURST_DATA / SCRIPT_API) |
 |---|---|---|---|
-| `block:map_color_tint_method` | 528 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): None / Grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): None / Grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): None / Grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
+| `block:map_color_tint_method` | 528 | 35 | bubble_coral_fan[coral_fan_direction=0] (363691816): none / grass<br>bubble_coral_fan[coral_fan_direction=1] (302216993): none / grass<br>tube_coral_fan[coral_fan_direction=0] (1658024058): none / grass<br>in brain_coral 1, brain_coral_fan 2, brain_coral_wall_fan 4, bubble_coral 1, bubble_coral_fan 2, bubble_coral_wall_fan 4, fire_coral 1, fire_coral_fan 2, fire_coral_wall_fan 4, horn_coral 1, horn_coral_fan 2, horn_coral_wall_fan 4, tube_coral 1, tube_coral_fan 2, tube_coral_wall_fan 4 |
 
 ## Unmapped source fields
 

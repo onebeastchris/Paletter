@@ -6,6 +6,7 @@ import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourShapes
 import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourTables.*;
 
 import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.block.component.Movable;
 
 /**
  * What changed in 26.40 against 26.30, each change with the capture that decided it and the captures of the version that confirm it. SOURCE ONLY: no direct BDS capture decided the change, only a third-party dump; first coverage: nothing was known before; a block that is new or has other states says where its values come from. data/behaviour/REPORT.md lists what to check.
@@ -539,7 +540,7 @@ final class BehaviourChanges26_40 {
                 .flameOdds(30)
                 .burnOdds(60)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // requires_correct_tool true -> false: CloudburstMC/Data 7046791; SOURCE ONLY (no BDS capture); undone in 26.50 by the same source: suspected dump artefact
         v.change("minecraft:orange_terracotta").requiresCorrectTool(false);
         // requires_correct_tool true -> false: CloudburstMC/Data 7046791; SOURCE ONLY (no BDS capture); undone in 26.50 by the same source: suspected dump artefact
@@ -670,7 +671,7 @@ final class BehaviourChanges26_40 {
                 .collisionShape(BlockShape.EMPTY)
                 .outlineShape(TABLE_BUTTON_PRESSED_BIT_FACING_DIRECTION_8483EF)
                 .canContainLiquid(true)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), BDS behaviour probe 1.26.45.1 (doors), CloudburstMC/Data 7046791
         v.block("minecraft:poplar_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
                 .destroyTime(3.0f)
@@ -680,7 +681,7 @@ final class BehaviourChanges26_40 {
                 .canContainLiquid(true)
                 .mapColor(0xD87F33FF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), CloudburstMC/Data 7046791
         v.block("minecraft:poplar_double_slab", "minecraft:vertical_half='bottom'|'top'")
                 .destroyTime(2.0f)
@@ -715,8 +716,9 @@ final class BehaviourChanges26_40 {
                 .flameOdds(5)
                 .burnOdds(20)
                 .translucency(0.8f)
-                .movementType("in_wall_bit", false, "PushPull", true, null)
-                .movableSticky("in_wall_bit", false, "None", true, null)
+                .movementType("in_wall_bit", false, Movable.MovementType.of("push_pull"),
+                        true, null)
+                .movableSticky("in_wall_bit", false, Movable.Sticky.of("none"), true, null)
                 .accumulatesSnow("in_wall_bit", false, true, true, null)
                 .snowLoggable("in_wall_bit", false, false, true, null)
                 .obstructsRain("in_wall_bit", false, true, true, null);
@@ -731,7 +733,7 @@ final class BehaviourChanges26_40 {
                 .canContainLiquid(true)
                 .mapColor(0xD87F33FF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), CloudburstMC/Data 7046791
         v.block("minecraft:poplar_log", "pillar_axis='x'|'y'|'z'")
                 .destroyTime(2.0f)
@@ -774,7 +776,7 @@ final class BehaviourChanges26_40 {
                 .canContainLiquid(true)
                 .mapColor(0xD87F33FF)
                 .translucency(0.2f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), CloudburstMC/Data 7046791
         v.block("minecraft:poplar_sapling", "age_bit=false|true")
                 .explosionResistance(0.0f)
@@ -786,7 +788,7 @@ final class BehaviourChanges26_40 {
                 .flameOdds(5)
                 .burnOdds(20)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), CloudburstMC/Data 7046791
@@ -839,7 +841,7 @@ final class BehaviourChanges26_40 {
                 .canContainLiquid(true)
                 .mapColor(0xD87F33FF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), CloudburstMC/Data 7046791
         v.block("minecraft:poplar_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
                 .destroyTime(3.0f)
@@ -865,7 +867,7 @@ final class BehaviourChanges26_40 {
                 .canContainLiquid(true)
                 .mapColor(0xD87F33FF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), CloudburstMC/Data 7046791
         v.block("minecraft:poplar_wood", "pillar_axis='x'|'y'|'z'")
                 .destroyTime(2.0f)
@@ -949,7 +951,7 @@ final class BehaviourChanges26_40 {
                 .flameOdds(30)
                 .burnOdds(60)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // requires_correct_tool true -> false: CloudburstMC/Data 7046791; SOURCE ONLY (no BDS capture); undone in 26.50 by the same source: suspected dump artefact
         v.change("minecraft:red_sandstone").requiresCorrectTool(false);
         // requires_correct_tool true -> false: CloudburstMC/Data 7046791; SOURCE ONLY (no BDS capture); undone in 26.50 by the same source: suspected dump artefact
@@ -1059,7 +1061,7 @@ final class BehaviourChanges26_40 {
                 .mapColor(0xE5E533FF)
                 .flameOdds(30)
                 .burnOdds(60)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // requires_correct_tool false -> true: CloudburstMC/Data 7046791; SOURCE ONLY (no BDS capture); undone in 26.50 by the same source: suspected dump artefact
         v.change("minecraft:stripped_mangrove_wood").requiresCorrectTool(true);
         // new in 26.40: values from BDS Script API dump 1.26.45.1, BDS behaviour probe 1.26.45.1 (climbing), CloudburstMC/Data 7046791

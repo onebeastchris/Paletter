@@ -6,6 +6,8 @@ import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourShapes
 import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourTables.*;
 
 import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.block.component.MapColor;
+import dev.opencollab.paletter.block.component.Movable;
 
 /**
  * The behaviour values of 26.30, the oldest generated version: a default per key (everyBlock, everyItem), then each block and item with the keys whose values differ from it. (continued)
@@ -15,6 +17,640 @@ final class BehaviourBasePart3 {
     }
 
     static void part16(Changes v) {
+        v.block("minecraft:element_3", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x567CE5FF);
+        v.block("minecraft:element_30", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_31", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xB2AA8CFF);
+        v.block("minecraft:element_32", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xBA8784FF);
+        v.block("minecraft:element_33", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xBA8784FF);
+        v.block("minecraft:element_34", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7AB244FF);
+        v.block("minecraft:element_35", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xF9C654FF);
+        v.block("minecraft:element_36", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xCE7CFCFF);
+        v.block("minecraft:element_37", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x567CE5FF);
+        v.block("minecraft:element_38", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x33A5C1FF);
+        v.block("minecraft:element_39", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_4", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x33A5C1FF);
+        v.block("minecraft:element_40", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_41", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_42", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_43", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_44", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_45", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_46", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_47", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_48", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_49", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xB2AA8CFF);
+        v.block("minecraft:element_5", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xBA8784FF);
+        v.block("minecraft:element_50", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xB2AA8CFF);
+        v.block("minecraft:element_51", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xBA8784FF);
+        v.block("minecraft:element_52", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xBA8784FF);
+        v.block("minecraft:element_53", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xF9C654FF);
+        v.block("minecraft:element_54", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xCE7CFCFF);
+        v.block("minecraft:element_55", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x567CE5FF);
+        v.block("minecraft:element_56", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x33A5C1FF);
+        v.block("minecraft:element_57", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_58", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_59", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_6", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7AB244FF);
+        v.block("minecraft:element_60", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_61", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_62", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_63", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_64", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_65", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_66", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_67", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_68", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_69", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_7", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7AB244FF);
+        v.block("minecraft:element_70", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_71", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xEF9EE2FF);
+        v.block("minecraft:element_72", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_73", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_74", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_75", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_76", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_77", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_78", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_79", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_8", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7AB244FF);
+        v.block("minecraft:element_80", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x828282FF);
+        v.block("minecraft:element_81", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xB2AA8CFF);
+        v.block("minecraft:element_82", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xB2AA8CFF);
+        v.block("minecraft:element_83", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xB2AA8CFF);
+    }
+
+    static void part17(Changes v) {
+        v.block("minecraft:element_84", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xBA8784FF);
+        v.block("minecraft:element_85", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xF9C654FF);
+        v.block("minecraft:element_86", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xCE7CFCFF);
+        v.block("minecraft:element_87", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x567CE5FF);
+        v.block("minecraft:element_88", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x33A5C1FF);
+        v.block("minecraft:element_89", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_9", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xF9C654FF);
+        v.block("minecraft:element_90", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_91", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_92", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_93", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_94", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_95", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_96", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_97", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_98", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_99", "")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x7F4CCCFF);
+        v.block("minecraft:element_constructor", "direction=0..3")
+                .destroyTime(2.5f)
+                .explosionResistance(2.5f)
+                .liquidBlocking(false)
+                .mapColor(0xFFFFFFFF);
+        v.block("minecraft:emerald_block", "")
+                .destroyTime(5.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x00D93AFF);
+        v.block("minecraft:emerald_ore", "")
+                .destroyTime(3.0f)
+                .explosionResistance(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x707070FF);
+        v.block("minecraft:enchanting_table", "")
+                .destroyTime(5.0f)
+                .explosionResistance(1200.0f)
+                .collisionShape(BOX_0_0_0_16_12_16)
+                .outlineShape(BOX_0_0_0_16_12_16)
+                .lightEmission(7)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x993333FF)
+                .movementType(Movable.MovementType.of("immovable"));
+        v.block("minecraft:end_brick_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
+                .destroyTime(3.0f)
+                .explosionResistance(9.0f)
+                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
+                .canContainLiquid(true)
+                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
+                .requiresCorrectTool(true)
+                .mapColor(0xF7E9A3FF)
+                .translucency(0.8f);
+        v.block("minecraft:end_bricks", "")
+                .destroyTime(3.0f)
+                .explosionResistance(9.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xF7E9A3FF);
+        v.block("minecraft:end_gateway", "")
+                .destroyTime(-1.0f)
+                .explosionResistance(3600000.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .lightEmission(15)
+                .mapColor(0x191919FF)
+                .movementType(Movable.MovementType.of("immovable"))
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:end_portal", "")
+                .destroyTime(-1.0f)
+                .explosionResistance(3600000.0f)
+                .collisionShape(BOX_0_0_0_16_4_16)
+                .outlineShape(BOX_0_0_0_16_4_16)
+                .lightEmission(15)
+                .mapColor(0x191919FF)
+                .climbableUnknown()
+                .movementType(Movable.MovementType.of("immovable"))
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:end_portal_frame", "end_portal_eye_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(-1.0f)
+                .explosionResistance(3600000.0f)
+                .collisionShape("end_portal_eye_bit", false, BOX_0_0_0_16_13_16,
+                        true, SHAPE_END_PORTAL_FRAME_COLLISION_SHAPE)
+                .outlineShape(BOX_0_0_0_16_13_16)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x667F33FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("immovable"));
+        v.block("minecraft:end_rod", "facing_direction=0..5")
+                .explosionResistance(0.0f)
+                .collisionShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
+                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
+                        5, BOX_0_6_6_16_10_10)
+                .outlineShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
+                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
+                        5, BOX_0_6_6_16_10_10)
+                .lightEmission(14)
+                .canContainLiquid(true)
+                .liquidBlocking(false)
+                .translucency(1.0f)
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:end_stone", "")
+                .destroyTime(3.0f)
+                .explosionResistance(9.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xF7E9A3FF);
+        v.block("minecraft:end_stone_brick_double_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xF7E9A3FF);
+        v.block("minecraft:end_stone_brick_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
+                .requiresCorrectTool(true)
+                .mapColor(0xF7E9A3FF);
+        v.block("minecraft:end_stone_brick_wall", "wall_connection_type_east='none'|'short'|'tall',wall_connection_type_north='none'|'short'|'tall',wall_connection_type_south='none'|'short'|'tall',wall_connection_type_west='none'|'short'|'tall',wall_post_bit=false|true")
+                .destroyTime(3.0f)
+                .explosionResistance(9.0f)
+                .collisionShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_2A29E9)
+                .outlineShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_D598FB)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xF7E9A3FF)
+                .translucency(0.8f);
+        v.block("minecraft:ender_chest", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(22.5f)
+                .explosionResistance(600.0f)
+                .collisionShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .outlineShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .lightEmission(7)
+                .canContainLiquid(true)
+                .mapColor(0x707070FF)
+                .translucency(0.5f)
+                .movementType(Movable.MovementType.of("immovable"));
+        v.block("minecraft:exposed_chiseled_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:exposed_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:exposed_copper_bars", "")
+                .destroyTime(5.0f)
+                .collisionShape(BOX_7_0_7_9_16_9)
+                .outlineShape(BOX_7_0_7_9_16_9)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+        v.block("minecraft:exposed_copper_bulb", "lit=false|true,powered_bit=false|true")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightEmission("lit", false, 0, true, 12)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:exposed_copper_chain", "pillar_axis='x'|'y'|'z'")
+                .destroyTime(5.0f)
+                .collisionShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .outlineShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+        v.block("minecraft:exposed_copper_chest", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .outlineShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.5f);
+        v.block("minecraft:exposed_copper_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C89710)
+                .outlineShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C4BD10)
+                .canContainLiquid(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:exposed_copper_golem_statue", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(BOX_3_0_3_13_14_13)
+                .outlineShape(BOX_3_0_3_13_14_13)
+                .canContainLiquid(true)
+                .mapColor(0x876B62FF)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:exposed_copper_grate", "")
+                .destroyTime(3.0f)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:exposed_copper_lantern", "hanging=false|true")
+                .destroyTime(3.5f)
+                .explosionResistance(3.5f)
+                .collisionShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .outlineShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .lightEmission(15)
+                .canContainLiquid(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.8f);
+        v.block("minecraft:exposed_copper_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_A554C9)
+                .outlineShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_BCB459)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xA7A7A7FF)
+                .translucency(0.8f);
+        v.block("minecraft:exposed_cut_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:exposed_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+    }
+
+    static void part18(Changes v) {
+        v.block("minecraft:exposed_cut_copper_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
+                .canContainLiquid(true)
+                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.8f);
+        v.block("minecraft:exposed_double_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
         v.block("minecraft:exposed_lightning_rod", "facing_direction=0..5,powered_bit=false|true")
                 .destroyTime(3.0f)
                 .collisionShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
@@ -46,8 +682,9 @@ final class BehaviourBasePart3 {
                 .flameOdds(5)
                 .burnOdds(20)
                 .translucency(0.8f)
-                .movementType("in_wall_bit", false, "PushPull", true, null)
-                .movableSticky("in_wall_bit", false, "None", true, null)
+                .movementType("in_wall_bit", false, Movable.MovementType.of("push_pull"),
+                        true, null)
+                .movableSticky("in_wall_bit", false, Movable.Sticky.of("none"), true, null)
                 .accumulatesSnow("in_wall_bit", false, true, true, null)
                 .snowLoggable("in_wall_bit", false, false, true, null)
                 .obstructsRain("in_wall_bit", false, true, true, null);
@@ -58,11 +695,11 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .snowLoggable(true)
                 .obstructsRain(false);
@@ -74,7 +711,7 @@ final class BehaviourBasePart3 {
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFF0000FF)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:fire_coral", "")
@@ -85,9 +722,9 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:fire_coral_block", "")
                 .destroyTime(1.5f)
                 .solid(true)
@@ -102,9 +739,9 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:fire_coral_wall_fan", "coral_direction=0..3")
                 .explosionResistance(0.0f)
                 .collisionShape(BlockShape.EMPTY)
@@ -116,9 +753,9 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:firefly_bush", "")
                 .explosionResistance(0.0f)
                 .collisionShape(BlockShape.EMPTY)
@@ -129,7 +766,7 @@ final class BehaviourBasePart3 {
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .snowLoggable(true)
                 .obstructsRain(false);
@@ -147,7 +784,7 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:flowering_azalea", "")
@@ -159,7 +796,7 @@ final class BehaviourBasePart3 {
                 .flameOdds(15)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:flowing_lava", "liquid_depth=0..15")
@@ -184,7 +821,7 @@ final class BehaviourBasePart3 {
                 .lightDampening(2)
                 .liquidBlocking(false)
                 .liquidFlowDirectionsUnknown()
-                .mapColorTintMethod("Water")
+                .mapColorTintMethod(MapColor.TintMethod.of("water"))
                 .translucency(1.0f)
                 .movementTypeUnknown()
                 .movableStickyUnknown()
@@ -198,7 +835,7 @@ final class BehaviourBasePart3 {
                 .outlineShape(TABLE_FACING_DIRECTION_ITEM_FRAME_MAP_BIT_ITEM_FRAME_PHOTO_BIT_FE6192)
                 .canContainLiquid(true)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:frog_spawn", "")
@@ -209,7 +846,7 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .mapColor(0x4040FFFF)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:frosted_ice", "age=0..3")
@@ -246,9 +883,12 @@ final class BehaviourBasePart3 {
                 .outlineShape(TABLE_FACING_DIRECTION_ITEM_FRAME_MAP_BIT_ITEM_FRAME_PHOTO_BIT_FE6192)
                 .canContainLiquid(true)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
+    }
+
+    static void part19(Changes v) {
         v.block("minecraft:glow_lichen", "multi_face_direction_bits=0..63")
                 .destroyTime(0.2f)
                 .explosionResistance(0.2f)
@@ -289,12 +929,9 @@ final class BehaviourBasePart3 {
                 .flameOdds(15)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
-    }
-
-    static void part17(Changes v) {
         v.block("minecraft:glowingobsidian", "")
                 .destroyTime(35.0f)
                 .explosionResistance(1200.0f)
@@ -303,7 +940,7 @@ final class BehaviourBasePart3 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0x191919FF)
-                .movementType("Immovable");
+                .movementType(Movable.MovementType.of("immovable"));
         v.block("minecraft:glowstone", "")
                 .destroyTime(0.3f)
                 .explosionResistance(0.3f)
@@ -335,7 +972,7 @@ final class BehaviourBasePart3 {
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .snowLoggable(true)
                 .obstructsRain(false);
@@ -397,7 +1034,7 @@ final class BehaviourBasePart3 {
                 .solid(true)
                 .lightDampening(15)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass");
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"));
         v.block("minecraft:grass_path", "")
                 .destroyTime(0.65f)
                 .explosionResistance(0.65f)
@@ -432,7 +1069,7 @@ final class BehaviourBasePart3 {
                 .lightEmission("lit", false, 0, true, 3)
                 .canContainLiquid(true)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:gray_carpet", "")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -468,14 +1105,14 @@ final class BehaviourBasePart3 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0x4C4C4CFF)
-                .movementType("Push");
+                .movementType(Movable.MovementType.of("push"));
         v.block("minecraft:gray_shulker_box", "")
                 .destroyTime(2.0f)
                 .explosionResistance(2.0f)
                 .canContainLiquid(true)
                 .mapColor(0x4C4C4CFF)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:gray_stained_glass", "")
                 .destroyTime(0.3f)
                 .explosionResistance(0.3f)
@@ -504,6 +1141,9 @@ final class BehaviourBasePart3 {
                 .flameOdds(30)
                 .burnOdds(60)
                 .translucency(0.8f);
+    }
+
+    static void part20(Changes v) {
         v.block("minecraft:green_candle", "candles=0..3,lit=false|true")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -525,7 +1165,7 @@ final class BehaviourBasePart3 {
                 .lightEmission("lit", false, 0, true, 3)
                 .canContainLiquid(true)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:green_carpet", "")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -561,14 +1201,14 @@ final class BehaviourBasePart3 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0x667F33FF)
-                .movementType("Push");
+                .movementType(Movable.MovementType.of("push"));
         v.block("minecraft:green_shulker_box", "")
                 .destroyTime(2.0f)
                 .explosionResistance(2.0f)
                 .canContainLiquid(true)
                 .mapColor(0x667F33FF)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:green_stained_glass", "")
                 .destroyTime(0.3f)
                 .explosionResistance(0.3f)
@@ -605,7 +1245,7 @@ final class BehaviourBasePart3 {
                 .requiresCorrectTool(true)
                 .mapColor(0xA7A7A7FF)
                 .translucency(0.8f)
-                .movementType("Immovable");
+                .movementType(Movable.MovementType.of("immovable"));
         v.block("minecraft:hanging_roots", "")
                 .explosionResistance(0.0f)
                 .collisionShape(BlockShape.EMPTY)
@@ -615,7 +1255,7 @@ final class BehaviourBasePart3 {
                 .flameOdds(15)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:hard_black_stained_glass", "")
@@ -654,9 +1294,6 @@ final class BehaviourBasePart3 {
                 .outlineShape(BOX_7_0_7_9_16_9)
                 .canContainLiquid(true)
                 .translucency(1.0f);
-    }
-
-    static void part18(Changes v) {
         v.block("minecraft:hard_cyan_stained_glass", "")
                 .destroyTime(10.0f)
                 .explosionResistance(10.0f)
@@ -844,7 +1481,10 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .liquidFlowDirections(62)
                 .mapColor(0xA7A7A7FF)
-                .movementType("Push");
+                .movementType(Movable.MovementType.of("push"));
+    }
+
+    static void part21(Changes v) {
         v.block("minecraft:heavy_weighted_pressure_plate", "redstone_signal=0..15")
                 .destroyTime(0.5f)
                 .explosionResistance(0.5f)
@@ -868,7 +1508,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0xA7A7A7FF)
                 .translucency(0.2f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:honey_block", "")
                 .explosionResistance(0.0f)
                 .friction(0.8f)
@@ -877,7 +1517,7 @@ final class BehaviourBasePart3 {
                 .outlineShape(BOX_1_0_1_15_16_15)
                 .mapColor(0xD87F33FF)
                 .translucency(0.8f)
-                .movableSticky("Same");
+                .movableSticky(Movable.Sticky.of("same"));
         v.block("minecraft:honeycomb_block", "")
                 .destroyTime(0.6f)
                 .explosionResistance(0.6f)
@@ -904,9 +1544,9 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:horn_coral_block", "")
                 .destroyTime(1.5f)
                 .solid(true)
@@ -921,9 +1561,9 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:horn_coral_wall_fan", "coral_direction=0..3")
                 .explosionResistance(0.0f)
                 .collisionShape(BlockShape.EMPTY)
@@ -935,9 +1575,9 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xFFFFFFFF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:ice", "")
                 .destroyTime(0.5f)
                 .explosionResistance(0.5f)
@@ -1004,10 +1644,7 @@ final class BehaviourBasePart3 {
                 .explosionResistance(3600000.0f)
                 .requiresCorrectTool(true)
                 .translucency(0.8f)
-                .movementType("Immovable");
-    }
-
-    static void part19(Changes v) {
+                .movementType(Movable.MovementType.of("immovable"));
         v.block("minecraft:iron_bars", "")
                 .destroyTime(5.0f)
                 .collisionShape(BOX_7_0_7_9_16_9)
@@ -1040,7 +1677,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0xA7A7A7FF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:iron_ore", "")
                 .destroyTime(3.0f)
                 .explosionResistance(3.0f)
@@ -1065,20 +1702,20 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .requiresCorrectTool(true)
                 .mapColor(0x999999FF)
-                .movementType("Immovable");
+                .movementType(Movable.MovementType.of("immovable"));
         v.block("minecraft:jukebox", "")
                 .destroyTime(2.0f)
                 .solid(true)
                 .lightDampening(15)
                 .mapColor(0x976D4DFF)
-                .movementType("Immovable");
+                .movementType(Movable.MovementType.of("immovable"));
         v.block("minecraft:jungle_button", "button_pressed_bit=false|true,facing_direction=0..5")
                 .destroyTime(0.5f)
                 .explosionResistance(0.5f)
                 .collisionShape(BlockShape.EMPTY)
                 .outlineShape(TABLE_BUTTON_PRESSED_BIT_FACING_DIRECTION_8483EF)
                 .canContainLiquid(true)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:jungle_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
                 .destroyTime(3.0f)
                 .explosionResistance(3.0f)
@@ -1087,7 +1724,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0x976D4DFF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:jungle_double_slab", "minecraft:vertical_half='bottom'|'top'")
                 .destroyTime(2.0f)
                 .explosionResistance(3.0f)
@@ -1119,11 +1756,15 @@ final class BehaviourBasePart3 {
                 .flameOdds(5)
                 .burnOdds(20)
                 .translucency(0.8f)
-                .movementType("in_wall_bit", false, "PushPull", true, null)
-                .movableSticky("in_wall_bit", false, "None", true, null)
+                .movementType("in_wall_bit", false, Movable.MovementType.of("push_pull"),
+                        true, null)
+                .movableSticky("in_wall_bit", false, Movable.Sticky.of("none"), true, null)
                 .accumulatesSnow("in_wall_bit", false, true, true, null)
                 .snowLoggable("in_wall_bit", false, false, true, null)
                 .obstructsRain("in_wall_bit", false, true, true, null);
+    }
+
+    static void part22(Changes v) {
         v.block("minecraft:jungle_hanging_sign", "attached_bit=false|true,facing_direction=0..5,ground_sign_direction=0..15,hanging=false|true")
                 .destroyTime(1.0f)
                 .explosionResistance(1.0f)
@@ -1134,18 +1775,18 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0x976D4DFF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:jungle_leaves", "persistent_bit=false|true,update_bit=false|true")
                 .destroyTime(0.2f)
                 .explosionResistance(0.2f)
                 .lightDampening(1)
                 .canContainLiquid(true)
                 .mapColor(0x8A8A8AFF)
-                .mapColorTintMethod("DefaultFoliage")
+                .mapColorTintMethod(MapColor.TintMethod.of("default_foliage"))
                 .flameOdds(30)
                 .burnOdds(60)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:jungle_log", "pillar_axis='x'|'y'|'z'")
                 .destroyTime(2.0f)
                 .explosionResistance(2.0f)
@@ -1185,7 +1826,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0x976D4DFF)
                 .translucency(0.2f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:jungle_sapling", "age_bit=false|true")
                 .explosionResistance(0.0f)
                 .collisionShape(BlockShape.EMPTY)
@@ -1194,7 +1835,7 @@ final class BehaviourBasePart3 {
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0x007C00FF)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:jungle_shelf", "minecraft:cardinal_direction='east'|'north'|'south'|'west',powered_bit=false|true,powered_shelf_type=0..3")
@@ -1243,7 +1884,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0x976D4DFF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:jungle_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
                 .destroyTime(3.0f)
                 .explosionResistance(3.0f)
@@ -1264,7 +1905,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0x976D4DFF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:jungle_wood", "pillar_axis='x'|'y'|'z'")
                 .destroyTime(2.0f)
                 .explosionResistance(2.0f)
@@ -1281,12 +1922,9 @@ final class BehaviourBasePart3 {
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0x4040FFFF)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
-    }
-
-    static void part20(Changes v) {
         v.block("minecraft:lab_table", "direction=0..3")
                 .destroyTime(2.5f)
                 .explosionResistance(2.5f)
@@ -1304,7 +1942,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .translucency(1.0f)
                 .climbable(true)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:lantern", "hanging=false|true")
@@ -1344,7 +1982,7 @@ final class BehaviourBasePart3 {
                 .lightEmission(4)
                 .canContainLiquid(true)
                 .mapColor(0x995ACDFF)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:large_fern", "upper_block_bit=false|true")
                 .explosionResistance(0.0f)
                 .collisionShape(BlockShape.EMPTY)
@@ -1353,11 +1991,11 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0x007C00FF)
-                .mapColorTintMethod("Grass")
+                .mapColorTintMethod(MapColor.TintMethod.of("grass"))
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:lava", "liquid_depth=0..15")
@@ -1369,7 +2007,10 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .mapColor(0xFF0000FF)
                 .translucency(1.0f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
+    }
+
+    static void part23(Changes v) {
         v.block("minecraft:leaf_litter", "growth=0..7,minecraft:cardinal_direction='east'|'north'|'south'|'west'")
                 .explosionResistance(0.0f)
                 .collisionShape(BlockShape.EMPTY)
@@ -1378,11 +2019,11 @@ final class BehaviourBasePart3 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0x664C33FF)
-                .mapColorTintMethod("DryFoliage")
+                .mapColorTintMethod(MapColor.TintMethod.of("dry_foliage"))
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:lectern", "minecraft:cardinal_direction='east'|'north'|'south'|'west',powered_bit=false|true")
@@ -1407,7 +2048,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .liquidBlocking(false)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:light_block_0", "")
@@ -1590,7 +2231,7 @@ final class BehaviourBasePart3 {
                 .lightEmission("lit", false, 0, true, 3)
                 .canContainLiquid(true)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:light_blue_carpet", "")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -1626,17 +2267,14 @@ final class BehaviourBasePart3 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0x6699D8FF)
-                .movementType("Push");
+                .movementType(Movable.MovementType.of("push"));
         v.block("minecraft:light_blue_shulker_box", "")
                 .destroyTime(2.0f)
                 .explosionResistance(2.0f)
                 .canContainLiquid(true)
                 .mapColor(0x6699D8FF)
                 .translucency(0.5f)
-                .movementType("Popped");
-    }
-
-    static void part21(Changes v) {
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:light_blue_stained_glass", "")
                 .destroyTime(0.3f)
                 .explosionResistance(0.3f)
@@ -1686,7 +2324,7 @@ final class BehaviourBasePart3 {
                 .lightEmission("lit", false, 0, true, 3)
                 .canContainLiquid(true)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:light_gray_carpet", "")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -1721,7 +2359,7 @@ final class BehaviourBasePart3 {
                 .canContainLiquid(true)
                 .mapColor(0x999999FF)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:light_gray_stained_glass", "")
                 .destroyTime(0.3f)
                 .explosionResistance(0.3f)
@@ -1741,814 +2379,5 @@ final class BehaviourBasePart3 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0x876B62FF);
-        v.block("minecraft:light_gray_wool", "")
-                .destroyTime(0.8f)
-                .explosionResistance(0.8f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x999999FF)
-                .flameOdds(30)
-                .burnOdds(60)
-                .translucency(0.8f);
-        v.block("minecraft:light_weighted_pressure_plate", "redstone_signal=0..15")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape("redstone_signal", 0, BOX_1_0_1_15_1_15,
-                        1, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        2, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        3, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        4, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        5, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        6, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        7, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        8, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        9, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        10, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        11, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        12, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        13, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        14, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        15, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE)
-                .canContainLiquid(true)
-                .mapColor(0xFAEE4DFF)
-                .translucency(0.2f)
-                .movementType("Popped");
-        v.block("minecraft:lightning_rod", "facing_direction=0..5,powered_bit=false|true")
-                .destroyTime(3.0f)
-                .collisionShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
-                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
-                        5, BOX_0_6_6_16_10_10)
-                .outlineShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
-                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
-                        5, BOX_0_6_6_16_10_10)
-                .canContainLiquid(true)
-                .requiresCorrectTool(true)
-                .mapColor(0xD87F33FF)
-                .translucency(0.8f);
-        v.block("minecraft:lilac", "upper_block_bit=false|true")
-                .explosionResistance(0.0f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape("upper_block_bit", false, SHAPE_LARGE_FERN_OUTLINE_SHAPE,
-                        true, SHAPE_LARGE_FERN_OUTLINE_SHAPE_2)
-                .liquidBlocking(false)
-                .liquidSpreadCausesSpawn(true)
-                .mapColor(0x007C00FF)
-                .flameOdds(60)
-                .burnOdds(100)
-                .translucency(1.0f)
-                .movementType("Popped")
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:lily_of_the_valley", "")
-                .explosionResistance(0.0f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape(SHAPE_ALLIUM_OUTLINE_SHAPE)
-                .liquidBlocking(false)
-                .liquidSpreadCausesSpawn(true)
-                .mapColor(0x007C00FF)
-                .flameOdds(60)
-                .burnOdds(100)
-                .translucency(1.0f)
-                .movementType("Popped")
-                .accumulatesSnow(false)
-                .snowLoggable(true)
-                .obstructsRain(false);
-        v.block("minecraft:lime_candle", "candles=0..3,lit=false|true")
-                .destroyTime(0.1f)
-                .explosionResistance(0.1f)
-                .collisionShape("candles", 0, BOX_7_0_7_9_6_9, 1, BOX_5_0_7_11_6_10,
-                        2, BOX_5_0_6_10_6_11, 3, BOX_5_0_5_11_6_10)
-                .outlineShape("candles", 0, BOX_7_0_7_9_6_9, 1, BOX_5_0_7_11_6_10,
-                        2, BOX_5_0_6_10_6_11, 3, BOX_5_0_5_11_6_10)
-                .lightEmission(TABLE_CANDLES_LIT_D44016)
-                .canContainLiquid(true)
-                .mapColor(0x7FCC19FF)
-                .translucency(1.0f)
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:lime_candle_cake", "lit=false|true")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .collisionShape(BOX_1_0_1_15_8_15)
-                .outlineShape(BOX_1_0_1_15_8_15)
-                .lightEmission("lit", false, 0, true, 3)
-                .canContainLiquid(true)
-                .translucency(0.8f)
-                .movementType("Popped");
-        v.block("minecraft:lime_carpet", "")
-                .destroyTime(0.1f)
-                .explosionResistance(0.1f)
-                .collisionShape(BOX_0_0_0_16_1_16)
-                .outlineShape(BOX_0_0_0_16_1_16)
-                .canContainLiquid(true)
-                .liquidBlocking(false)
-                .liquidSpreadCausesSpawn(true)
-                .mapColor(0x7FCC19FF)
-                .flameOdds(30)
-                .burnOdds(20)
-                .translucency(0.89f)
-                .thickness(0.07f)
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:lime_concrete", "")
-                .destroyTime(1.8f)
-                .explosionResistance(1.8f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x7FCC19FF);
-        v.block("minecraft:lime_concrete_powder", "")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x7FCC19FF);
-        v.block("minecraft:lime_glazed_terracotta", "facing_direction=0..5")
-                .destroyTime(1.4f)
-                .explosionResistance(1.4f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x7FCC19FF)
-                .movementType("Push");
-        v.block("minecraft:lime_shulker_box", "")
-                .destroyTime(2.0f)
-                .explosionResistance(2.0f)
-                .canContainLiquid(true)
-                .mapColor(0x7FCC19FF)
-                .translucency(0.5f)
-                .movementType("Popped");
-        v.block("minecraft:lime_stained_glass", "")
-                .destroyTime(0.3f)
-                .explosionResistance(0.3f)
-                .mapColor(0x7FCC19FF)
-                .translucency(1.0f);
-        v.block("minecraft:lime_stained_glass_pane", "")
-                .destroyTime(0.3f)
-                .explosionResistance(0.3f)
-                .collisionShape(BOX_7_0_7_9_16_9)
-                .outlineShape(BOX_7_0_7_9_16_9)
-                .canContainLiquid(true)
-                .translucency(1.0f);
-        v.block("minecraft:lime_terracotta", "")
-                .destroyTime(1.25f)
-                .explosionResistance(1.25f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x677535FF);
-        v.block("minecraft:lime_wool", "")
-                .destroyTime(0.8f)
-                .explosionResistance(0.8f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x7FCC19FF)
-                .flameOdds(30)
-                .burnOdds(60)
-                .translucency(0.8f);
-        v.block("minecraft:lit_blast_furnace", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
-                .destroyTime(3.5f)
-                .explosionResistance(3.5f)
-                .solid(true)
-                .lightEmission(13)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:lit_deepslate_redstone_ore", "")
-                .destroyTime(4.5f)
-                .explosionResistance(3.0f)
-                .solid(true)
-                .lightEmission(9)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x646464FF);
-        v.block("minecraft:lit_furnace", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
-                .destroyTime(3.5f)
-                .explosionResistance(3.5f)
-                .solid(true)
-                .lightEmission(13)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:lit_pumpkin", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
-                .destroyTime(1.0f)
-                .explosionResistance(1.0f)
-                .solid(true)
-                .lightEmission(15)
-                .lightDampening(15)
-                .mapColor(0xD87F33FF)
-                .movementType("Popped");
-        v.block("minecraft:lit_redstone_lamp", "")
-                .destroyTime(0.3f)
-                .explosionResistance(0.3f)
-                .solid(true)
-                .lightEmission(15)
-                .lightDampening(15)
-                .translucency(1.0f);
-        v.block("minecraft:lit_redstone_ore", "")
-                .destroyTime(3.0f)
-                .explosionResistance(3.0f)
-                .solid(true)
-                .lightEmission(9)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:lit_smoker", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
-                .destroyTime(3.5f)
-                .explosionResistance(3.5f)
-                .solid(true)
-                .lightEmission(13)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:lodestone", "")
-                .destroyTime(3.5f)
-                .explosionResistance(3.5f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0xFFFFFFFF)
-                .movementType("Immovable");
-        v.block("minecraft:loom", "direction=0..3")
-                .destroyTime(2.5f)
-                .explosionResistance(2.5f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x8F7748FF);
-    }
-
-    static void part22(Changes v) {
-        v.block("minecraft:magenta_candle", "candles=0..3,lit=false|true")
-                .destroyTime(0.1f)
-                .explosionResistance(0.1f)
-                .collisionShape("candles", 0, BOX_7_0_7_9_6_9, 1, BOX_5_0_7_11_6_10,
-                        2, BOX_5_0_6_10_6_11, 3, BOX_5_0_5_11_6_10)
-                .outlineShape("candles", 0, BOX_7_0_7_9_6_9, 1, BOX_5_0_7_11_6_10,
-                        2, BOX_5_0_6_10_6_11, 3, BOX_5_0_5_11_6_10)
-                .lightEmission(TABLE_CANDLES_LIT_D44016)
-                .canContainLiquid(true)
-                .mapColor(0xB24CD8FF)
-                .translucency(1.0f)
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:magenta_candle_cake", "lit=false|true")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .collisionShape(BOX_1_0_1_15_8_15)
-                .outlineShape(BOX_1_0_1_15_8_15)
-                .lightEmission("lit", false, 0, true, 3)
-                .canContainLiquid(true)
-                .translucency(0.8f)
-                .movementType("Popped");
-        v.block("minecraft:magenta_carpet", "")
-                .destroyTime(0.1f)
-                .explosionResistance(0.1f)
-                .collisionShape(BOX_0_0_0_16_1_16)
-                .outlineShape(BOX_0_0_0_16_1_16)
-                .canContainLiquid(true)
-                .liquidBlocking(false)
-                .liquidSpreadCausesSpawn(true)
-                .mapColor(0xB24CD8FF)
-                .flameOdds(30)
-                .burnOdds(20)
-                .translucency(0.89f)
-                .thickness(0.07f)
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:magenta_concrete", "")
-                .destroyTime(1.8f)
-                .explosionResistance(1.8f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0xB24CD8FF);
-        v.block("minecraft:magenta_concrete_powder", "")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0xB24CD8FF);
-        v.block("minecraft:magenta_glazed_terracotta", "facing_direction=0..5")
-                .destroyTime(1.4f)
-                .explosionResistance(1.4f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0xB24CD8FF)
-                .movementType("Push");
-        v.block("minecraft:magenta_shulker_box", "")
-                .destroyTime(2.0f)
-                .explosionResistance(2.0f)
-                .canContainLiquid(true)
-                .mapColor(0xB24CD8FF)
-                .translucency(0.5f)
-                .movementType("Popped");
-        v.block("minecraft:magenta_stained_glass", "")
-                .destroyTime(0.3f)
-                .explosionResistance(0.3f)
-                .mapColor(0xB24CD8FF)
-                .translucency(1.0f);
-        v.block("minecraft:magenta_stained_glass_pane", "")
-                .destroyTime(0.3f)
-                .explosionResistance(0.3f)
-                .collisionShape(BOX_7_0_7_9_16_9)
-                .outlineShape(BOX_7_0_7_9_16_9)
-                .canContainLiquid(true)
-                .translucency(1.0f);
-        v.block("minecraft:magenta_terracotta", "")
-                .destroyTime(1.25f)
-                .explosionResistance(1.25f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x95576CFF);
-        v.block("minecraft:magenta_wool", "")
-                .destroyTime(0.8f)
-                .explosionResistance(0.8f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0xB24CD8FF)
-                .flameOdds(30)
-                .burnOdds(60)
-                .translucency(0.8f);
-        v.block("minecraft:magma", "")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .solid(true)
-                .lightEmission(3)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x700200FF);
-        v.block("minecraft:mangrove_button", "button_pressed_bit=false|true,facing_direction=0..5")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape(TABLE_BUTTON_PRESSED_BIT_FACING_DIRECTION_8483EF)
-                .canContainLiquid(true)
-                .movementType("Popped");
-        v.block("minecraft:mangrove_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
-                .destroyTime(3.0f)
-                .explosionResistance(3.0f)
-                .collisionShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C89710)
-                .outlineShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C4BD10)
-                .canContainLiquid(true)
-                .mapColor(0x993333FF)
-                .translucency(0.8f)
-                .movementType("Popped");
-        v.block("minecraft:mangrove_double_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(2.0f)
-                .explosionResistance(3.0f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x993333FF)
-                .flameOdds(5)
-                .burnOdds(20);
-        v.block("minecraft:mangrove_fence", "")
-                .destroyTime(2.0f)
-                .explosionResistance(3.0f)
-                .collisionShape(BOX_6_0_6_10_24_10)
-                .outlineShape(BOX_6_0_6_10_16_10)
-                .canContainLiquid(true)
-                .mapColor(0x993333FF)
-                .flameOdds(5)
-                .burnOdds(20)
-                .translucency(0.8f);
-        v.block("minecraft:mangrove_fence_gate", "in_wall_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true")
-                .destroyTime(2.0f)
-                .explosionResistance(3.0f)
-                .collisionShape(TABLE_CARDINAL_DIRECTION_OPEN_BIT_C87F8B)
-                .outlineShape("minecraft:cardinal_direction", "east", BOX_6_0_0_10_16_16,
-                        "north", BOX_0_0_6_16_16_10, "south", BOX_0_0_6_16_16_10,
-                        "west", BOX_6_0_0_10_16_16)
-                .canContainLiquid(true)
-                .liquidFlowDirections("in_wall_bit", false, 63, true, null)
-                .mapColor(0x993333FF)
-                .flameOdds(5)
-                .burnOdds(20)
-                .translucency(0.8f)
-                .movementType("in_wall_bit", false, "PushPull", true, null)
-                .movableSticky("in_wall_bit", false, "None", true, null)
-                .accumulatesSnow("in_wall_bit", false, true, true, null)
-                .snowLoggable("in_wall_bit", false, false, true, null)
-                .obstructsRain("in_wall_bit", false, true, true, null);
-        v.block("minecraft:mangrove_hanging_sign", "attached_bit=false|true,facing_direction=0..5,ground_sign_direction=0..15,hanging=false|true")
-                .destroyTime(1.0f)
-                .explosionResistance(1.0f)
-                .collisionShape(TABLE_FACING_DIRECTION_HANGING_6F9CD1)
-                .outlineShape("facing_direction", 0, BOX_0_0_6_16_16_10, 1, BOX_0_0_6_16_16_10,
-                        2, BOX_0_0_6_16_16_10, 3, BOX_0_0_6_16_16_10, 4, BOX_6_0_0_10_16_16,
-                        5, BOX_6_0_0_10_16_16)
-                .canContainLiquid(true)
-                .mapColor(0x993333FF)
-                .translucency(0.8f)
-                .movementType("Popped");
-        v.block("minecraft:mangrove_leaves", "persistent_bit=false|true,update_bit=false|true")
-                .destroyTime(0.2f)
-                .explosionResistance(0.2f)
-                .lightDampening(1)
-                .canContainLiquid(true)
-                .mapColor(0x8A8A8AFF)
-                .mapColorTintMethod("DefaultFoliage")
-                .flameOdds(30)
-                .burnOdds(60)
-                .translucency(0.5f)
-                .movementType("Popped");
-        v.block("minecraft:mangrove_log", "pillar_axis='x'|'y'|'z'")
-                .destroyTime(2.0f)
-                .explosionResistance(0.4f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor("pillar_axis", "x", 0x815631FF, "y", 0x993333FF, "z", 0x815631FF)
-                .flameOdds(5)
-                .burnOdds(5);
-        v.block("minecraft:mangrove_planks", "")
-                .destroyTime(2.0f)
-                .explosionResistance(3.0f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x993333FF)
-                .flameOdds(5)
-                .burnOdds(20);
-        v.block("minecraft:mangrove_pressure_plate", "redstone_signal=0..15")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape("redstone_signal", 0, BOX_1_0_1_15_1_15,
-                        1, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        2, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        3, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        4, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        5, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        6, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        7, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        8, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        9, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        10, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        11, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        12, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        13, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        14, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
-                        15, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE)
-                .canContainLiquid(true)
-                .mapColor(0x993333FF)
-                .translucency(0.2f)
-                .movementType("Popped");
-        v.block("minecraft:mangrove_propagule", "hanging=false|true,propagule_stage=0..4")
-                .explosionResistance(0.0f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape(TABLE_HANGING_PROPAGULE_STAGE_355CDB)
-                .canContainLiquid(true)
-                .liquidBlocking(false)
-                .mapColor(0x007C00FF)
-                .translucency(1.0f)
-                .movementType("Popped")
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:mangrove_roots", "")
-                .destroyTime(0.7f)
-                .explosionResistance(0.7f)
-                .canContainLiquid(true)
-                .mapColor(0x815631FF)
-                .flameOdds(5)
-                .burnOdds(5);
-        v.block("minecraft:mangrove_shelf", "minecraft:cardinal_direction='east'|'north'|'south'|'west',powered_bit=false|true,powered_shelf_type=0..3")
-                .destroyTime(2.0f)
-                .explosionResistance(3.0f)
-                .collisionShape("minecraft:cardinal_direction", "east", BOX_0_0_0_5_16_16,
-                        "north", BOX_0_0_11_16_16_16, "south", BOX_0_0_0_16_16_5,
-                        "west", BOX_11_0_0_16_16_16)
-                .outlineShape("minecraft:cardinal_direction", "east", BOX_0_0_0_5_16_16,
-                        "north", BOX_0_0_11_16_16_16, "south", BOX_0_0_0_16_16_5,
-                        "west", BOX_11_0_0_16_16_16)
-                .canContainLiquid(true)
-                .liquidFlowDirections("minecraft:cardinal_direction", "east", 59, "north", 55,
-                        "south", 61, "west", 62)
-                .mapColor(0x815631FF)
-                .flameOdds(30)
-                .burnOdds(20)
-                .translucency(0.8f);
-        v.block("minecraft:mangrove_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(2.0f)
-                .explosionResistance(3.0f)
-                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .canContainLiquid(true)
-                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
-                .mapColor(0x993333FF)
-                .flameOdds(5)
-                .burnOdds(20);
-        v.block("minecraft:mangrove_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
-                .destroyTime(2.0f)
-                .explosionResistance(3.0f)
-                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
-                .canContainLiquid(true)
-                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
-                .mapColor(0x993333FF)
-                .flameOdds(5)
-                .burnOdds(20)
-                .translucency(0.8f);
-        v.block("minecraft:mangrove_standing_sign", "ground_sign_direction=0..15")
-                .destroyTime(1.0f)
-                .explosionResistance(1.0f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape(BOX_4_0_4_12_16_12)
-                .canContainLiquid(true)
-                .mapColor(0x993333FF)
-                .translucency(0.8f)
-                .movementType("Popped");
-        v.block("minecraft:mangrove_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
-                .destroyTime(3.0f)
-                .explosionResistance(3.0f)
-                .collisionShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_A554C9)
-                .outlineShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_BCB459)
-                .canContainLiquid(true)
-                .mapColor(0x993333FF)
-                .translucency(0.8f);
-    }
-
-    static void part23(Changes v) {
-        v.block("minecraft:mangrove_wall_sign", "facing_direction=0..5")
-                .destroyTime(1.0f)
-                .explosionResistance(1.0f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape("facing_direction", 0, BlockShape.FULL_CUBE, 1, BlockShape.FULL_CUBE,
-                        2, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE,
-                        3, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_2,
-                        4, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_3,
-                        5, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_4)
-                .canContainLiquid(true)
-                .mapColor(0x993333FF)
-                .translucency(0.8f)
-                .movementType("Popped");
-        v.block("minecraft:mangrove_wood", "pillar_axis='x'|'y'|'z'")
-                .destroyTime(2.0f)
-                .explosionResistance(2.0f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x993333FF)
-                .flameOdds(5)
-                .burnOdds(5);
-        v.block("minecraft:material_reducer", "direction=0..3")
-                .destroyTime(2.5f)
-                .explosionResistance(2.5f)
-                .liquidBlocking(false)
-                .mapColor(0xFFFFFFFF);
-        v.block("minecraft:medium_amethyst_bud", "minecraft:block_face='down'|'east'|'north'|'south'|'up'|'west'")
-                .destroyTime(1.5f)
-                .explosionResistance(1.5f)
-                .collisionShape("minecraft:block_face", "down", BOX_3_12_3_13_16_13,
-                        "east", BOX_0_3_3_4_13_13, "north", BOX_3_3_12_13_13_16,
-                        "south", BOX_3_3_0_13_13_4, "up", BOX_3_0_3_13_4_13,
-                        "west", BOX_12_3_3_16_13_13)
-                .outlineShape("minecraft:block_face", "down", BOX_3_12_3_13_16_13,
-                        "east", BOX_0_3_3_4_13_13, "north", BOX_3_3_12_13_13_16,
-                        "south", BOX_3_3_0_13_13_4, "up", BOX_3_0_3_13_4_13,
-                        "west", BOX_12_3_3_16_13_13)
-                .lightEmission(2)
-                .canContainLiquid(true)
-                .mapColor(0x995ACDFF)
-                .movementType("Popped");
-        v.block("minecraft:melon_block", "")
-                .destroyTime(1.0f)
-                .explosionResistance(1.0f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x7FCC19FF)
-                .movementType("Popped");
-        v.block("minecraft:melon_stem", "facing_direction=0..5,growth=0..7")
-                .explosionResistance(0.0f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape(TABLE_FACING_DIRECTION_GROWTH_FCF606)
-                .liquidBlocking(false)
-                .liquidSpreadCausesSpawn(true)
-                .mapColor(0x007C00FF)
-                .mapColorTintMethod("Stem")
-                .translucency(1.0f)
-                .movementType("Popped")
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:mob_spawner", "")
-                .destroyTime(5.0f)
-                .explosionResistance(5.0f)
-                .solid(true)
-                .canContainLiquid(true)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF)
-                .movementType("Immovable");
-        v.block("minecraft:moss_block", "")
-                .destroyTime(0.1f)
-                .explosionResistance(0.1f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x667F33FF)
-                .movementType("Popped");
-        v.block("minecraft:moss_carpet", "")
-                .destroyTime(0.1f)
-                .explosionResistance(0.1f)
-                .collisionShape(BOX_0_0_0_16_1_16)
-                .outlineShape(BOX_0_0_0_16_1_16)
-                .canContainLiquid(true)
-                .liquidBlocking(false)
-                .liquidSpreadCausesSpawn(true)
-                .mapColor(0x667F33FF)
-                .translucency(0.89f)
-                .thickness(0.07f)
-                .movementType("Popped")
-                .accumulatesSnow(false)
-                .obstructsRain(false);
-        v.block("minecraft:mossy_cobblestone", "")
-                .destroyTime(2.0f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:mossy_cobblestone_double_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(2.0f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:mossy_cobblestone_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(2.0f)
-                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .canContainLiquid(true)
-                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:mossy_cobblestone_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
-                .destroyTime(2.0f)
-                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
-                .canContainLiquid(true)
-                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF)
-                .translucency(0.8f);
-        v.block("minecraft:mossy_cobblestone_wall", "wall_connection_type_east='none'|'short'|'tall',wall_connection_type_north='none'|'short'|'tall',wall_connection_type_south='none'|'short'|'tall',wall_connection_type_west='none'|'short'|'tall',wall_post_bit=false|true")
-                .destroyTime(2.0f)
-                .collisionShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_2A29E9)
-                .outlineShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_D598FB)
-                .canContainLiquid(true)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF)
-                .translucency(0.8f);
-        v.block("minecraft:mossy_stone_brick_double_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(1.5f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:mossy_stone_brick_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(1.5f)
-                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .canContainLiquid(true)
-                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:mossy_stone_brick_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
-                .destroyTime(1.5f)
-                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
-                .canContainLiquid(true)
-                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF)
-                .translucency(0.8f);
-        v.block("minecraft:mossy_stone_brick_wall", "wall_connection_type_east='none'|'short'|'tall',wall_connection_type_north='none'|'short'|'tall',wall_connection_type_south='none'|'short'|'tall',wall_connection_type_west='none'|'short'|'tall',wall_post_bit=false|true")
-                .destroyTime(1.5f)
-                .collisionShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_2A29E9)
-                .outlineShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_D598FB)
-                .canContainLiquid(true)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF)
-                .translucency(0.8f);
-        v.block("minecraft:mossy_stone_bricks", "")
-                .destroyTime(1.5f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF);
-        v.block("minecraft:moving_block", "")
-                .destroyTime(-1.0f)
-                .explosionResistance(0.0f)
-                .collisionShape(BlockShape.EMPTY)
-                .outlineShape(BlockShape.EMPTY)
-                .canContainLiquid(true)
-                .requiresCorrectTool(true)
-                .mapColor(0x707070FF)
-                .movementType("Immovable");
-        v.block("minecraft:mud", "")
-                .destroyTime(0.5f)
-                .explosionResistance(0.5f)
-                .solid(true)
-                .collisionShape(BOX_0_0_0_16_14_16)
-                .lightDampening(15)
-                .mapColor(0x575C5CFF);
-        v.block("minecraft:mud_brick_double_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(1.5f)
-                .explosionResistance(3.0f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x876B62FF);
-        v.block("minecraft:mud_brick_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(1.5f)
-                .explosionResistance(3.0f)
-                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .canContainLiquid(true)
-                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
-                .requiresCorrectTool(true)
-                .mapColor(0x876B62FF);
-        v.block("minecraft:mud_brick_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
-                .destroyTime(1.5f)
-                .explosionResistance(3.0f)
-                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
-                .canContainLiquid(true)
-                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
-                .requiresCorrectTool(true)
-                .mapColor(0x876B62FF)
-                .translucency(0.8f);
-        v.block("minecraft:mud_brick_wall", "wall_connection_type_east='none'|'short'|'tall',wall_connection_type_north='none'|'short'|'tall',wall_connection_type_south='none'|'short'|'tall',wall_connection_type_west='none'|'short'|'tall',wall_post_bit=false|true")
-                .destroyTime(1.5f)
-                .explosionResistance(3.0f)
-                .collisionShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_2A29E9)
-                .outlineShape(TABLE_WALL_CONNECTION_TYPE_EAST_WALL_CONNECTION_TYPE_NORTH_WALL_CONNECTION_TYPE_SOUTH_WALL_CONNECTION_TYPE_WEST_WALL_POST_BIT_D598FB)
-                .canContainLiquid(true)
-                .requiresCorrectTool(true)
-                .mapColor(0x876B62FF)
-                .translucency(0.8f);
-        v.block("minecraft:mud_bricks", "")
-                .destroyTime(1.5f)
-                .explosionResistance(3.0f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x876B62FF);
-        v.block("minecraft:muddy_mangrove_roots", "pillar_axis='x'|'y'|'z'")
-                .destroyTime(0.7f)
-                .explosionResistance(0.7f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x815631FF);
-        v.block("minecraft:mushroom_stem", "huge_mushroom_bits=0..15")
-                .destroyTime(0.2f)
-                .explosionResistance(0.2f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0xC7C7C7FF);
-        v.block("minecraft:mycelium", "")
-                .destroyTime(0.6f)
-                .explosionResistance(0.6f)
-                .solid(true)
-                .lightDampening(15)
-                .mapColor(0x995ACDFF);
-        v.block("minecraft:nether_brick", "")
-                .destroyTime(2.0f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x700200FF);
-        v.block("minecraft:nether_brick_double_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(2.0f)
-                .solid(true)
-                .lightDampening(15)
-                .requiresCorrectTool(true)
-                .mapColor(0x700200FF);
-        v.block("minecraft:nether_brick_fence", "")
-                .destroyTime(2.0f)
-                .collisionShape(BOX_6_0_6_10_24_10)
-                .outlineShape(BOX_6_0_6_10_16_10)
-                .canContainLiquid(true)
-                .requiresCorrectTool(true)
-                .mapColor(0x700200FF)
-                .translucency(0.8f);
-        v.block("minecraft:nether_brick_slab", "minecraft:vertical_half='bottom'|'top'")
-                .destroyTime(2.0f)
-                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
-                        "top", BOX_0_8_0_16_16_16)
-                .canContainLiquid(true)
-                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
-                .requiresCorrectTool(true)
-                .mapColor(0x700200FF);
-        v.block("minecraft:nether_brick_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
-                .destroyTime(2.0f)
-                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
-                .canContainLiquid(true)
-                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
-                .requiresCorrectTool(true)
-                .mapColor(0x700200FF)
-                .translucency(0.8f);
     }
 }

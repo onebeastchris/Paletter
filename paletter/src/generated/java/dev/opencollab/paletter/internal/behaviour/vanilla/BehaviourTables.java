@@ -7,6 +7,7 @@ import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourShapes
 import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourShapesPart2.*;
 
 import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.block.component.Movable;
 import dev.opencollab.paletter.internal.behaviour.Cell;
 
 /**
@@ -586,19 +587,19 @@ final class BehaviourTables {
      * Used by:
      * - minecraft:trip_wire movement_type
      */
-    static final Cell TABLE_ATTACHED_BIT_DISARMED_BIT_POWERED_BIT_SUSPENDED_BIT_A448C6 = Cell.table(new String[] {"attached_bit", "disarmed_bit", "powered_bit", "suspended_bit"},
+    static final Cell TABLE_ATTACHED_BIT_DISARMED_BIT_POWERED_BIT_SUSPENDED_BIT_7634A6 = Cell.table(new String[] {"attached_bit", "disarmed_bit", "powered_bit", "suspended_bit"},
     new Object[][] {{false, true}, {false, true}, {false, true}, {false, true}},
-    null, "Popped", null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null);
+    null, Movable.MovementType.of("popped"), null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null);
 
     /**
      * Used by:
      * - minecraft:trip_wire movable_sticky
      */
-    static final Cell TABLE_ATTACHED_BIT_DISARMED_BIT_POWERED_BIT_SUSPENDED_BIT_E1D2E0 = Cell.table(new String[] {"attached_bit", "disarmed_bit", "powered_bit", "suspended_bit"},
+    static final Cell TABLE_ATTACHED_BIT_DISARMED_BIT_POWERED_BIT_SUSPENDED_BIT_FD36C0 = Cell.table(new String[] {"attached_bit", "disarmed_bit", "powered_bit", "suspended_bit"},
     new Object[][] {{false, true}, {false, true}, {false, true}, {false, true}},
-    null, "None", null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null);
+    null, Movable.Sticky.of("none"), null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null);
 
     /**
      * Used by:
@@ -640,17 +641,17 @@ final class BehaviourTables {
      * Used by:
      * - minecraft:tripwire_hook movement_type
      */
-    static final Cell TABLE_ATTACHED_BIT_POWERED_BIT_F1302A = Cell.table(new String[] {"attached_bit", "powered_bit"},
+    static final Cell TABLE_ATTACHED_BIT_POWERED_BIT_1B940A = Cell.table(new String[] {"attached_bit", "powered_bit"},
     new Object[][] {{false, true}, {false, true}},
-    "Popped", null, null, null);
+    Movable.MovementType.of("popped"), null, null, null);
 
     /**
      * Used by:
      * - minecraft:tripwire_hook movable_sticky
      */
-    static final Cell TABLE_ATTACHED_BIT_POWERED_BIT_722004 = Cell.table(new String[] {"attached_bit", "powered_bit"},
+    static final Cell TABLE_ATTACHED_BIT_POWERED_BIT_A3FBE4 = Cell.table(new String[] {"attached_bit", "powered_bit"},
     new Object[][] {{false, true}, {false, true}},
-    "None", null, null, null);
+    Movable.Sticky.of("none"), null, null, null);
 
     /**
      * Used by:
@@ -801,10 +802,10 @@ final class BehaviourTables {
      * - minecraft:brown_stained_glass_pane movement_type
      * - and 51 more
      */
-    static final Cell TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_WEST_375773 = Cell.table(new String[] {"minecraft:connection_east", "minecraft:connection_north", "minecraft:connection_south", "minecraft:connection_west"},
+    static final Cell TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_WEST_617780 = Cell.table(new String[] {"minecraft:connection_east", "minecraft:connection_north", "minecraft:connection_south", "minecraft:connection_west"},
     new Object[][] {{false, true}, {false, true}, {false, true}, {false, true}},
-    "PushPull", null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null);
+    Movable.MovementType.of("push_pull"), null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null, null);
 
     /**
      * Used by:
@@ -816,10 +817,10 @@ final class BehaviourTables {
      * - minecraft:brown_stained_glass_pane movable_sticky
      * - and 51 more
      */
-    static final Cell TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_WEST_43522C = Cell.table(new String[] {"minecraft:connection_east", "minecraft:connection_north", "minecraft:connection_south", "minecraft:connection_west"},
+    static final Cell TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_WEST_7C4E0C = Cell.table(new String[] {"minecraft:connection_east", "minecraft:connection_north", "minecraft:connection_south", "minecraft:connection_west"},
     new Object[][] {{false, true}, {false, true}, {false, true}, {false, true}},
-    "None", null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null);
+    Movable.Sticky.of("none"), null, null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null);
 
     /**
      * Used by:

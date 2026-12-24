@@ -2,6 +2,8 @@
 // and the bundled palettes. Do not edit; see docs/data-pipeline.md.
 package dev.opencollab.paletter.internal.behaviour.vanilla;
 
+import dev.opencollab.paletter.block.component.Movable;
+
 /**
  * What changed in 26.40 against 26.30, each change with the capture that decided it and the captures of the version that confirm it. SOURCE ONLY: no direct BDS capture decided the change, only a third-party dump; first coverage: nothing was known before; a block that is new or has other states says where its values come from. data/behaviour/REPORT.md lists what to check. (continued)
  */
@@ -120,7 +122,7 @@ final class BehaviourChanges26_40Part2 {
                 .flameOdds(30)
                 .burnOdds(60)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // requires_correct_tool true -> false: CloudburstMC/Data 7046791; SOURCE ONLY (no BDS capture); undone in 26.50 by the same source: suspected dump artefact
         v.change("minecraft:yellow_terracotta").requiresCorrectTool(false);
     }

@@ -3,8 +3,9 @@
 package dev.opencollab.paletter.internal.behaviour.vanilla;
 
 import dev.opencollab.paletter.behaviour.ItemBehaviour;
-import dev.opencollab.paletter.behaviour.ItemRarity;
 import dev.opencollab.paletter.internal.behaviour.VanillaVersion;
+import dev.opencollab.paletter.item.component.Rarity;
+import dev.opencollab.paletter.item.component.UseAnimation;
 
 /**
  * Sets the behaviour values of a item (or of every item), by key.
@@ -67,7 +68,7 @@ public final class ItemSetters {
     /**
      * {@link ItemBehaviour#USE_ANIMATION}: one value for every state
      */
-    public ItemSetters useAnimation(int value) {
+    public ItemSetters useAnimation(UseAnimation.Value value) {
         values[VanillaVersion.index(ItemBehaviour.USE_ANIMATION)] = value;
         return this;
     }
@@ -195,7 +196,7 @@ public final class ItemSetters {
     /**
      * {@link ItemBehaviour#RARITY}: one value for every state
      */
-    public ItemSetters rarity(ItemRarity value) {
+    public ItemSetters rarity(Rarity.Value value) {
         values[VanillaVersion.index(ItemBehaviour.RARITY)] = value;
         return this;
     }

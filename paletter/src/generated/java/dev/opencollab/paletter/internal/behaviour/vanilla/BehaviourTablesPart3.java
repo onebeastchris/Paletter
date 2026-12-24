@@ -4,6 +4,8 @@ package dev.opencollab.paletter.internal.behaviour.vanilla;
 
 import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourCaptures.*;
 
+import dev.opencollab.paletter.block.component.MapColor;
+import dev.opencollab.paletter.block.component.Movable;
 import dev.opencollab.paletter.internal.behaviour.Cell;
 
 /**
@@ -411,21 +413,29 @@ final class BehaviourTablesPart3 {
     /**
      * Used by:
      * - minecraft:scaffolding map_color_tint_method
-     * - minecraft:scaffolding movable_sticky
      */
-    static final Cell TABLE_BOTTOM_STABILITY_E7D4CD = Cell.table(new String[] {"bottom", "stability"},
+    static final Cell TABLE_BOTTOM_STABILITY_20D0AD = Cell.table(new String[] {"bottom", "stability"},
     new Object[][] {{false, true}, {0, 1, 2, 3, 4, 5, 6, 7}},
-    "None", null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null);
+    MapColor.TintMethod.of("none"), null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null);
 
     /**
      * Used by:
      * - minecraft:scaffolding movement_type
      */
-    static final Cell TABLE_BOTTOM_STABILITY_31A1B3 = Cell.table(new String[] {"bottom", "stability"},
+    static final Cell TABLE_BOTTOM_STABILITY_1B2593 = Cell.table(new String[] {"bottom", "stability"},
     new Object[][] {{false, true}, {0, 1, 2, 3, 4, 5, 6, 7}},
-    "Popped", null, null, null, null, null, null, null, null, null, null, null, null, null, null,
-            null);
+    Movable.MovementType.of("popped"), null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null, null);
+
+    /**
+     * Used by:
+     * - minecraft:scaffolding movable_sticky
+     */
+    static final Cell TABLE_BOTTOM_STABILITY_20D0AD_2 = Cell.table(new String[] {"bottom", "stability"},
+    new Object[][] {{false, true}, {0, 1, 2, 3, 4, 5, 6, 7}},
+    Movable.Sticky.of("none"), null, null, null, null, null, null, null, null, null, null, null,
+            null, null, null, null);
 
     /**
      * Used by:

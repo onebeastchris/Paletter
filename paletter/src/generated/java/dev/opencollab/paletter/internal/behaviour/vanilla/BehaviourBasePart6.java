@@ -6,6 +6,8 @@ import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourShapes
 import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourTables.*;
 
 import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.block.component.MapColor;
+import dev.opencollab.paletter.block.component.Movable;
 
 /**
  * The behaviour values of 26.30, the oldest generated version: a default per key (everyBlock, everyItem), then each block and item with the keys whose values differ from it. (continued)
@@ -15,6 +17,805 @@ final class BehaviourBasePart6 {
     }
 
     static void part40(Changes v) {
+        v.block("minecraft:twisting_vines", "twisting_vines_age=0..25")
+                .explosionResistance(0.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape(BOX_4_0_4_12_15_12)
+                .liquidBlocking(false)
+                .liquidFlowDirections("twisting_vines_age", 0, null, 1, 63, 2, 63, 3, 63, 4, 63,
+                        5, 63, 6, 63, 7, 63, 8, 63, 9, 63, 10, 63, 11, 63, 12, 63, 13, 63, 14, 63,
+                        15, 63, 16, 63, 17, 63, 18, 63, 19, 63, 20, 63, 21, 63, 22, 63, 23, 63,
+                        24, 63, 25, 63)
+                .mapColor(0x4C7F99FF)
+                .translucency(1.0f)
+                .climbable(true)
+                .movementType("twisting_vines_age", 0, null, 1, Movable.MovementType.of("popped"),
+                        2, Movable.MovementType.of("popped"), 3, Movable.MovementType.of("popped"),
+                        4, Movable.MovementType.of("popped"), 5, Movable.MovementType.of("popped"),
+                        6, Movable.MovementType.of("popped"), 7, Movable.MovementType.of("popped"),
+                        8, Movable.MovementType.of("popped"), 9, Movable.MovementType.of("popped"),
+                        10, Movable.MovementType.of("popped"),
+                        11, Movable.MovementType.of("popped"),
+                        12, Movable.MovementType.of("popped"),
+                        13, Movable.MovementType.of("popped"),
+                        14, Movable.MovementType.of("popped"),
+                        15, Movable.MovementType.of("popped"),
+                        16, Movable.MovementType.of("popped"),
+                        17, Movable.MovementType.of("popped"),
+                        18, Movable.MovementType.of("popped"),
+                        19, Movable.MovementType.of("popped"),
+                        20, Movable.MovementType.of("popped"),
+                        21, Movable.MovementType.of("popped"),
+                        22, Movable.MovementType.of("popped"),
+                        23, Movable.MovementType.of("popped"),
+                        24, Movable.MovementType.of("popped"),
+                        25, Movable.MovementType.of("popped"))
+                .movableSticky("twisting_vines_age", 0, null, 1, Movable.Sticky.of("none"),
+                        2, Movable.Sticky.of("none"), 3, Movable.Sticky.of("none"),
+                        4, Movable.Sticky.of("none"), 5, Movable.Sticky.of("none"),
+                        6, Movable.Sticky.of("none"), 7, Movable.Sticky.of("none"),
+                        8, Movable.Sticky.of("none"), 9, Movable.Sticky.of("none"),
+                        10, Movable.Sticky.of("none"), 11, Movable.Sticky.of("none"),
+                        12, Movable.Sticky.of("none"), 13, Movable.Sticky.of("none"),
+                        14, Movable.Sticky.of("none"), 15, Movable.Sticky.of("none"),
+                        16, Movable.Sticky.of("none"), 17, Movable.Sticky.of("none"),
+                        18, Movable.Sticky.of("none"), 19, Movable.Sticky.of("none"),
+                        20, Movable.Sticky.of("none"), 21, Movable.Sticky.of("none"),
+                        22, Movable.Sticky.of("none"), 23, Movable.Sticky.of("none"),
+                        24, Movable.Sticky.of("none"), 25, Movable.Sticky.of("none"))
+                .accumulatesSnow("twisting_vines_age", 0, null, 1, false, 2, false, 3, false,
+                        4, false, 5, false, 6, false, 7, false, 8, false, 9, false, 10, false,
+                        11, false, 12, false, 13, false, 14, false, 15, false, 16, false, 17, false,
+                        18, false, 19, false, 20, false, 21, false, 22, false, 23, false, 24, false,
+                        25, false)
+                .snowLoggable("twisting_vines_age", 0, null, 1, false, 2, false, 3, false, 4, false,
+                        5, false, 6, false, 7, false, 8, false, 9, false, 10, false, 11, false,
+                        12, false, 13, false, 14, false, 15, false, 16, false, 17, false, 18, false,
+                        19, false, 20, false, 21, false, 22, false, 23, false, 24, false, 25, false)
+                .obstructsRain("twisting_vines_age", 0, null, 1, false, 2, false, 3, false,
+                        4, false, 5, false, 6, false, 7, false, 8, false, 9, false, 10, false,
+                        11, false, 12, false, 13, false, 14, false, 15, false, 16, false, 17, false,
+                        18, false, 19, false, 20, false, 21, false, 22, false, 23, false, 24, false,
+                        25, false);
+        v.block("minecraft:underwater_tnt", "explode_bit=false|true")
+                .explosionResistance(0.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0xFF0000FF)
+                .flameOdds(15)
+                .burnOdds(100);
+        v.block("minecraft:underwater_torch", "torch_facing_direction='east'|'north'|'south'|'top'|'unknown'|'west'")
+                .explosionResistance(0.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape("torch_facing_direction",
+                        "east", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE,
+                        "north", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_2,
+                        "south", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_3,
+                        "top", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_4,
+                        "unknown", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_4,
+                        "west", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_5)
+                .lightEmission(14)
+                .canContainLiquid(true)
+                .liquidBlocking(false)
+                .liquidSpreadCausesSpawn(true)
+                .liquidFlowDirections("torch_facing_direction", "east", 63, "north", 63,
+                        "south", 63, "top", 63, "unknown", null, "west", 63)
+                .translucency(1.0f)
+                .movementType("torch_facing_direction", "east", Movable.MovementType.of("popped"),
+                        "north", Movable.MovementType.of("popped"),
+                        "south", Movable.MovementType.of("popped"),
+                        "top", Movable.MovementType.of("popped"), "unknown", null,
+                        "west", Movable.MovementType.of("popped"))
+                .movableSticky("torch_facing_direction", "east", Movable.Sticky.of("none"),
+                        "north", Movable.Sticky.of("none"), "south", Movable.Sticky.of("none"),
+                        "top", Movable.Sticky.of("none"), "unknown", null,
+                        "west", Movable.Sticky.of("none"))
+                .accumulatesSnow("torch_facing_direction", "east", false, "north", false,
+                        "south", false, "top", false, "unknown", null, "west", false)
+                .snowLoggable("torch_facing_direction", "east", false, "north", false,
+                        "south", false, "top", false, "unknown", null, "west", false)
+                .obstructsRain("torch_facing_direction", "east", false, "north", false,
+                        "south", false, "top", false, "unknown", null, "west", false);
+        v.block("minecraft:undyed_shulker_box", "")
+                .destroyTime(2.0f)
+                .explosionResistance(2.0f)
+                .canContainLiquid(true)
+                .mapColor(0x995ACDFF)
+                .translucency(0.5f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:unknown", "")
+                .explosionResistance(0.0f)
+                .friction(0.9f)
+                .solid(true)
+                .lightDampening(15);
+        v.block("minecraft:unlit_redstone_torch", "torch_facing_direction='east'|'north'|'south'|'top'|'unknown'|'west'")
+                .explosionResistance(0.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape("torch_facing_direction",
+                        "east", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE,
+                        "north", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_2,
+                        "south", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_3,
+                        "top", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_4,
+                        "unknown", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_4,
+                        "west", SHAPE_COLORED_TORCH_BLUE_OUTLINE_SHAPE_5)
+                .liquidBlocking(false)
+                .liquidSpreadCausesSpawn(true)
+                .translucency(1.0f)
+                .movementType(Movable.MovementType.of("popped"))
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:unpowered_comparator", "minecraft:cardinal_direction='east'|'north'|'south'|'west',output_lit_bit=false|true,output_subtract_bit=false|true")
+                .explosionResistance(0.0f)
+                .collisionShape(BOX_0_0_0_16_2_16)
+                .outlineShape(BOX_0_0_0_16_2_16)
+                .canContainLiquid(true)
+                .liquidBlocking(false)
+                .translucency(1.0f)
+                .movementType(Movable.MovementType.of("popped"))
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:unpowered_repeater", "minecraft:cardinal_direction='east'|'north'|'south'|'west',repeater_delay=0..3")
+                .explosionResistance(0.0f)
+                .collisionShape(BOX_0_0_0_16_2_16)
+                .outlineShape(BOX_0_0_0_16_2_16)
+                .canContainLiquid(true)
+                .liquidBlocking(false)
+                .translucency(1.0f)
+                .movementType(Movable.MovementType.of("popped"))
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:vault", "minecraft:cardinal_direction='east'|'north'|'south'|'west',ominous=false|true,vault_state='active'|'ejecting'|'inactive'|'unlocking'")
+                .destroyTime(50.0f)
+                .explosionResistance(50.0f)
+                .solid(true)
+                .lightEmission("vault_state", "active", 12, "ejecting", 12, "inactive", 6,
+                        "unlocking", 12)
+                .mapColor(0x707070FF)
+                .movementType(Movable.MovementType.of("immovable"));
+        v.block("minecraft:verdant_froglight", "pillar_axis='x'|'y'|'z'")
+                .destroyTime(0.3f)
+                .explosionResistance(0.3f)
+                .solid(true)
+                .lightEmission(15)
+                .lightDampening(15)
+                .mapColor(0x7FA796FF)
+                .translucency(1.0f);
+        v.block("minecraft:vine", "vine_direction_bits=0..15")
+                .destroyTime(0.2f)
+                .explosionResistance(0.2f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape("vine_direction_bits", 0, BlockShape.FULL_CUBE,
+                        1, BOX_0_0_15_16_16_16, 2, BOX_0_0_0_1_16_16, 3, BlockShape.FULL_CUBE,
+                        4, BOX_0_0_0_16_16_1, 5, BlockShape.FULL_CUBE, 6, BlockShape.FULL_CUBE,
+                        7, BlockShape.FULL_CUBE, 8, BOX_15_0_0_16_16_16, 9, BlockShape.FULL_CUBE,
+                        10, BlockShape.FULL_CUBE, 11, BlockShape.FULL_CUBE,
+                        12, BlockShape.FULL_CUBE, 13, BlockShape.FULL_CUBE,
+                        14, BlockShape.FULL_CUBE, 15, BlockShape.FULL_CUBE)
+                .canContainLiquid(true)
+                .liquidBlocking(false)
+                .liquidSpreadCausesSpawn(true)
+                .mapColor(0xAAAAAAFF)
+                .mapColorTintMethod(MapColor.TintMethod.of("default_foliage"))
+                .flameOdds(15)
+                .burnOdds(100)
+                .translucency(1.0f)
+                .climbable(true)
+                .movementType(Movable.MovementType.of("popped"))
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:wall_banner", "facing_direction=0..5")
+                .destroyTime(1.0f)
+                .explosionResistance(1.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape("facing_direction", 0, BlockShape.EMPTY, 1, BlockShape.EMPTY,
+                        2, SHAPE_WALL_BANNER_OUTLINE_SHAPE, 3, SHAPE_WALL_BANNER_OUTLINE_SHAPE_2,
+                        4, SHAPE_WALL_BANNER_OUTLINE_SHAPE_3, 5, SHAPE_WALL_BANNER_OUTLINE_SHAPE_4)
+                .canContainLiquid(true)
+                .mapColor(0x8F7748FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+    }
+
+    static void part41(Changes v) {
+        v.block("minecraft:wall_sign", "facing_direction=0..5")
+                .destroyTime(1.0f)
+                .explosionResistance(1.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape("facing_direction", 0, BlockShape.FULL_CUBE, 1, BlockShape.FULL_CUBE,
+                        2, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE,
+                        3, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_2,
+                        4, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_3,
+                        5, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_4)
+                .canContainLiquid(true)
+                .mapColor(0x8F7748FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:warped_button", "button_pressed_bit=false|true,facing_direction=0..5")
+                .destroyTime(0.5f)
+                .explosionResistance(0.5f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape(TABLE_BUTTON_PRESSED_BIT_FACING_DIRECTION_8483EF)
+                .canContainLiquid(true)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:warped_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
+                .destroyTime(3.0f)
+                .explosionResistance(3.0f)
+                .collisionShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C89710)
+                .outlineShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C4BD10)
+                .canContainLiquid(true)
+                .mapColor(0x3A8E8CFF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:warped_double_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(2.0f)
+                .explosionResistance(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x4C7F99FF);
+        v.block("minecraft:warped_fence", "")
+                .destroyTime(2.0f)
+                .explosionResistance(3.0f)
+                .collisionShape(BOX_6_0_6_10_24_10)
+                .outlineShape(BOX_6_0_6_10_16_10)
+                .canContainLiquid(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(0.8f);
+        v.block("minecraft:warped_fence_gate", "in_wall_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true")
+                .destroyTime(2.0f)
+                .explosionResistance(3.0f)
+                .collisionShape(TABLE_CARDINAL_DIRECTION_OPEN_BIT_C87F8B)
+                .outlineShape("minecraft:cardinal_direction", "east", BOX_6_0_0_10_16_16,
+                        "north", BOX_0_0_6_16_16_10, "south", BOX_0_0_6_16_16_10,
+                        "west", BOX_6_0_0_10_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("in_wall_bit", false, 63, true, null)
+                .mapColor(0x3A8E8CFF)
+                .translucency(0.8f)
+                .movementType("in_wall_bit", false, Movable.MovementType.of("push_pull"),
+                        true, null)
+                .movableSticky("in_wall_bit", false, Movable.Sticky.of("none"), true, null)
+                .accumulatesSnow("in_wall_bit", false, true, true, null)
+                .snowLoggable("in_wall_bit", false, false, true, null)
+                .obstructsRain("in_wall_bit", false, true, true, null);
+        v.block("minecraft:warped_fungus", "")
+                .explosionResistance(0.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape(SHAPE_WARPED_FUNGUS_OUTLINE_SHAPE)
+                .liquidBlocking(false)
+                .liquidSpreadCausesSpawn(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(1.0f)
+                .movementType(Movable.MovementType.of("popped"))
+                .accumulatesSnow(false)
+                .snowLoggable(true)
+                .obstructsRain(false);
+        v.block("minecraft:warped_hanging_sign", "attached_bit=false|true,facing_direction=0..5,ground_sign_direction=0..15,hanging=false|true")
+                .destroyTime(1.0f)
+                .explosionResistance(1.0f)
+                .collisionShape(TABLE_FACING_DIRECTION_HANGING_6F9CD1)
+                .outlineShape("facing_direction", 0, BOX_0_0_6_16_16_10, 1, BOX_0_0_6_16_16_10,
+                        2, BOX_0_0_6_16_16_10, 3, BOX_0_0_6_16_16_10, 4, BOX_6_0_0_10_16_16,
+                        5, BOX_6_0_0_10_16_16)
+                .canContainLiquid(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:warped_hyphae", "pillar_axis='x'|'y'|'z'")
+                .destroyTime(2.0f)
+                .explosionResistance(2.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x562C3EFF);
+        v.block("minecraft:warped_nylium", "")
+                .destroyTime(0.4f)
+                .explosionResistance(0.4f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
+        v.block("minecraft:warped_planks", "")
+                .destroyTime(2.0f)
+                .explosionResistance(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x3A8E8CFF);
+        v.block("minecraft:warped_pressure_plate", "redstone_signal=0..15")
+                .destroyTime(0.5f)
+                .explosionResistance(0.5f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape("redstone_signal", 0, BOX_1_0_1_15_1_15,
+                        1, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        2, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        3, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        4, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        5, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        6, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        7, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        8, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        9, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        10, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        11, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        12, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        13, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        14, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE,
+                        15, SHAPE_ACACIA_PRESSURE_PLATE_OUTLINE_SHAPE)
+                .canContainLiquid(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(0.2f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:warped_roots", "")
+                .explosionResistance(0.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape(SHAPE_ALLIUM_OUTLINE_SHAPE)
+                .liquidBlocking(false)
+                .liquidSpreadCausesSpawn(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(1.0f)
+                .movementType(Movable.MovementType.of("popped"))
+                .accumulatesSnow(false)
+                .snowLoggable(true)
+                .obstructsRain(false);
+        v.block("minecraft:warped_shelf", "minecraft:cardinal_direction='east'|'north'|'south'|'west',powered_bit=false|true,powered_shelf_type=0..3")
+                .destroyTime(2.0f)
+                .explosionResistance(3.0f)
+                .collisionShape("minecraft:cardinal_direction", "east", BOX_0_0_0_5_16_16,
+                        "north", BOX_0_0_11_16_16_16, "south", BOX_0_0_0_16_16_5,
+                        "west", BOX_11_0_0_16_16_16)
+                .outlineShape("minecraft:cardinal_direction", "east", BOX_0_0_0_5_16_16,
+                        "north", BOX_0_0_11_16_16_16, "south", BOX_0_0_0_16_16_5,
+                        "west", BOX_11_0_0_16_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("minecraft:cardinal_direction", "east", 59, "north", 55,
+                        "south", 61, "west", 62)
+                .mapColor(0x3A8E8CFF)
+                .translucency(0.8f);
+        v.block("minecraft:warped_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(2.0f)
+                .explosionResistance(3.0f)
+                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
+                .mapColor(0x4C7F99FF);
+        v.block("minecraft:warped_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
+                .destroyTime(2.0f)
+                .explosionResistance(3.0f)
+                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
+                .canContainLiquid(true)
+                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
+                .mapColor(0x3A8E8CFF)
+                .translucency(0.8f);
+        v.block("minecraft:warped_standing_sign", "ground_sign_direction=0..15")
+                .destroyTime(1.0f)
+                .explosionResistance(1.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape(BOX_4_0_4_12_16_12)
+                .canContainLiquid(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:warped_stem", "pillar_axis='x'|'y'|'z'")
+                .destroyTime(2.0f)
+                .explosionResistance(2.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x3A8E8CFF);
+        v.block("minecraft:warped_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
+                .destroyTime(3.0f)
+                .explosionResistance(3.0f)
+                .collisionShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_A554C9)
+                .outlineShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_BCB459)
+                .canContainLiquid(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(0.8f);
+        v.block("minecraft:warped_wall_sign", "facing_direction=0..5")
+                .destroyTime(1.0f)
+                .explosionResistance(1.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .outlineShape("facing_direction", 0, BlockShape.FULL_CUBE, 1, BlockShape.FULL_CUBE,
+                        2, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE,
+                        3, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_2,
+                        4, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_3,
+                        5, SHAPE_ACACIA_WALL_SIGN_OUTLINE_SHAPE_4)
+                .canContainLiquid(true)
+                .mapColor(0x4C7F99FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:warped_wart_block", "")
+                .destroyTime(1.0f)
+                .explosionResistance(1.0f)
+                .solid(true)
+                .lightDampening(15)
+                .mapColor(0x14B485FF);
+        v.block("minecraft:water", "liquid_depth=0..15")
+                .destroyTime(100.0f)
+                .explosionResistance(100.0f)
+                .collisionShape(BlockShape.EMPTY)
+                .lightDampening(1)
+                .liquidBlocking(false)
+                .mapColor(0x7184FFFF)
+                .mapColorTintMethod(MapColor.TintMethod.of("water"))
+                .translucency(1.0f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:waterlily", "")
+                .explosionResistance(0.0f)
+                .collisionShape(SHAPE_WATERLILY_COLLISION_SHAPE)
+                .outlineShape(SHAPE_WATERLILY_COLLISION_SHAPE)
+                .liquidBlocking(false)
+                .liquidSpreadCausesSpawn(true)
+                .mapColor(0x007C00FF)
+                .translucency(1.0f)
+                .movementType(Movable.MovementType.of("popped"))
+                .accumulatesSnow(false)
+                .obstructsRain(false);
+        v.block("minecraft:waxed_chiseled_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF);
+        v.block("minecraft:waxed_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF);
+        v.block("minecraft:waxed_copper_bars", "")
+                .destroyTime(5.0f)
+                .collisionShape(BOX_7_0_7_9_16_9)
+                .outlineShape(BOX_7_0_7_9_16_9)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+    }
+
+    static void part42(Changes v) {
+        v.block("minecraft:waxed_copper_bulb", "lit=false|true,powered_bit=false|true")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightEmission("lit", false, 0, true, 15)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF);
+        v.block("minecraft:waxed_copper_chain", "pillar_axis='x'|'y'|'z'")
+                .destroyTime(5.0f)
+                .collisionShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .outlineShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_copper_chest", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .outlineShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF)
+                .translucency(0.5f);
+        v.block("minecraft:waxed_copper_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C89710)
+                .outlineShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C4BD10)
+                .canContainLiquid(true)
+                .mapColor(0xD87F33FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:waxed_copper_golem_statue", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(BOX_3_0_3_13_14_13)
+                .outlineShape(BOX_3_0_3_13_14_13)
+                .canContainLiquid(true)
+                .mapColor(0xD87F33FF)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:waxed_copper_grate", "")
+                .destroyTime(3.0f)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF);
+        v.block("minecraft:waxed_copper_lantern", "hanging=false|true")
+                .destroyTime(3.5f)
+                .explosionResistance(3.5f)
+                .collisionShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .outlineShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .lightEmission(15)
+                .canContainLiquid(true)
+                .mapColor(0xD87F33FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_copper_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_A554C9)
+                .outlineShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_BCB459)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xA7A7A7FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_cut_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF);
+        v.block("minecraft:waxed_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF);
+        v.block("minecraft:waxed_cut_copper_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
+                .canContainLiquid(true)
+                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_double_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF);
+        v.block("minecraft:waxed_exposed_chiseled_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:waxed_exposed_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:waxed_exposed_copper_bars", "")
+                .destroyTime(5.0f)
+                .collisionShape(BOX_7_0_7_9_16_9)
+                .outlineShape(BOX_7_0_7_9_16_9)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_exposed_copper_bulb", "lit=false|true,powered_bit=false|true")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightEmission("lit", false, 0, true, 12)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:waxed_exposed_copper_chain", "pillar_axis='x'|'y'|'z'")
+                .destroyTime(5.0f)
+                .collisionShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .outlineShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_exposed_copper_chest", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .outlineShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.5f);
+        v.block("minecraft:waxed_exposed_copper_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C89710)
+                .outlineShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C4BD10)
+                .canContainLiquid(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:waxed_exposed_copper_golem_statue", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(BOX_3_0_3_13_14_13)
+                .outlineShape(BOX_3_0_3_13_14_13)
+                .canContainLiquid(true)
+                .mapColor(0x876B62FF)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:waxed_exposed_copper_grate", "")
+                .destroyTime(3.0f)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:waxed_exposed_copper_lantern", "hanging=false|true")
+                .destroyTime(3.5f)
+                .explosionResistance(3.5f)
+                .collisionShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .outlineShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .lightEmission(15)
+                .canContainLiquid(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_exposed_copper_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_A554C9)
+                .outlineShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_BCB459)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xA7A7A7FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_exposed_cut_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:waxed_exposed_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:waxed_exposed_cut_copper_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
+                .canContainLiquid(true)
+                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_exposed_double_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x876B62FF);
+        v.block("minecraft:waxed_exposed_lightning_rod", "facing_direction=0..5,powered_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
+                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
+                        5, BOX_0_6_6_16_10_10)
+                .outlineShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
+                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
+                        5, BOX_0_6_6_16_10_10)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_lightning_rod", "facing_direction=0..5,powered_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
+                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
+                        5, BOX_0_6_6_16_10_10)
+                .outlineShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
+                        2, BOX_6_6_0_10_10_16, 3, BOX_6_6_0_10_10_16, 4, BOX_0_6_6_16_10_10,
+                        5, BOX_0_6_6_16_10_10)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xD87F33FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_oxidized_chiseled_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
+        v.block("minecraft:waxed_oxidized_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
+    }
+
+    static void part43(Changes v) {
+        v.block("minecraft:waxed_oxidized_copper_bars", "")
+                .destroyTime(5.0f)
+                .collisionShape(BOX_7_0_7_9_16_9)
+                .outlineShape(BOX_7_0_7_9_16_9)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_oxidized_copper_bulb", "lit=false|true,powered_bit=false|true")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightEmission("lit", false, 0, true, 4)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
+        v.block("minecraft:waxed_oxidized_copper_chain", "pillar_axis='x'|'y'|'z'")
+                .destroyTime(5.0f)
+                .collisionShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .outlineShape("pillar_axis", "x", SHAPE_COPPER_CHAIN_COLLISION_SHAPE,
+                        "y", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_2,
+                        "z", SHAPE_COPPER_CHAIN_COLLISION_SHAPE_3)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_oxidized_copper_chest", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .outlineShape(SHAPE_CHEST_COLLISION_SHAPE)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF)
+                .translucency(0.5f);
+        v.block("minecraft:waxed_oxidized_copper_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C89710)
+                .outlineShape(TABLE_DOOR_HINGE_BIT_CARDINAL_DIRECTION_OPEN_BIT_C4BD10)
+                .canContainLiquid(true)
+                .mapColor(0x167E86FF)
+                .translucency(0.8f)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:waxed_oxidized_copper_golem_statue", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
+                .destroyTime(3.0f)
+                .collisionShape(BOX_3_0_3_13_14_13)
+                .outlineShape(BOX_3_0_3_13_14_13)
+                .canContainLiquid(true)
+                .mapColor(0x167E86FF)
+                .movementType(Movable.MovementType.of("popped"));
+        v.block("minecraft:waxed_oxidized_copper_grate", "")
+                .destroyTime(3.0f)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
+        v.block("minecraft:waxed_oxidized_copper_lantern", "hanging=false|true")
+                .destroyTime(3.5f)
+                .explosionResistance(3.5f)
+                .collisionShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .outlineShape("hanging", false, BOX_5_0_5_11_8_11, true, BOX_5_2_5_11_10_11)
+                .lightEmission(15)
+                .canContainLiquid(true)
+                .mapColor(0x167E86FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_oxidized_copper_trapdoor", "direction=0..3,open_bit=false|true,upside_down_bit=false|true")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_A554C9)
+                .outlineShape(TABLE_DIRECTION_OPEN_BIT_UPSIDE_DOWN_BIT_BCB459)
+                .canContainLiquid(true)
+                .requiresCorrectTool(true)
+                .mapColor(0xA7A7A7FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_oxidized_cut_copper", "")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
+        v.block("minecraft:waxed_oxidized_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .collisionShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .outlineShape("minecraft:vertical_half", "bottom", BOX_0_0_0_16_8_16,
+                        "top", BOX_0_8_0_16_16_16)
+                .canContainLiquid(true)
+                .liquidFlowDirections("minecraft:vertical_half", "bottom", 62, "top", 61)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
+        v.block("minecraft:waxed_oxidized_cut_copper_stairs", "upside_down_bit=false|true,weirdo_direction=0..3")
+                .destroyTime(3.0f)
+                .collisionShape(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_87FC4F)
+                .canContainLiquid(true)
+                .liquidFlowDirections(TABLE_UPSIDE_DOWN_BIT_WEIRDO_DIRECTION_C4AAFC)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF)
+                .translucency(0.8f);
+        v.block("minecraft:waxed_oxidized_double_cut_copper_slab", "minecraft:vertical_half='bottom'|'top'")
+                .destroyTime(3.0f)
+                .solid(true)
+                .lightDampening(15)
+                .requiresCorrectTool(true)
+                .mapColor(0x167E86FF);
         v.block("minecraft:waxed_oxidized_lightning_rod", "facing_direction=0..5,powered_bit=false|true")
                 .destroyTime(3.0f)
                 .collisionShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
@@ -79,14 +880,14 @@ final class BehaviourBasePart6 {
                 .canContainLiquid(true)
                 .mapColor(0x3A8E8CFF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:waxed_weathered_copper_golem_statue", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
                 .destroyTime(3.0f)
                 .collisionShape(BOX_3_0_3_13_14_13)
                 .outlineShape(BOX_3_0_3_13_14_13)
                 .canContainLiquid(true)
                 .mapColor(0x3A8E8CFF)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:waxed_weathered_copper_grate", "")
                 .destroyTime(3.0f)
                 .canContainLiquid(true)
@@ -151,6 +952,9 @@ final class BehaviourBasePart6 {
                 .requiresCorrectTool(true)
                 .mapColor(0xD87F33FF)
                 .translucency(0.8f);
+    }
+
+    static void part44(Changes v) {
         v.block("minecraft:weathered_chiseled_copper", "")
                 .destroyTime(3.0f)
                 .solid(true)
@@ -203,14 +1007,14 @@ final class BehaviourBasePart6 {
                 .canContainLiquid(true)
                 .mapColor(0x3A8E8CFF)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:weathered_copper_golem_statue", "minecraft:cardinal_direction='east'|'north'|'south'|'west'")
                 .destroyTime(3.0f)
                 .collisionShape(BOX_3_0_3_13_14_13)
                 .outlineShape(BOX_3_0_3_13_14_13)
                 .canContainLiquid(true)
                 .mapColor(0x3A8E8CFF)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:weathered_copper_grate", "")
                 .destroyTime(3.0f)
                 .canContainLiquid(true)
@@ -263,9 +1067,6 @@ final class BehaviourBasePart6 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0x3A8E8CFF);
-    }
-
-    static void part41(Changes v) {
         v.block("minecraft:weathered_lightning_rod", "facing_direction=0..5,powered_bit=false|true")
                 .destroyTime(3.0f)
                 .collisionShape("facing_direction", 0, BOX_6_0_6_10_16_10, 1, BOX_6_0_6_10_16_10,
@@ -288,7 +1089,7 @@ final class BehaviourBasePart6 {
                 .requiresCorrectTool(true)
                 .mapColor(0xC7C7C7FF)
                 .translucency(0.8f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:weeping_vines", "weeping_vines_age=0..25")
@@ -303,17 +1104,40 @@ final class BehaviourBasePart6 {
                 .mapColor(0x700200FF)
                 .translucency(1.0f)
                 .climbable(true)
-                .movementType("weeping_vines_age", 0, null, 1, "Popped", 2, "Popped", 3, "Popped",
-                        4, "Popped", 5, "Popped", 6, "Popped", 7, "Popped", 8, "Popped",
-                        9, "Popped", 10, "Popped", 11, "Popped", 12, "Popped", 13, "Popped",
-                        14, "Popped", 15, "Popped", 16, "Popped", 17, "Popped", 18, "Popped",
-                        19, "Popped", 20, "Popped", 21, "Popped", 22, "Popped", 23, "Popped",
-                        24, "Popped", 25, "Popped")
-                .movableSticky("weeping_vines_age", 0, null, 1, "None", 2, "None", 3, "None",
-                        4, "None", 5, "None", 6, "None", 7, "None", 8, "None", 9, "None",
-                        10, "None", 11, "None", 12, "None", 13, "None", 14, "None", 15, "None",
-                        16, "None", 17, "None", 18, "None", 19, "None", 20, "None", 21, "None",
-                        22, "None", 23, "None", 24, "None", 25, "None")
+                .movementType("weeping_vines_age", 0, null, 1, Movable.MovementType.of("popped"),
+                        2, Movable.MovementType.of("popped"), 3, Movable.MovementType.of("popped"),
+                        4, Movable.MovementType.of("popped"), 5, Movable.MovementType.of("popped"),
+                        6, Movable.MovementType.of("popped"), 7, Movable.MovementType.of("popped"),
+                        8, Movable.MovementType.of("popped"), 9, Movable.MovementType.of("popped"),
+                        10, Movable.MovementType.of("popped"),
+                        11, Movable.MovementType.of("popped"),
+                        12, Movable.MovementType.of("popped"),
+                        13, Movable.MovementType.of("popped"),
+                        14, Movable.MovementType.of("popped"),
+                        15, Movable.MovementType.of("popped"),
+                        16, Movable.MovementType.of("popped"),
+                        17, Movable.MovementType.of("popped"),
+                        18, Movable.MovementType.of("popped"),
+                        19, Movable.MovementType.of("popped"),
+                        20, Movable.MovementType.of("popped"),
+                        21, Movable.MovementType.of("popped"),
+                        22, Movable.MovementType.of("popped"),
+                        23, Movable.MovementType.of("popped"),
+                        24, Movable.MovementType.of("popped"),
+                        25, Movable.MovementType.of("popped"))
+                .movableSticky("weeping_vines_age", 0, null, 1, Movable.Sticky.of("none"),
+                        2, Movable.Sticky.of("none"), 3, Movable.Sticky.of("none"),
+                        4, Movable.Sticky.of("none"), 5, Movable.Sticky.of("none"),
+                        6, Movable.Sticky.of("none"), 7, Movable.Sticky.of("none"),
+                        8, Movable.Sticky.of("none"), 9, Movable.Sticky.of("none"),
+                        10, Movable.Sticky.of("none"), 11, Movable.Sticky.of("none"),
+                        12, Movable.Sticky.of("none"), 13, Movable.Sticky.of("none"),
+                        14, Movable.Sticky.of("none"), 15, Movable.Sticky.of("none"),
+                        16, Movable.Sticky.of("none"), 17, Movable.Sticky.of("none"),
+                        18, Movable.Sticky.of("none"), 19, Movable.Sticky.of("none"),
+                        20, Movable.Sticky.of("none"), 21, Movable.Sticky.of("none"),
+                        22, Movable.Sticky.of("none"), 23, Movable.Sticky.of("none"),
+                        24, Movable.Sticky.of("none"), 25, Movable.Sticky.of("none"))
                 .accumulatesSnow("weeping_vines_age", 0, null, 1, false, 2, false, 3, false,
                         4, false, 5, false, 6, false, 7, false, 8, false, 9, false, 10, false,
                         11, false, 12, false, 13, false, 14, false, 15, false, 16, false, 17, false,
@@ -346,9 +1170,12 @@ final class BehaviourBasePart6 {
                 .liquidSpreadCausesSpawn(true)
                 .mapColor(0xE5E533FF)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
+    }
+
+    static void part45(Changes v) {
         v.block("minecraft:white_candle", "candles=0..3,lit=false|true")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -370,7 +1197,7 @@ final class BehaviourBasePart6 {
                 .lightEmission("lit", false, 0, true, 3)
                 .canContainLiquid(true)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:white_carpet", "")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -406,14 +1233,14 @@ final class BehaviourBasePart6 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0xFFFFFFFF)
-                .movementType("Push");
+                .movementType(Movable.MovementType.of("push"));
         v.block("minecraft:white_shulker_box", "")
                 .destroyTime(2.0f)
                 .explosionResistance(2.0f)
                 .canContainLiquid(true)
                 .mapColor(0xFFFFFFFF)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:white_stained_glass", "")
                 .destroyTime(0.3f)
                 .explosionResistance(0.3f)
@@ -443,7 +1270,7 @@ final class BehaviourBasePart6 {
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .snowLoggable(true)
                 .obstructsRain(false);
@@ -467,7 +1294,7 @@ final class BehaviourBasePart6 {
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:wither_rose", "")
@@ -480,7 +1307,7 @@ final class BehaviourBasePart6 {
                 .flameOdds(60)
                 .burnOdds(100)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .snowLoggable(true)
                 .obstructsRain(false);
@@ -497,7 +1324,7 @@ final class BehaviourBasePart6 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.block("minecraft:wooden_button", "button_pressed_bit=false|true,facing_direction=0..5")
@@ -506,7 +1333,7 @@ final class BehaviourBasePart6 {
                 .collisionShape(BlockShape.EMPTY)
                 .outlineShape(TABLE_BUTTON_PRESSED_BIT_FACING_DIRECTION_8483EF)
                 .canContainLiquid(true)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:wooden_door", "door_hinge_bit=false|true,minecraft:cardinal_direction='east'|'north'|'south'|'west',open_bit=false|true,upper_block_bit=false|true")
                 .destroyTime(3.0f)
                 .explosionResistance(3.0f)
@@ -515,10 +1342,7 @@ final class BehaviourBasePart6 {
                 .canContainLiquid(true)
                 .mapColor(0x8F7748FF)
                 .translucency(0.8f)
-                .movementType("Popped");
-    }
-
-    static void part42(Changes v) {
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:wooden_pressure_plate", "redstone_signal=0..15")
                 .destroyTime(0.5f)
                 .explosionResistance(0.5f)
@@ -542,7 +1366,7 @@ final class BehaviourBasePart6 {
                 .canContainLiquid(true)
                 .mapColor(0x8F7748FF)
                 .translucency(0.2f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:yellow_candle", "candles=0..3,lit=false|true")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -564,7 +1388,7 @@ final class BehaviourBasePart6 {
                 .lightEmission("lit", false, 0, true, 3)
                 .canContainLiquid(true)
                 .translucency(0.8f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:yellow_carpet", "")
                 .destroyTime(0.1f)
                 .explosionResistance(0.1f)
@@ -600,14 +1424,14 @@ final class BehaviourBasePart6 {
                 .lightDampening(15)
                 .requiresCorrectTool(true)
                 .mapColor(0xE5E533FF)
-                .movementType("Push");
+                .movementType(Movable.MovementType.of("push"));
         v.block("minecraft:yellow_shulker_box", "")
                 .destroyTime(2.0f)
                 .explosionResistance(2.0f)
                 .canContainLiquid(true)
                 .mapColor(0xE5E533FF)
                 .translucency(0.5f)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         v.block("minecraft:yellow_stained_glass", "")
                 .destroyTime(0.3f)
                 .explosionResistance(0.3f)
@@ -636,6 +1460,9 @@ final class BehaviourBasePart6 {
                 .flameOdds(30)
                 .burnOdds(60)
                 .translucency(0.8f);
+    }
+
+    static void part46(Changes v) {
         v.block("minecraft:zombie_head", "facing_direction=0..5")
                 .destroyTime(1.0f)
                 .explosionResistance(1.0f)
@@ -649,7 +1476,7 @@ final class BehaviourBasePart6 {
                 .liquidBlocking(false)
                 .liquidSpreadCausesSpawn(true)
                 .translucency(1.0f)
-                .movementType("Popped")
+                .movementType(Movable.MovementType.of("popped"))
                 .accumulatesSnow(false)
                 .obstructsRain(false);
         v.everyItem().maxStackSize(64).maxDurability(0).weight(1);
@@ -703,9 +1530,6 @@ final class BehaviourBasePart6 {
         v.item("minecraft:azalea_leaves_flowered").compostChance(50);
         v.item("minecraft:azure_bluet").compostChance(65);
         v.item("minecraft:baked_potato").compostChance(85);
-    }
-
-    static void part43(Changes v) {
         v.item("minecraft:bamboo");
         v.item("minecraft:bamboo_block");
         v.item("minecraft:bamboo_button");
@@ -718,6 +1542,9 @@ final class BehaviourBasePart6 {
         v.item("minecraft:bamboo_mosaic_slab");
         v.item("minecraft:bamboo_mosaic_stairs");
         v.item("minecraft:bamboo_planks");
+    }
+
+    static void part47(Changes v) {
         v.item("minecraft:bamboo_pressure_plate");
         v.item("minecraft:bamboo_raft").maxStackSize(1).weight(64);
         v.item("minecraft:bamboo_shelf");
@@ -766,9 +1593,6 @@ final class BehaviourBasePart6 {
         v.item("minecraft:black_concrete");
         v.item("minecraft:black_concrete_powder");
         v.item("minecraft:black_dye");
-    }
-
-    static void part44(Changes v) {
         v.item("minecraft:black_glazed_terracotta");
         v.item("minecraft:black_harness").maxStackSize(1).weight(64);
         v.item("minecraft:black_shulker_box").maxStackSize(1).weight(64);
@@ -781,247 +1605,5 @@ final class BehaviourBasePart6 {
         v.item("minecraft:blackstone_stairs");
         v.item("minecraft:blackstone_wall");
         v.item("minecraft:blade_pottery_sherd");
-        v.item("minecraft:blast_furnace");
-        v.item("minecraft:blaze_powder");
-        v.item("minecraft:blaze_rod");
-        v.item("minecraft:blaze_spawn_egg");
-        v.item("minecraft:blue_bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:blue_candle");
-        v.item("minecraft:blue_carpet");
-        v.item("minecraft:blue_concrete");
-        v.item("minecraft:blue_concrete_powder");
-        v.item("minecraft:blue_dye");
-        v.item("minecraft:blue_egg").maxStackSize(16).weight(4);
-        v.item("minecraft:blue_glazed_terracotta");
-        v.item("minecraft:blue_harness").maxStackSize(1).weight(64);
-        v.item("minecraft:blue_ice");
-        v.item("minecraft:blue_orchid").compostChance(65);
-        v.item("minecraft:blue_shulker_box").maxStackSize(1).weight(64);
-        v.item("minecraft:blue_stained_glass");
-        v.item("minecraft:blue_stained_glass_pane");
-        v.item("minecraft:blue_terracotta");
-        v.item("minecraft:blue_wool");
-        v.item("minecraft:bogged_spawn_egg");
-        v.item("minecraft:bolt_armor_trim_smithing_template");
-        v.item("minecraft:bone");
-        v.item("minecraft:bone_block");
-        v.item("minecraft:bone_meal");
-        v.item("minecraft:book");
-        v.item("minecraft:bookshelf");
-        v.item("minecraft:border_block");
-        v.item("minecraft:bordure_indented_banner_pattern").maxStackSize(1).weight(64);
-        v.item("minecraft:bow").maxStackSize(1).maxDurability(384).weight(64);
-        v.item("minecraft:bowl");
-        v.item("minecraft:brain_coral");
-        v.item("minecraft:brain_coral_block");
-        v.item("minecraft:brain_coral_fan");
-        v.item("minecraft:bread").compostChance(85);
-        v.item("minecraft:breeze_rod");
-        v.item("minecraft:breeze_spawn_egg");
-        v.item("minecraft:brewer_pottery_sherd");
-        v.item("minecraft:brewing_stand");
-        v.item("minecraft:brick");
-        v.item("minecraft:brick_block");
-        v.item("minecraft:brick_slab");
-        v.item("minecraft:brick_stairs");
-        v.item("minecraft:brick_wall");
-        v.item("minecraft:brown_bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:brown_candle");
-        v.item("minecraft:brown_carpet");
-        v.item("minecraft:brown_concrete");
-    }
-
-    static void part45(Changes v) {
-        v.item("minecraft:brown_concrete_powder");
-        v.item("minecraft:brown_dye");
-        v.item("minecraft:brown_egg").maxStackSize(16).weight(4);
-        v.item("minecraft:brown_glazed_terracotta");
-        v.item("minecraft:brown_harness").maxStackSize(1).weight(64);
-        v.item("minecraft:brown_mushroom").compostChance(65);
-        v.item("minecraft:brown_mushroom_block").compostChance(85);
-        v.item("minecraft:brown_shulker_box").maxStackSize(1).weight(64);
-        v.item("minecraft:brown_stained_glass");
-        v.item("minecraft:brown_stained_glass_pane");
-        v.item("minecraft:brown_terracotta");
-        v.item("minecraft:brown_wool");
-        v.item("minecraft:brush").maxStackSize(1).maxDurability(64).weight(64);
-        v.item("minecraft:bubble_coral");
-        v.item("minecraft:bubble_coral_block");
-        v.item("minecraft:bubble_coral_fan");
-        v.item("minecraft:bucket").maxStackSize(16).weight(4);
-        v.item("minecraft:budding_amethyst");
-        v.item("minecraft:bundle").maxStackSize(1).weight(4);
-        v.item("minecraft:burn_pottery_sherd");
-        v.item("minecraft:bush").compostChance(30);
-        v.item("minecraft:cactus").compostChance(50);
-        v.item("minecraft:cactus_flower").compostChance(30);
-        v.item("minecraft:cake").compostChance(100);
-        v.item("minecraft:calcite");
-        v.item("minecraft:calibrated_sculk_sensor");
-        v.item("minecraft:camel_husk_spawn_egg");
-        v.item("minecraft:camel_spawn_egg");
-        v.item("minecraft:campfire");
-        v.item("minecraft:candle");
-        v.item("minecraft:carrot").compostChance(65);
-        v.item("minecraft:carrot_on_a_stick").maxStackSize(1).maxDurability(26).weight(64);
-        v.item("minecraft:cartography_table");
-        v.item("minecraft:carved_pumpkin").compostChance(65);
-        v.item("minecraft:cat_spawn_egg");
-        v.item("minecraft:cauldron");
-        v.item("minecraft:cave_spider_spawn_egg");
-        v.item("minecraft:chain_command_block");
-        v.item("minecraft:chainmail_boots").maxStackSize(1).maxDurability(195).weight(64);
-        v.item("minecraft:chainmail_chestplate").maxStackSize(1).maxDurability(240).weight(64);
-        v.item("minecraft:chainmail_helmet").maxStackSize(1).maxDurability(165).weight(64);
-        v.item("minecraft:chainmail_leggings").maxStackSize(1).maxDurability(225).weight(64);
-        v.item("minecraft:charcoal");
-        v.item("minecraft:cherry_boat").maxStackSize(1).weight(64);
-        v.item("minecraft:cherry_button");
-        v.item("minecraft:cherry_chest_boat").maxStackSize(1).weight(64);
-        v.item("minecraft:cherry_door");
-        v.item("minecraft:cherry_fence");
-        v.item("minecraft:cherry_fence_gate");
-        v.item("minecraft:cherry_hanging_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:cherry_leaves").compostChance(30);
-        v.item("minecraft:cherry_log");
-        v.item("minecraft:cherry_planks");
-        v.item("minecraft:cherry_pressure_plate");
-        v.item("minecraft:cherry_sapling").compostChance(30);
-        v.item("minecraft:cherry_shelf");
-        v.item("minecraft:cherry_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:cherry_slab");
-        v.item("minecraft:cherry_stairs");
-        v.item("minecraft:cherry_trapdoor");
-    }
-
-    static void part46(Changes v) {
-        v.item("minecraft:cherry_wood");
-        v.item("minecraft:chest");
-        v.item("minecraft:chest_minecart").maxStackSize(1).weight(64);
-        v.item("minecraft:chicken");
-        v.item("minecraft:chicken_spawn_egg");
-        v.item("minecraft:chipped_anvil");
-        v.item("minecraft:chiseled_bookshelf");
-        v.item("minecraft:chiseled_cinnabar");
-        v.item("minecraft:chiseled_copper");
-        v.item("minecraft:chiseled_deepslate");
-        v.item("minecraft:chiseled_nether_bricks");
-        v.item("minecraft:chiseled_polished_blackstone");
-        v.item("minecraft:chiseled_quartz_block");
-        v.item("minecraft:chiseled_red_sandstone");
-        v.item("minecraft:chiseled_resin_bricks");
-        v.item("minecraft:chiseled_sandstone");
-        v.item("minecraft:chiseled_stone_bricks");
-        v.item("minecraft:chiseled_sulfur");
-        v.item("minecraft:chiseled_tuff");
-        v.item("minecraft:chiseled_tuff_bricks");
-        v.item("minecraft:chorus_flower");
-        v.item("minecraft:chorus_fruit").cooldownCategory("minecraft:chorusfruit").cooldownTicks(20);
-        v.item("minecraft:chorus_plant");
-        v.item("minecraft:cinnabar");
-        v.item("minecraft:cinnabar_brick_slab");
-        v.item("minecraft:cinnabar_brick_stairs");
-        v.item("minecraft:cinnabar_brick_wall");
-        v.item("minecraft:cinnabar_bricks");
-        v.item("minecraft:cinnabar_slab");
-        v.item("minecraft:cinnabar_stairs");
-        v.item("minecraft:cinnabar_wall");
-        v.item("minecraft:clay");
-        v.item("minecraft:clay_ball");
-        v.item("minecraft:clock");
-        v.item("minecraft:closed_eyeblossom").compostChance(65);
-        v.item("minecraft:coal");
-        v.item("minecraft:coal_block");
-        v.item("minecraft:coal_ore");
-        v.item("minecraft:coarse_dirt");
-        v.item("minecraft:coast_armor_trim_smithing_template");
-        v.item("minecraft:cobbled_deepslate");
-        v.item("minecraft:cobbled_deepslate_slab");
-        v.item("minecraft:cobbled_deepslate_stairs");
-        v.item("minecraft:cobbled_deepslate_wall");
-        v.item("minecraft:cobblestone");
-        v.item("minecraft:cobblestone_slab");
-        v.item("minecraft:cobblestone_wall");
-        v.item("minecraft:cocoa_beans").compostChance(65);
-        v.item("minecraft:cod");
-        v.item("minecraft:cod_bucket").maxStackSize(1).weight(64);
-        v.item("minecraft:cod_spawn_egg");
-        v.item("minecraft:command_block");
-        v.item("minecraft:command_block_minecart").maxStackSize(1).weight(64);
-        v.item("minecraft:comparator");
-        v.item("minecraft:compass");
-        v.item("minecraft:composter");
-        v.item("minecraft:conduit");
-        v.item("minecraft:cooked_beef");
-        v.item("minecraft:cooked_chicken");
-        v.item("minecraft:cooked_cod");
-    }
-
-    static void part47(Changes v) {
-        v.item("minecraft:cooked_mutton");
-        v.item("minecraft:cooked_porkchop");
-        v.item("minecraft:cooked_rabbit");
-        v.item("minecraft:cooked_salmon");
-        v.item("minecraft:cookie").compostChance(85);
-        v.item("minecraft:copper_axe").maxStackSize(1).maxDurability(190).weight(64);
-        v.item("minecraft:copper_bars");
-        v.item("minecraft:copper_block");
-        v.item("minecraft:copper_boots").maxStackSize(1).maxDurability(143).weight(64);
-        v.item("minecraft:copper_bulb");
-        v.item("minecraft:copper_chain");
-        v.item("minecraft:copper_chest");
-        v.item("minecraft:copper_chestplate").maxStackSize(1).maxDurability(176).weight(64);
-        v.item("minecraft:copper_door");
-        v.item("minecraft:copper_golem_spawn_egg");
-        v.item("minecraft:copper_golem_statue");
-        v.item("minecraft:copper_grate");
-        v.item("minecraft:copper_helmet").maxStackSize(1).maxDurability(121).weight(64);
-        v.item("minecraft:copper_hoe").maxStackSize(1).maxDurability(190).weight(64);
-        v.item("minecraft:copper_horse_armor").maxStackSize(1).weight(64);
-        v.item("minecraft:copper_ingot");
-        v.item("minecraft:copper_lantern");
-        v.item("minecraft:copper_leggings").maxStackSize(1).maxDurability(165).weight(64);
-        v.item("minecraft:copper_nautilus_armor").maxStackSize(1).weight(64);
-        v.item("minecraft:copper_nugget");
-        v.item("minecraft:copper_ore");
-        v.item("minecraft:copper_pickaxe").maxStackSize(1).maxDurability(190).weight(64);
-        v.item("minecraft:copper_shovel").maxStackSize(1).maxDurability(190).weight(64);
-        v.item("minecraft:copper_spear")
-                .maxStackSize(1)
-                .maxDurability(190)
-                .weight(64)
-                .cooldownCategory("minecraft:spear")
-                .cooldownTicks(17);
-        v.item("minecraft:copper_sword").maxStackSize(1).maxDurability(190).weight(64);
-        v.item("minecraft:copper_torch");
-        v.item("minecraft:copper_trapdoor");
-        v.item("minecraft:cornflower").compostChance(65);
-        v.item("minecraft:cow_spawn_egg");
-        v.item("minecraft:cracked_deepslate_bricks");
-        v.item("minecraft:cracked_deepslate_tiles");
-        v.item("minecraft:cracked_nether_bricks");
-        v.item("minecraft:cracked_polished_blackstone_bricks");
-        v.item("minecraft:cracked_stone_bricks");
-        v.item("minecraft:crafter");
-        v.item("minecraft:crafting_table");
-        v.item("minecraft:creaking_heart");
-        v.item("minecraft:creaking_spawn_egg");
-        v.item("minecraft:creeper_banner_pattern").maxStackSize(1).weight(64);
-        v.item("minecraft:creeper_head");
-        v.item("minecraft:creeper_spawn_egg");
-        v.item("minecraft:crimson_button");
-        v.item("minecraft:crimson_door");
-        v.item("minecraft:crimson_fence");
-        v.item("minecraft:crimson_fence_gate");
-        v.item("minecraft:crimson_fungus").compostChance(65);
-        v.item("minecraft:crimson_hanging_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:crimson_hyphae");
-        v.item("minecraft:crimson_nylium");
-        v.item("minecraft:crimson_planks");
-        v.item("minecraft:crimson_pressure_plate");
-        v.item("minecraft:crimson_roots").compostChance(65);
-        v.item("minecraft:crimson_shelf");
-        v.item("minecraft:crimson_sign").maxStackSize(16).weight(4);
-        v.item("minecraft:crimson_slab");
     }
 }

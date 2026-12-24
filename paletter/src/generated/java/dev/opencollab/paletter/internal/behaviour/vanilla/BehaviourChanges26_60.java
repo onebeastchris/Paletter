@@ -7,6 +7,8 @@ import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourTables
 import static dev.opencollab.paletter.internal.behaviour.vanilla.BehaviourTablesPart2.*;
 
 import dev.opencollab.paletter.behaviour.BlockShape;
+import dev.opencollab.paletter.block.component.MapColor;
+import dev.opencollab.paletter.block.component.Movable;
 
 /**
  * What changed in 26.60 against 26.50, each change with the capture that decided it and the captures of the version that confirm it. SOURCE ONLY: no direct BDS capture decided the change, only a third-party dump; first coverage: nothing was known before; a block that is new or has other states says where its values come from. data/behaviour/REPORT.md lists what to check.
@@ -269,8 +271,8 @@ final class BehaviourChanges26_60 {
                 .liquidSpreadCausesSpawn(true)
                 .liquidFlowDirections(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_E9EEC0)
                 .mapColor(0x995ACDFF)
-                .movementType(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_1C9EC1)
-                .movableSticky(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_3A915B)
+                .movementType(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_C2A2A1)
+                .movableSticky(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_500D3B)
                 .accumulatesSnow(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_6D4E91)
                 .snowLoggable(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_C9EC2A)
                 .obstructsRain(TABLE_CONNECTION_DOWN_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_6D4E91)
@@ -483,8 +485,8 @@ final class BehaviourChanges26_60 {
                 .liquidFlowDirections(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_5A6C35)
                 .mapColor(0xFF0000FF)
                 .translucency(1.0f)
-                .movementType(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_2441B6)
-                .movableSticky(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_633590)
+                .movementType(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_F74596)
+                .movableSticky(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_E5B170)
                 .accumulatesSnow(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_C49BD5)
                 .snowLoggable(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_C49BD5)
                 .obstructsRain(TABLE_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_UP_CONNECTION_WEST_C49BD5)
@@ -671,7 +673,7 @@ final class BehaviourChanges26_60 {
                 .lightEmission(4)
                 .canContainLiquid(true)
                 .mapColor(0xA0A0FFFF)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // new in 26.60: values from BDS Script API dump 1.26.63.1, BDS behaviour probe 1.26.63.1 (climbing), CloudburstMC/Data 0021592
         v.block("minecraft:icicle", "attached_bit=false|true,dripstone_thickness='base'|'frustum'|'merge'|'middle'|'tip',hanging=false|true")
                 .destroyTime(0.5f)
@@ -679,7 +681,7 @@ final class BehaviourChanges26_60 {
                 .collisionShape(TABLE_DRIPSTONE_THICKNESS_HANGING_7E5CC4)
                 .outlineShape(TABLE_ATTACHED_BIT_DRIPSTONE_THICKNESS_HANGING_E3889B)
                 .canContainLiquid(true)
-                .movementType("Popped");
+                .movementType(Movable.MovementType.of("popped"));
         // first coverage, dampens_vibrations per state (1 of 16 states): BDS Script API dump 1.26.63.1
         // first coverage, occludes_vibrations per state (1 of 16 states): BDS Script API dump 1.26.63.1
         v.change("minecraft:iron_bars")
@@ -1198,15 +1200,15 @@ final class BehaviourChanges26_60 {
                 .liquidFlowDirections("redstone_signal", 0, 63, 1, null, 2, null, 3, null, 4, null,
                         5, null, 6, null, 7, null, 8, null, 9, null, 10, null, 11, null, 12, null,
                         13, null, 14, null, 15, null)
-                .mapColorTintMethod("RedStoneWire")
+                .mapColorTintMethod(MapColor.TintMethod.of("red_stone_wire"))
                 .translucency(0.8f)
                 .thickness(0.07f)
-                .movementType("redstone_signal", 0, "Popped", 1, null, 2, null, 3, null, 4, null,
-                        5, null, 6, null, 7, null, 8, null, 9, null, 10, null, 11, null, 12, null,
-                        13, null, 14, null, 15, null)
-                .movableSticky("redstone_signal", 0, "None", 1, null, 2, null, 3, null, 4, null,
-                        5, null, 6, null, 7, null, 8, null, 9, null, 10, null, 11, null, 12, null,
-                        13, null, 14, null, 15, null)
+                .movementType("redstone_signal", 0, Movable.MovementType.of("popped"), 1, null,
+                        2, null, 3, null, 4, null, 5, null, 6, null, 7, null, 8, null, 9, null,
+                        10, null, 11, null, 12, null, 13, null, 14, null, 15, null)
+                .movableSticky("redstone_signal", 0, Movable.Sticky.of("none"), 1, null, 2, null,
+                        3, null, 4, null, 5, null, 6, null, 7, null, 8, null, 9, null, 10, null,
+                        11, null, 12, null, 13, null, 14, null, 15, null)
                 .accumulatesSnow("redstone_signal", 0, false, 1, null, 2, null, 3, null, 4, null,
                         5, null, 6, null, 7, null, 8, null, 9, null, 10, null, 11, null, 12, null,
                         13, null, 14, null, 15, null)
@@ -1319,14 +1321,14 @@ final class BehaviourChanges26_60 {
                         "south", false, "top", false, "unknown", null, "west", false)
                 .occludesVibrations("torch_facing_direction", "east", false, "north", false,
                         "south", false, "top", false, "unknown", null, "west", false);
+    }
+
+    static void part7(Changes v) {
         // first coverage, dampens_vibrations per state (1 of 256 states): BDS Script API dump 1.26.63.1
         // first coverage, occludes_vibrations per state (1 of 256 states): BDS Script API dump 1.26.63.1
         v.change("minecraft:trip_wire")
                 .dampensVibrations(TABLE_ATTACHED_BIT_DISARMED_BIT_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_WEST_POWERED_BIT_SUSPENDED_BIT_B8819F)
                 .occludesVibrations(TABLE_ATTACHED_BIT_DISARMED_BIT_CONNECTION_EAST_CONNECTION_NORTH_CONNECTION_SOUTH_CONNECTION_WEST_POWERED_BIT_SUSPENDED_BIT_B8819F);
-    }
-
-    static void part7(Changes v) {
         // first coverage, dampens_vibrations per state (4 of 16 states): BDS Script API dump 1.26.63.1
         // first coverage, occludes_vibrations per state (4 of 16 states): BDS Script API dump 1.26.63.1
         v.change("minecraft:tripwire_hook")
@@ -1506,9 +1508,6 @@ final class BehaviourChanges26_60 {
         // first coverage, dampens_vibrations = true: BDS Script API dump 1.26.63.1
         // first coverage, occludes_vibrations = true: BDS Script API dump 1.26.63.1
         v.change("minecraft:yellow_wool_double_slab").dampensVibrations(true).occludesVibrations(true);
-        // first coverage, dampens_vibrations = true: BDS Script API dump 1.26.63.1
-        // first coverage, occludes_vibrations = true: BDS Script API dump 1.26.63.1
-        v.change("minecraft:yellow_wool_slab").dampensVibrations(true).occludesVibrations(true);
     }
 
     static void load(Changes v) {
