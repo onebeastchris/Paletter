@@ -7,7 +7,10 @@ import dev.opencollab.paletter.data.PaletteDataSource;
 import dev.opencollab.paletter.vanilla.BedrockItems;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -60,6 +63,21 @@ class VanillaRecipesTest {
         assertEquals(new Ingredient.Empty(), barrel.ingredients().get(4));
         assertEquals(BedrockItems.BARREL.base(), barrel.results().getFirst().item());
         assertEquals("minecraft:barrel", barrel.results().getFirst().blockState().getString("name"));
+    }
+
+    @Test
+    void equalValuesOfAVersionAreOneObject() {
+        Map<Object, Object> first = new HashMap<>();
+        for (Recipe recipe : VanillaRecipes.of(VERSIONS.getLast()).recipes()) {
+            if (recipe instanceof Recipe.Shaped shaped) {
+                List<Object> values = new ArrayList<>(shaped.ingredients());
+                values.add(shaped.unlock());
+                shaped.results().forEach(result -> values.addAll(List.of(result, result.item())));
+                for (Object value : values) {
+                    assertSame(first.computeIfAbsent(value, v -> v), value, value::toString);
+                }
+            }
+        }
     }
 
     @Test

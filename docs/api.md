@@ -250,7 +250,8 @@ data.applyTo(craftingDataPacket);
 
 `build()` never throws. A recipe with an item the palette lacks, a tag without items or a missing result block state is
 dropped, as BDS drops it: `data.dropped()` lists them and `data.netId(recipe)` is -1. Equal recipes added twice are
-encoded once. `Ingredients.tagOf(palette, items, unobtainable)` finds the item tag whose members are exactly a set of
+encoded once. `data.recipe(netId)` resolves the recipe network id of a client's crafting request (null for no recipe), so
+keep the `CraftingData`: it holds its recipes. `Ingredients.tagOf(palette, items, unobtainable)` finds the item tag whose members are exactly a set of
 items, to send an ingredient as one tag.
 
 ## Errors and reports

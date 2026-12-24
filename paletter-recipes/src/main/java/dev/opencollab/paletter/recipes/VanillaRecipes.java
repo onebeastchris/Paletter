@@ -26,9 +26,9 @@ import java.util.concurrent.ConcurrentHashMap;
 public final class VanillaRecipes {
     /**
      * Read recipes by version name, held softly: a consumer typically builds its {@code CraftingData} from them once per
-     * palette and keeps that, so the recipes (about 3.8 MB per version, see {@code RecipesMemoryTest}) are not pinned for the life of the JVM. While
-     * someone holds them, or memory is plentiful, {@link #of} returns the same instance; after a collection under memory
-     * pressure it reads the version again.
+     * palette and keeps that, which keeps the recipes it was given, so this cache does not pin the recipes (about 3.8 MB per
+     * version, see {@code RecipesMemoryTest}) for the life of the JVM. While someone holds them, or memory is plentiful,
+     * {@link #of} returns the same instance; after a collection under memory pressure it reads the version again.
      */
     private static final Map<String, SoftReference<VanillaRecipes>> CACHE = new ConcurrentHashMap<>();
 

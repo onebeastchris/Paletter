@@ -1,6 +1,7 @@
 package dev.opencollab.paletter.recipes;
 
 import org.checkerframework.checker.nullness.qual.NonNull;
+import org.checkerframework.checker.nullness.qual.Nullable;
 import org.cloudburstmc.protocol.bedrock.data.inventory.crafting.CraftingDataType;
 import org.cloudburstmc.protocol.bedrock.data.inventory.crafting.recipe.MultiRecipeData;
 import org.cloudburstmc.protocol.bedrock.data.inventory.crafting.recipe.RecipeData;
@@ -27,7 +28,9 @@ import java.util.Set;
  *         dropped, as BDS drops it: see {@link #dropped()}. A potion or container mix with a missing item is left out
  *         the same way: see {@link #droppedPotionMixes()} and {@link #droppedContainerMixes()}.</li>
  *     <li>The net ids are 1, 2, ... in the order the recipes were added; a dropped recipe has none. A recipe that equals an
- *         earlier one (records compare by value) is not encoded again: it has that one's net id, or is dropped with it.</li>
+ *         earlier one (records compare by value) is not encoded again: it has that one's net id, or is dropped with it.
+ *         {@link #netId} gives the net id of a recipe, {@link #recipe(int)} the recipe of a net id (the one a client's
+ *         crafting request names).</li>
  *     <li>The UUIDs are derived from the recipe's id and station, so the same recipes give the same UUIDs on every run. Two
  *         different recipes with the same id and station get the same UUID, which the client may not accept: ids are unique in
  *         {@link VanillaRecipes}, but for your own recipes it is up to you. The {@link Recipe.Multi multi recipes} keep their
@@ -38,6 +41,9 @@ import java.util.Set;
  * {@link #applyTo} also fills the single {@code craftingData} list those protocols read, in the order the recipes were added
  * (BDS interleaves the kinds in that list, so the order differs from BDS; the recipes themselves are checked against a BDS
  * capture of 26.30 apart from that order).
+ * <p>
+ * A {@code CraftingData} keeps the recipes it was given: that is what lets a server resolve a crafting request with
+ * {@link #recipe(int)}. Otherwise {@link VanillaRecipes} holds the recipes it reads only softly.
  *
  * <pre>{@code
  * CraftingData data = CraftingData.builder(palette).recipes(vanilla.recipes()).potionMixes(vanilla.potionMixes()).build();
@@ -53,14 +59,17 @@ public final class CraftingData {
     private final CraftingDataPacket encoded;
     /** Net id by recipe, -1 for the others. */
     private final Object2IntMap<Recipe> netIds;
+    /** The recipe of each net id, at {@code netId - 1}: net ids are dense. */
+    private final Recipe[] byNetId;
     private final List<Recipe> dropped;
     private final List<PotionMix> droppedPotionMixes;
     private final List<ContainerMix> droppedContainerMixes;
 
-    private CraftingData(CraftingDataPacket encoded, Object2IntMap<Recipe> netIds, List<Recipe> dropped, List<PotionMix> droppedPotionMixes,
-                         List<ContainerMix> droppedContainerMixes) {
+    private CraftingData(CraftingDataPacket encoded, Object2IntMap<Recipe> netIds, Recipe[] byNetId, List<Recipe> dropped,
+                         List<PotionMix> droppedPotionMixes, List<ContainerMix> droppedContainerMixes) {
         this.encoded = encoded;
         this.netIds = netIds;
+        this.byNetId = byNetId;
         this.dropped = List.copyOf(dropped);
         this.droppedPotionMixes = List.copyOf(droppedPotionMixes);
         this.droppedContainerMixes = List.copyOf(droppedContainerMixes);
@@ -104,6 +113,18 @@ public final class CraftingData {
      */
     public int netId(@NonNull Recipe recipe) {
         return netIds.getInt(recipe);
+    }
+
+    /**
+     * Finds the recipe of a net id, e.g. the one a client's crafting request names.
+     *
+     * @param netId a net id
+     * @return the recipe with this net id (of equal recipes added, the first), or null if no recipe of this data has it
+     *         (0, a negative id or one past the last)
+     * @since 1.0.0
+     */
+    public @Nullable Recipe recipe(int netId) {
+        return netId >= 1 && netId <= byNetId.length ? byNetId[netId - 1] : null;
     }
 
     /**
@@ -194,6 +215,7 @@ public final class CraftingData {
             CraftingDataPacket packet = new CraftingDataPacket();
             Object2IntMap<Recipe> netIds = new Object2IntOpenHashMap<>(recipes.size());
             netIds.defaultReturnValue(-1);
+            List<Recipe> byNetId = new ArrayList<>();
             Set<Recipe> dropped = new LinkedHashSet<>();
             boolean legacy = palette.version().protocolVersion() < SPLIT_LISTS_FROM;
             int netId = 1;
@@ -214,6 +236,7 @@ public final class CraftingData {
                     continue;
                 }
                 netIds.put(recipe, netId++);
+                byNetId.add(recipe);
                 add(packet, data);
                 if (legacy) {
                     packet.getCraftingData().add(data);
@@ -223,7 +246,7 @@ public final class CraftingData {
             potionMixes.stream().filter(mix -> !add(packet.getPotionMixData(), encoder.potionMix(mix))).forEach(droppedPotionMixes::add);
             List<ContainerMix> droppedContainerMixes = new ArrayList<>();
             containerMixes.stream().filter(mix -> !add(packet.getContainerMixData(), encoder.containerMix(mix))).forEach(droppedContainerMixes::add);
-            return new CraftingData(packet, netIds, List.copyOf(dropped), droppedPotionMixes, droppedContainerMixes);
+            return new CraftingData(packet, netIds, byNetId.toArray(new Recipe[0]), List.copyOf(dropped), droppedPotionMixes, droppedContainerMixes);
         }
 
         /** The list of its own that the protocols from 2168 on read. */

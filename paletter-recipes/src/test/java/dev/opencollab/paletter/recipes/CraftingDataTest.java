@@ -25,6 +25,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /** What the encoder does with missing content, net ids and UUIDs. (Its output against BDS is checked by the tools' CraftingDataConformanceTest.) */
@@ -55,6 +57,22 @@ class CraftingDataTest {
         data.applyTo(packet);
         assertEquals(2, packet.getShapelessData().size());
         assertTrue(packet.isCleanRecipes());
+    }
+
+    @Test
+    void aNetIdFindsItsRecipe() {
+        Recipe good = shapeless("test:good", new Ingredient.AnyVariant(BedrockItems.STICK, 1));
+        Recipe dropped = shapeless("test:tag", new Ingredient.Tag("test:no_such_tag", 1));
+        Recipe later = shapeless("test:later", new Ingredient.Item(BedrockItems.COAL.base(), 1));
+
+        CraftingData data = CraftingData.builder(PALETTE).recipes(List.of(good, dropped, later, good)).build();
+
+        assertSame(good, data.recipe(data.netId(good)));
+        assertSame(later, data.recipe(data.netId(later)));
+        assertEquals(2, data.netId(later));
+        assertNull(data.recipe(data.netId(dropped)), "a dropped recipe has no net id");
+        assertNull(data.recipe(0));
+        assertNull(data.recipe(3), "one past the last");
     }
 
     @Test

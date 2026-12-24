@@ -13,8 +13,10 @@ import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import java.util.UUID;
 import java.util.zip.GZIPInputStream;
 
@@ -45,6 +47,13 @@ final class RecipeBundle {
     /** The aux value of an ingredient that accepts every variant. */
     static final int ANY_AUX = 32767;
 
+    /**
+     * The ingredients, results, unlocks and variants read so far, each its own key and value: they compare by value and
+     * repeat across recipes (the newest version has about 14k ingredients, 900 of them different), so equal ones share one
+     * object.
+     */
+    private final Map<Object, Object> interned = new HashMap<>();
+
     private RecipeBundle() {
     }
 
@@ -57,13 +66,15 @@ final class RecipeBundle {
         if (root.getInt("format", -1) != FORMAT) {
             throw new IOException("Unsupported recipe bundle format " + root.getInt("format", -1) + ", expected " + FORMAT);
         }
+        RecipeBundle bundle = new RecipeBundle();
         List<Recipe> recipes = new ArrayList<>();
         for (NbtMap recipe : root.getList("recipes", NbtType.COMPOUND)) {
-            recipes.add(recipe(recipe));
+            recipes.add(bundle.recipe(recipe));
         }
         List<PotionMix> potionMixes = new ArrayList<>();
         for (NbtMap mix : root.getList("potion_mixes", NbtType.COMPOUND)) {
-            potionMixes.add(new PotionMix(variant(mix.getCompound("input")), variant(mix.getCompound("reagent")), variant(mix.getCompound("output"))));
+            potionMixes.add(new PotionMix(bundle.variant(mix.getCompound("input")), bundle.variant(mix.getCompound("reagent")),
+                bundle.variant(mix.getCompound("output"))));
         }
         List<ContainerMix> containerMixes = new ArrayList<>();
         for (NbtMap mix : root.getList("container_mixes", NbtType.COMPOUND)) {
@@ -72,7 +83,7 @@ final class RecipeBundle {
         return new VanillaRecipes(version, recipes, potionMixes, containerMixes);
     }
 
-    private static Recipe recipe(NbtMap recipe) throws IOException {
+    private Recipe recipe(NbtMap recipe) throws IOException {
         String type = recipe.getString("type");
         return switch (type) {
             case "shaped" -> Recipe.Shaped.builder().id(recipe.getString("id")).grid(recipe.getInt("width"), recipe.getInt("height"))
@@ -91,11 +102,11 @@ final class RecipeBundle {
         };
     }
 
-    private static Unlock unlock(NbtMap unlock) {
-        return Unlock.read(UnlockingContext.valueOf(unlock.getString("context").toUpperCase(Locale.ROOT)), ingredients(unlock, "ingredients"));
+    private Unlock unlock(NbtMap unlock) {
+        return intern(Unlock.read(UnlockingContext.valueOf(unlock.getString("context").toUpperCase(Locale.ROOT)), ingredients(unlock, "ingredients")));
     }
 
-    private static List<Ingredient> ingredients(NbtMap parent, String key) {
+    private List<Ingredient> ingredients(NbtMap parent, String key) {
         List<Ingredient> ingredients = new ArrayList<>();
         for (NbtMap ingredient : parent.getList(key, NbtType.COMPOUND)) {
             ingredients.add(ingredient(ingredient));
@@ -103,23 +114,23 @@ final class RecipeBundle {
         return ingredients;
     }
 
-    private static Ingredient ingredient(NbtMap ingredient) {
+    private Ingredient ingredient(NbtMap ingredient) {
         int count = ingredient.getInt("count");
         if (ingredient.containsKey("item")) {
             int aux = ingredient.getInt("aux");
-            return aux == ANY_AUX ? new Ingredient.AnyVariant(type(ingredient.getString("item")), count)
-                : new Ingredient.Item(BedrockItemVariant.fromIdentifier(ingredient.getString("item"), aux), count);
+            return intern(aux == ANY_AUX ? new Ingredient.AnyVariant(type(ingredient.getString("item")), count)
+                : new Ingredient.Item(variant(ingredient.getString("item"), aux), count));
         }
         if (ingredient.containsKey("tag")) {
-            return new Ingredient.Tag(ingredient.getString("tag"), count);
+            return intern(new Ingredient.Tag(ingredient.getString("tag"), count));
         }
         if (ingredient.containsKey("alias")) {
-            return new Ingredient.Alias(ingredient.getString("alias"), count);
+            return intern(new Ingredient.Alias(ingredient.getString("alias"), count));
         }
-        return new Ingredient.Empty();
+        return intern(new Ingredient.Empty());
     }
 
-    private static List<Result> results(NbtMap recipe) {
+    private List<Result> results(NbtMap recipe) {
         List<Result> results = new ArrayList<>();
         for (NbtMap result : recipe.getList("results", NbtType.COMPOUND)) {
             results.add(result(result));
@@ -127,14 +138,25 @@ final class RecipeBundle {
         return results;
     }
 
-    private static Result result(NbtMap result) {
-        return Result.builder().item(variant(result)).count(result.getInt("count")).blockState(result.getCompound("block", NbtMap.EMPTY))
-            .tag(result.getCompound("nbt", NbtMap.EMPTY)).build();
+    private Result result(NbtMap result) {
+        return intern(Result.builder().item(variant(result)).count(result.getInt("count")).blockState(result.getCompound("block", NbtMap.EMPTY))
+            .tag(result.getCompound("nbt", NbtMap.EMPTY)).build());
     }
 
     /** The variant of an {@code {id, aux}} compound. */
-    private static BedrockItemVariant variant(NbtMap item) {
-        return BedrockItemVariant.fromIdentifier(item.getString("id"), item.getInt("aux"));
+    private BedrockItemVariant variant(NbtMap item) {
+        return variant(item.getString("id"), item.getInt("aux"));
+    }
+
+    /** An aux value nobody named gives a new variant each time ({@link BedrockItemType#variant(int)}): interned here. */
+    private BedrockItemVariant variant(String identifier, int aux) {
+        return intern(BedrockItemVariant.fromIdentifier(identifier, aux));
+    }
+
+    /** The one object of the values equal to this one; an equal value is always of the same class, so the cast holds. */
+    @SuppressWarnings("unchecked")
+    private <T> T intern(T value) {
+        return (T) interned.computeIfAbsent(value, v -> v);
     }
 
     private static BedrockItemType type(String identifier) {
