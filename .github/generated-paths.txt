@@ -12,6 +12,7 @@ data/behaviour/captures.nbt
 data/behaviour/REPORT.md
 data/model/api-history.json
 data/model/bds-feedback.json
+data/model/components.json
 data/model/constants-history.json
 data/model/coverage.md
 data/model/mappings.json

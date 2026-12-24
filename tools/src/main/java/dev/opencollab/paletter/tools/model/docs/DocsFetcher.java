@@ -5,6 +5,7 @@ import com.google.gson.JsonParser;
 import dev.opencollab.paletter.tools.acquire.Http;
 
 import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -53,7 +54,11 @@ public final class DocsFetcher implements DocsParser.DocsSource {
             fetch(path);
             return true;
         } catch (IOException e) {
-            return false;
+            // Only a missing page is absent: a failed download must not drop part of the model regenerate.yml commits
+            if (e instanceof Http.NetworkException failed && failed.status() == 404) {
+                return false;
+            }
+            throw new UncheckedIOException(e);
         }
     }
 

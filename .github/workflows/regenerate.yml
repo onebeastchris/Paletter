@@ -49,12 +49,14 @@ jobs:
         with:
           cache-read-only: true
       # One Gradle run each: a generator changes sources the next one compiles. The component API first (its own source
-      # set, so it runs while paletter does not compile), again after the inference changed the mappings. Until the
-      # behaviour data is regenerated, -Pregenerating leaves it out of the build: it may be stale against the component API
+      # set, so it runs while paletter does not compile), again after the model (the creator docs at
+      # DocsFetcher.PINNED_COMMIT, downloaded) and the inference changed. Until the behaviour data is regenerated,
+      # -Pregenerating leaves it out of the build: it may be stale against the component API
       - name: Regenerate
         run: |
           set -e
           ./gradlew :tools:generateComponentApi
+          ./gradlew -Pregenerating :tools:run --args="model docs"
           ./gradlew -Pregenerating :tools:run --args="import experiment-marks"
           ./gradlew -Pregenerating :tools:inferMappings
           ./gradlew -Pregenerating :tools:run --args="import behaviour --fetch-sources $RUNNER_TEMP/sources"

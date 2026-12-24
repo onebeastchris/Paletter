@@ -48,13 +48,12 @@ public final class Main {
 
     /** @return the process exit code: 1 if {@code check} found a file out of date */
     public static int report(Path root, Path sources, boolean check) throws IOException {
-        return GeneratedSources.report(changes(root, sources, check), check, ":tools:generateComponentApi");
+        return GeneratedSources.report(changes(root, sources, check, generate(root)), check, ":tools:generateComponentApi");
     }
 
-    /** @return what differs, one entry per file ({@link GeneratedSources#sync}); written unless {@code check} */
-    static List<String> changes(Path root, Path sources, boolean check) throws IOException {
-        Path model = root.resolve("data/model");
-        ComponentGenerator.Inputs inputs = ComponentGenerator.read(model, version(root), context(root));
+    /** @return the component API and the behaviour keys by path, and the API history */
+    static ComponentGenerator.Output generate(Path root) throws IOException {
+        ComponentGenerator.Inputs inputs = ComponentGenerator.read(root.resolve("data/model"), version(root), context(root));
         ComponentGenerator.Output output = ComponentGenerator.generateAll(inputs);
         Map<String, String> files = new java.util.TreeMap<>(output.sources());
         Path probe = newestProbe(root);
@@ -62,11 +61,16 @@ public final class Main {
             : JsonParser.parseString(Files.readString(probe, StandardCharsets.UTF_8)).getAsJsonObject(),
             probe == null ? "" : "data/bds/" + probe.getParent().getParent().getFileName() + "/behaviour-probe/capture.json",
             BehaviourEvidence.read(root)));
+        return new ComponentGenerator.Output(files, output.history());
+    }
+
+    /** @return what differs from {@code generated}, one entry per file ({@link GeneratedSources#sync}); written unless {@code check} */
+    static List<String> changes(Path root, Path sources, boolean check, ComponentGenerator.Output generated) throws IOException {
         // The names to keep (ApiHistory): beside the model for the committed sources, else in the sources directory given
         boolean committed = sources.toAbsolutePath().normalize().equals(root.resolve(SOURCES).toAbsolutePath().normalize());
-        List<String> changes = new ArrayList<>(GeneratedSources.sync(committed ? model : sources, Map.of(ApiHistory.FILE, output.history()), List.of(),
-            "// " + GENERATOR, check));
-        changes.addAll(GeneratedSources.sync(sources, files, OWNED, "// " + GENERATOR, check));
+        List<String> changes = new ArrayList<>(GeneratedSources.sync(committed ? root.resolve("data/model") : sources,
+            Map.of(ApiHistory.FILE, generated.history()), List.of(), "// " + GENERATOR, check));
+        changes.addAll(GeneratedSources.sync(sources, generated.sources(), OWNED, "// " + GENERATOR, check));
         return changes;
     }
 

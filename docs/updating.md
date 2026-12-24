@@ -183,7 +183,7 @@ Every version, commit or credential bumped by hand.
 | Cloudburst protocol snapshot (`protocol`) | `gradle/libs.versions.toml` | A BDS protocol without its own codec (section e). Follow Geyser; then `update` again. |
 | CloudburstMC/Network snapshot (`network`, NetherNet) | `gradle/libs.versions.toml` | With Geyser, or when the capture client cannot reach a new BDS over NetherNet. |
 | libdatachannel snapshot (`libdatachannel`) | `gradle/libs.versions.toml` | With `network`. |
-| MicrosoftDocs/minecraft-creator commit (`DocsFetcher.PINNED_COMMIT`) | `tools/.../model/docs/DocsFetcher.java` | When the docs document new components: `docs --commit <sha>`, set `PINNED_COMMIT` to the same commit, review `data/model`, recapture (section b). |
+| MicrosoftDocs/minecraft-creator commit (`DocsFetcher.PINNED_COMMIT`) | `tools/.../model/docs/DocsFetcher.java` | When the docs document new components: set `PINNED_COMMIT` (`regenerate.yml` runs `docs` on it and commits `components.json`), review `data/model`, recapture (section b). |
 | CloudburstMC/Data commit | `data/behaviour/sources.json` | When they have dumps of a newer version: move the pin, run `import behaviour` on checkouts at them, commit `captures.nbt`, the generated behaviour classes and `REPORT.md`; review the `SOURCE ONLY` changes. |
 | Test data of `CloudburstDataTest` | `tools/src/test/resources/test-data/` and its `SOURCE.md` | With the pin above, and when a version's bundled data is refreshed from another BDS build: `git show <commit>:<file>` from a CloudburstMC/Data clone into the version's folder, update its row. |
 | Format version of the add-ons (`formatVersion`) | `data/model/fixtures.json` | When BDS retires the format: change it, recapture (section b). |

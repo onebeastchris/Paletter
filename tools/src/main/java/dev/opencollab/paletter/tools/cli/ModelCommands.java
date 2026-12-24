@@ -26,10 +26,10 @@ final class ModelCommands {
     }
 
     @Command(name = "docs", description = "Creator docs -> data/model/components.json. --docs is a checkout of MicrosoftDocs/minecraft-creator "
-        + "(commit from git); otherwise the pages of --commit (default: the commit components.json was made from) are downloaded into the cache.")
+        + "(commit from git); otherwise the pages of --commit (default: DocsFetcher.PINNED_COMMIT) are downloaded into the cache.")
     static final class Docs extends Rooted implements Callable<Integer> {
         @Option(names = "--docs", description = "A checkout of MicrosoftDocs/minecraft-creator (default: download the pages of --commit)") Path docs;
-        @Option(names = "--commit", description = "The commit of the docs (default: the checkout's HEAD, or the one components.json was made from)") String commit;
+        @Option(names = "--commit", description = "The commit of the docs (default: the checkout's HEAD, or DocsFetcher.PINNED_COMMIT)") String commit;
 
         @Override
         public Integer call() throws Exception {
@@ -38,11 +38,7 @@ final class ModelCommands {
             if (docs != null) {
                 source = DocsParser.DocsSource.directory(docs, commit != null ? commit : gitHead(docs));
             } else {
-                String sha = commit;
-                if (sha == null && Files.exists(model.resolve("components.json"))) {
-                    sha = Model.read(model.resolve("components.json")).commit();
-                }
-                source = new DocsFetcher(sha != null ? sha : DocsFetcher.PINNED_COMMIT, DocsFetcher.defaultCache());
+                source = new DocsFetcher(commit != null ? commit : DocsFetcher.PINNED_COMMIT, DocsFetcher.defaultCache());
             }
             Model parsed = new DocsParser(source).parse();
             parsed.write(model.resolve("components.json"));

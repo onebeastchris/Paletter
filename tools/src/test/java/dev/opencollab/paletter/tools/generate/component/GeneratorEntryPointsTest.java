@@ -1,5 +1,6 @@
 package dev.opencollab.paletter.tools.generate.component;
 
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -22,9 +23,16 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  */
 class GeneratorEntryPointsTest {
     private static final Path ROOT = Path.of(System.getProperty("paletter.root", ".."));
+    /** Generated once: each generation of the whole API takes seconds. */
+    private static ComponentGenerator.Output generated;
+
+    @BeforeAll
+    static void generate() throws IOException {
+        generated = Main.generate(ROOT);
+    }
 
     private static int changes(Path sources, boolean check) throws IOException {
-        return Main.changes(ROOT, sources, check).size();
+        return Main.changes(ROOT, sources, check, generated).size();
     }
 
     private static List<Path> javaFiles(Path dir) throws IOException {
