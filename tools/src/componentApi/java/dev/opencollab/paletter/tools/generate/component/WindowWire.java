@@ -206,9 +206,13 @@ final class WindowWire {
         return f.transform != null || WireRules.writesHolder(window, f) || writesOnly(f, held);
     }
 
-    /** Whether the write-only code writes a constant rule of the field: what its presence switches on, where no field owns the leaf. */
+    /**
+     * Whether the write-only code writes a constant rule of the field: what its presence switches on, where no field owns the
+     * leaf, or a value form's where the owner may be unset. An owner with a default always writes the leaf: the form's
+     * constant is that default (interact_button's string form's {@code requires_interact} 1), and would overwrite a value set.
+     */
     boolean presenceConstant(Field f, String wire, String prefix) {
-        return (f.form != null || !owned.contains(wire)) && placeable(wire, prefix);
+        return (!owned.contains(wire) || f.form != null && ownerOf.get(wire).nullable()) && placeable(wire, prefix);
     }
 
     /**

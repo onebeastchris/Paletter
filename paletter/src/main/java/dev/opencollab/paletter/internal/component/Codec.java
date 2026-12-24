@@ -272,6 +272,44 @@ public interface Codec<V> {
         }
     }
 
+    /**
+     * This codec of a number for a version whose range is narrower than the one the builders check (the widest any bundled
+     * version takes): a value outside {@code [min, max]} (null: no bound) is sent as the bound it passes, with a report.
+     * Decoding is this codec's. Wrap it in {@link #unset}, not the other way round: the encoder looks for the {@link Unset}.
+     *
+     * @param field the add-on JSON key, for the report
+     */
+    @SuppressWarnings("unchecked")
+    default @NonNull Codec<V> clamped(@NonNull String field, @Nullable Double min, @Nullable Double max) {
+        Codec<V> codec = this;
+        return resolved(ops -> {
+            Codec<V> resolved = codec.resolve(ops);
+            return of(v -> {
+                double x = ((Number) v).doubleValue();
+                V sent = (V) like((Number) v, min != null && x < min ? min : max != null && x > max ? max : x);
+                // compared in the value's own type: 0.1f is above 0.1 as a double, not as a float
+                if (!sent.equals(v)) {
+                    ops.changed(field + " " + v + " is sent as " + sent + ": the range is [" + Check.format(min, "-inf") + ", "
+                        + Check.format(max, "inf") + "]");
+                }
+                return resolved.encode(sent);
+            }, resolved::decode);
+        });
+    }
+
+    /** {@code value} as a number of the type of {@code like}, which the codec it goes to takes. */
+    private static Number like(Number like, double value) {
+        return switch (like) {
+            case Float x -> (float) value;
+            case Double x -> value;
+            case Long x -> (long) value;
+            case Integer x -> (int) value;
+            case Short x -> (short) value;
+            case Byte x -> (byte) value;
+            default -> throw new IllegalArgumentException("a number of " + like.getClass());
+        };
+    }
+
     /** What a codec encodes to remove its leaf ({@code <not sent>} in a table of {@code mappings.json}). */
     Object REMOVE = new Object() {
         @Override

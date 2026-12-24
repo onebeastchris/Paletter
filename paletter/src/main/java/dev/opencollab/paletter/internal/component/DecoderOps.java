@@ -126,6 +126,10 @@ public final class DecoderOps implements Ops {
     }
 
     @Override
+    public void changed(@NonNull String message) {
+    }
+
+    @Override
     public <T> void unknown(@NonNull String field, @Nullable T c, @NonNull Function<T, ?> key, java.util.@NonNull Set<String> known,
                             @NonNull List<String> sent, @NonNull List<String> unset) {
     }

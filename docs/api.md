@@ -81,8 +81,11 @@ CardinalDirection facing = door.get(BedrockStates.CARDINAL_DIRECTION);
 Custom items and blocks use Bedrock's add-on component model as generated Java: one final class per component
 (`minecraft:durability` is `Durability`), made with `builder()` or `of(...)`, read with record-style accessors. Field names
 are the add-on JSON keys in camelCase; wherever the model takes a block or item name, vanilla constants work. Builders
-apply the documented defaults and check the ranges BDS enforces. Content goes into a `PaletteLayer`, given to
-`Paletter.Builder#layer` or `Palette#extend`.
+apply the documented defaults and check the widest range any bundled version accepts; a palette whose version takes less
+sends the bound with a report warning. A value form reads from its accessors what is sent
+(`DestructibleByMining.of(false).secondsToDestroy()` is -1); it combines with other fields where the wire carries both
+(`SelectionBox.builder().enabled(false).origin(...)`), and `build()` throws where it cannot. Content goes into a
+`PaletteLayer`, given to `Paletter.Builder#layer` or `Palette#extend`.
 
 ```java
 CustomBlock lamp = CustomBlock.builder("example:lamp")

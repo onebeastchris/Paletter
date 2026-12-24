@@ -9,8 +9,18 @@ import dev.opencollab.paletter.tools.generate.component.ApiModel.MapOf;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.ObjType;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.Scalar;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.ScalarKind;
+import dev.opencollab.paletter.tools.generate.component.ApiModel.Window;
+import dev.opencollab.paletter.tools.generate.component.ApiModel.WindowLimit;
+import dev.opencollab.paletter.tools.generate.component.ComponentGenerator.GenerationException;
+import dev.opencollab.paletter.tools.model.Schema;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+import java.util.function.Function;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -19,16 +29,28 @@ import java.util.regex.Pattern;
  * check: ranges, steps, orders of two numbers, values a field conflicts with, forms of an object that exclude each other.
  */
 final class Limits {
-    private final Hand hand;
+    private static final Pattern RANGE = Pattern.compile("range (-?[\\d.]+) (-?[\\d.]+)");
+    private static final Pattern MIN = Pattern.compile("min (-?[\\d.]+)");
+    private static final Pattern MAX = Pattern.compile("max (-?[\\d.]+)");
 
-    Limits(Hand hand) {
+    private final Hand hand;
+    private final ApiModel model;
+
+    Limits(Hand hand, ApiModel model) {
         this.hand = hand;
+        this.model = model;
+    }
+
+    /** A field's limits in one bundled version, and who states each: the build whose BDS does, or {@code docs}. */
+    private record Bounds(Double min, String minBy, Double max, String maxBy) {
     }
 
     /**
-     * The limits of a number field, which the record's compact constructor checks: the docs' range with the limits BDS
-     * states (content log) over it; the values of an integer enum; the step of its rule (numbers and vectors). Only numbers have
-     * the others.
+     * The limits of a number field, which the record's constructor checks: per bundled version, the docs' range with the
+     * limits its BDS states over it (its schema; the content log, read from the newest release, for every version), of which
+     * the builder takes the widest. A protocol window whose BDS takes less clamps a value outside when it is encoded, with a
+     * report entry ({@link Field#windowLimits}). Also the values of an integer enum, and the step of its rule (numbers and
+     * vectors). Only numbers have the others.
      *
      * @param docsRange the docs' range of the field, or null
      * @param observed  the field's (or value form's) mapping in the newest window, or null
@@ -44,33 +66,73 @@ final class Limits {
         if (!(f.type instanceof Scalar s && (s.kind() == ScalarKind.INT || s.kind() == ScalarKind.FLOAT))) {
             return;
         }
-        if (docsRange != null && docsRange.has("min")) {
-            f.min = docsRange.get("min").getAsDouble();
-            f.minSource = "docs";
-        }
-        if (docsRange != null && docsRange.has("max")) {
-            f.max = docsRange.get("max").getAsDouble();
-            f.maxSource = "docs";
-        }
-        // A limit BDS states wins over the docs' (a limit it does not state stays the docs': BDS refuses a value past it
-        // some other way, or the conformance suite shows it accepted one)
-        for (String note : hand.notes(c, feedbackPath)) {
-            Matcher range = Pattern.compile("range (-?[\\d.]+) (-?[\\d.]+)").matcher(note);
-            Matcher min = Pattern.compile("min (-?[\\d.]+)").matcher(note);
-            Matcher max = Pattern.compile("max (-?[\\d.]+)").matcher(note);
-            String bds = "BDS " + hand.bdsVersion();
-            if (range.matches() || min.matches()) {
-                f.min = Double.parseDouble((range.matches() ? range : min).group(1));
-                f.minSource = bds;
+        Double docsMin = docsRange != null && docsRange.has("min") ? docsRange.get("min").getAsDouble() : null;
+        Double docsMax = docsRange != null && docsRange.has("max") ? docsRange.get("max").getAsDouble() : null;
+        Map<Window, List<String>> windows = new LinkedHashMap<>();
+        Map<String, Bounds> byBuild = new LinkedHashMap<>();
+        for (Window w : c.windows) {
+            if (!w.absent() && !w.status().equals("rejected")) {
+                windows.put(w, model.builds(w));
+                model.builds(w).forEach(build -> byBuild.put(build, bounds(c, feedbackPath, build, docsMin, docsMax)));
             }
-            if (range.matches() || max.matches()) {
-                f.max = Double.parseDouble(range.matches() ? range.group(2) : max.group(1));
-                f.maxSource = bds;
+        }
+        if (byBuild.isEmpty()) {
+            // no capture accepts it: the schema the model was merged with and the content log
+            byBuild.put(hand.bdsVersion(), bounds(c, feedbackPath, hand.bdsVersion(), docsMin, docsMax));
+        }
+        f.min = byBuild.values().stream().anyMatch(b -> b.min() == null) ? null : byBuild.values().stream().mapToDouble(Bounds::min).min().orElseThrow();
+        f.max = byBuild.values().stream().anyMatch(b -> b.max() == null) ? null : byBuild.values().stream().mapToDouble(Bounds::max).max().orElseThrow();
+        f.minSource = source(byBuild, Bounds::min, Bounds::minBy, f.min);
+        f.maxSource = source(byBuild, Bounds::max, Bounds::maxBy, f.max);
+        windows.forEach((w, builds) -> {
+            // shortcut: the versions of one window share its encoder, which clamps to the narrowest of them; split windows by
+            // limits when a build widens a range without a wire change
+            Double min = builds.stream().map(b -> byBuild.get(b).min()).filter(Objects::nonNull).max(Double::compare).orElse(null);
+            Double max = builds.stream().map(b -> byBuild.get(b).max()).filter(Objects::nonNull).min(Double::compare).orElse(null);
+            if (w.sent() && !builds.isEmpty() && (!Objects.equals(min, f.min) || !Objects.equals(max, f.max))) {
+                f.windowLimits.put(w.since(), new WindowLimit(min, max, Docs.bundled(model, builds)));
             }
+        });
+        if (!f.windowLimits.isEmpty() && (f.transform != null || c.transform != null)) {
+            throw new GenerationException(c.id + " " + f.path + ": " + String.join(", ", f.windowLimits.values().stream().map(WindowLimit::versions).toList())
+                + " take less than the builder checks, which its hand codec does not clamp; clamp it there (Codec.clamped)");
         }
         if (s.kind() == ScalarKind.INT && !enumValues.isEmpty()) {
             f.allowed = enumValues.stream().map(JsonElement::getAsDouble).toList();
         }
+    }
+
+    /**
+     * A build's limits: what its BDS states wins over the docs' (a limit it does not state stays the docs': BDS refuses a
+     * value past it some other way, or the conformance suite shows it accepted one).
+     */
+    private Bounds bounds(Comp c, String path, String build, Double min, Double max) {
+        Schema schema = hand.schema(build);
+        String minBy = "docs";
+        String maxBy = "docs";
+        for (String note : hand.notes(c, path, schema)) {
+            String by = schema.states(c.id, path, note) ? build : hand.bdsVersion();
+            Matcher range = RANGE.matcher(note);
+            Matcher low = MIN.matcher(note);
+            Matcher high = MAX.matcher(note);
+            if (range.matches() || low.matches()) {
+                min = Double.parseDouble((range.matches() ? range : low).group(1));
+                minBy = by;
+            }
+            if (range.matches() || high.matches()) {
+                max = Double.parseDouble(range.matches() ? range.group(2) : high.group(1));
+                maxBy = by;
+            }
+        }
+        return new Bounds(min, minBy, max, maxBy);
+    }
+
+    /** Who states a limit: {@code docs}, {@code every bundled version}, or the versions whose BDS does ("Bedrock 26.60"). */
+    private String source(Map<String, Bounds> byBuild, Function<Bounds, Double> limit, Function<Bounds, String> by, Double value) {
+        Set<String> bds = new LinkedHashSet<>();
+        byBuild.values().stream().filter(b -> Objects.equals(value, limit.apply(b))).map(by).filter(s -> !s.equals("docs")).forEach(bds::add);
+        return value == null ? null : bds.isEmpty() ? "docs" : bds.containsAll(byBuild.keySet()) ? "every bundled version"
+            : Docs.bundled(model, List.copyOf(bds));
     }
 
     /**

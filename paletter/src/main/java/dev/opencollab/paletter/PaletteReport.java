@@ -126,8 +126,8 @@ public final class PaletteReport {
      */
     public static final String CREATIVE_BLOCK_STATE_DROPPED = "creative_block_state_dropped";
     /**
-     * {@link Entry#code()}: a component value is left out of the version, or sent in another form, because the version
-     * cannot take it as given.
+     * {@link Entry#code()}: a component value is left out of the version, or sent in another form (a number outside the
+     * version's range as its bound), because the version cannot take it as given.
      *
      * @since 1.0.0
      */

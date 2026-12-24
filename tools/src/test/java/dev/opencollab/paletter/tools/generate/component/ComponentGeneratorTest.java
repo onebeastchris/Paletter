@@ -227,6 +227,7 @@ class ComponentGeneratorTest {
     void theSyntheticOutputCompiles(@TempDir Path temp) throws IOException {
         compile(ComponentGenerator.generate(inputs()), temp.resolve("main"));
         compile(ComponentGenerator.generate(lamp()), temp.resolve("lamp"));
+        compile(ComponentGenerator.generate(sharedLeafToggle()), temp.resolve("toggle"));
     }
 
     /** Compiles generated sources against the paletter classes, as they are compiled in the paletter module. */
@@ -724,7 +725,7 @@ class ComponentGeneratorTest {
     @Test
     void anOptionalFieldIsNotRequiredWhateverTheDocsSay() {
         String widget = ComponentGenerator.generate(inputs()).get("dev/opencollab/paletter/item/component/Widget.java");
-        assertTrue(widget.contains("private @Nullable Float reach = 3.0f;"), widget);
+        assertTrue(widget.contains("reach != null ? reach : 3.0f"), widget);
         assertTrue(!widget.contains("Widget.reach is required"), widget);
         Inputs in = inputs();
         in.api().remove("optional");
@@ -853,6 +854,141 @@ class ComponentGeneratorTest {
     void descriptorFieldsAreIndexedForTools() {
         assertTrue(ComponentGenerator.generate(inputs()).get("dev/opencollab/paletter/internal/component/ComponentIndex.java")
             .contains("DESCRIPTORS.put(Widget.class, Map.of(\"fuel\", \"item\"))"));
+    }
+
+    // ---- Builders, value forms and what each version takes ---------------------------------------------------------
+
+    private static final String TOGGLE = "dev/opencollab/paletter/block/component/Toggle.java";
+
+    /** A source with its Javadoc lines joined, so that a sentence is found wherever the generator wrapped it. */
+    private static String unwrapped(String source) {
+        return source.replaceAll("\\s*\n\\s*\\* ", " ");
+    }
+
+    @Test
+    void buildersKeepUnsetFieldsNullAndToBuilderSetsWhatDiffersFromTheDefaults() {
+        String widget = ComponentGenerator.generate(inputs()).get("dev/opencollab/paletter/item/component/Widget.java");
+        assertTrue(widget.contains("private @Nullable Integer count;"), widget);
+        assertTrue(widget.contains("count != null ? count : 1, "), widget);
+        assertTrue(widget.contains("if (count != 1) {"), widget);
+        assertTrue(widget.contains("if (Float.compare(speed, 1.5f) != 0) {"), widget);
+        assertTrue(widget.contains("builder.label = label;"), "a field without a default is copied as it is: " + widget);
+        assertTrue(widget.contains("Creates a builder with every field unset"), widget);
+    }
+
+    /**
+     * A block component with a boolean value form (api.json field {@code enabled}) beside an object of one number,
+     * {@code seconds}, of docs default 0; {@code window} is its one window, for protocols 100 and 200.
+     */
+    private static Inputs toggle(String window) {
+        Inputs in = inputs();
+        in.components().getAsJsonArray("components").add(json("""
+            {"id": "block:test:toggle", "kind": "block", "category": "component", "name": "test:toggle", "status": "active",
+             "doc": "A toggle.", "page": "", "experiments": [], "forms": [{"type": "object"}, {"type": "boolean"}], "notes": [],
+             "fields": [{"path": "seconds", "types": [{"type": "number"}], "defaultValue": 0, "required": false, "enumValues": [],
+                         "examples": [], "doc": "Seconds."}]}"""));
+        in.api().getAsJsonObject("forms").add("block:test:toggle", json("{\"boolean\": {\"field\": \"enabled\"}}"));
+        in.mappings().getAsJsonObject("components").add("block:test:toggle", oneWindow(json(window), 100, 200));
+        return in;
+    }
+
+    /** destructible_by_mining: {@code false} and {@code true} write -1 and 0 onto the leaf seconds writes (a hand codec encodes both). */
+    private static Inputs sharedLeafToggle() {
+        Inputs in = toggle("""
+            {"status": "sent", "wire": ["test:toggle"],
+             "forms": {"boolean": {"status": "hand-rule", "rules": [{"kind": "table", "table": {"false": "-1.0", "true": "0.0"}, "nbt": "float",
+                                    "tags": [], "wire": "test:toggle.value"}]}},
+             "fields": {"seconds": {"status": "hand-rule", "rules": [{"kind": "identity", "nbt": "float", "tags": [], "wire": "test:toggle.value"}]}}}""");
+        in.feedback().add("block:test:toggle", json("{\"seconds\": [\"min 0\"]}"));
+        Map<String, String> transforms = new java.util.TreeMap<>(in.transforms());
+        transforms.put("block:test:toggle:", "iconTextures");
+        return new Inputs(in.components(), in.fixtures(), in.feedback(), in.mappings(), transforms, in.api(), in.since());
+    }
+
+    @Test
+    void aBooleanFormOnItsOwnLeafHasTheDefaultTheOtherFormsSendAndMixes() {
+        // selection_box: the object form sends enabled 1, so enabled defaults to true; no other field writes its leaf
+        String window = """
+            {"status": "sent", "wire": ["test:toggle"],
+             "forms": {"boolean": {"status": "inferred", "rules": [{"kind": "identity", "nbt": "byte", "tags": [], "wire": "test:toggle.enabled"}]},
+                       "object": {"status": "inferred", "rules": [{"kind": "constant", "value": "1", "nbt": "byte", "tags": [], "wire": "test:toggle.enabled"}]}},
+             "fields": {"seconds": {"status": "inferred", "rules": [{"kind": "identity", "nbt": "float", "tags": [], "wire": "test:toggle.seconds"}]}}}""";
+        String toggle = unwrapped(ComponentGenerator.generate(toggle(window)).get(TOGGLE));
+        assertTrue(toggle.contains("public boolean enabled()"), toggle);
+        assertTrue(toggle.contains("enabled != null ? enabled : true"), toggle);
+        assertTrue(toggle.contains("Sent beside the other fields as set."), toggle);
+        assertFalse(toggle.contains("Check.oneForm"), toggle);
+        // api.json optional keeps it nullable (collision_box: the object form's 1 is not what true sends under voxel_shapes)
+        Inputs optional = toggle(window);
+        optional.api().getAsJsonArray("optional").add("block:test:toggle:<boolean>");
+        String nullable = unwrapped(ComponentGenerator.generate(optional).get(TOGGLE));
+        assertTrue(nullable.contains("public @Nullable Boolean enabled()"), nullable);
+        assertTrue(nullable.contains("Optional (null: the other fields decide what is sent)."), nullable);
+    }
+
+    @Test
+    void aBooleanFormOnAFieldsLeafExcludesTheFieldAndImpliesItsValue() {
+        String toggle = ComponentGenerator.generate(sharedLeafToggle()).get(TOGGLE);
+        String doc = unwrapped(toggle);
+        // true sends 0, the default of seconds; false sends -1, which seconds reads while enabled is false
+        assertTrue(toggle.contains("Check.oneForm(\"Toggle\", \"enabled\", enabled != null, seconds != null);"), toggle);
+        assertTrue(toggle.contains("seconds != null ? seconds : Boolean.FALSE.equals(enabled) ? -1.0f : 0.0f, enabled != null ? enabled : true"), toggle);
+        assertTrue(toggle.contains("if (Float.compare(seconds, Boolean.FALSE.equals(enabled) ? -1.0f : 0.0f) != 0) {"), toggle);
+        assertTrue(toggle.contains("""
+                    if (!Boolean.FALSE.equals(enabled)) {
+                        Check.range("Toggle.seconds", seconds, 0.0, null);
+                    }
+            """), toggle);
+        assertTrue(doc.contains("A value form of its own: set it or the other fields, not both."), doc);
+        assertTrue(doc.contains("{@code false} also gives {@code seconds} <code>-1.0</code>, what BDS sends."), doc);
+    }
+
+    @Test
+    void aServerOnlyValueFormExcludesTheOtherFieldsAndSetsNoneOfThem() {
+        // flammable: add-on JSON has one value, and no version sends anything that would say what false is
+        String toggle = unwrapped(ComponentGenerator.generate(toggle("{\"status\": \"server-only\", \"fields\": {}}")).get(TOGGLE));
+        assertTrue(toggle.contains("Check.oneForm(\"Toggle\", \"enabled\", enabled != null, seconds != null);"), toggle);
+        assertTrue(toggle.contains("public @Nullable Boolean enabled()"), toggle);
+        assertTrue(toggle.contains("The {@code enabled} form does not set it."), toggle);
+    }
+
+    @Test
+    void theBuilderTakesTheWidestRangeAndANarrowerVersionClamps() {
+        // BDS 8.8.8 takes the glow up to 8, BDS 9.9.9 up to 15: the builder takes 15, the older window sends 8 for more
+        Inputs in = inputs();
+        JsonArray windows = in.mappings().getAsJsonObject("components").getAsJsonObject("block:test:glow").getAsJsonArray("windows");
+        JsonObject older = windows.get(1).getAsJsonObject().deepCopy();
+        older.add("protocols", windows.get(0).getAsJsonObject().get("protocols"));
+        windows.set(0, older);
+        String schema = "{\"bdsVersion\": \"%s\", \"formats\": {\"block\": [\"1.0.0\"]}, \"block\": {\"test:glow\": [{\"formats\": [\"1.0.0\"], "
+            + "\"root\": {\"minimum\": 0, \"maximum\": %d}, \"fields\": {}}]}}";
+        Map<String, String> files = ComponentGenerator.generate(in.withSchemas(Map.of(
+            "8.8.8", dev.opencollab.paletter.tools.model.Schema.of(json(schema.formatted("8.8.8", 8))),
+            "9.9.9", dev.opencollab.paletter.tools.model.Schema.of(json(schema.formatted("9.9.9", 15))))));
+        String glow = files.get("dev/opencollab/paletter/block/component/Glow.java");
+        assertTrue(glow.contains("Check.range(\"Glow.value\", value, 0.0, 15.0);"), glow);
+        String doc = unwrapped(glow);
+        assertTrue(doc.contains("At least 0 (every bundled version). At most 15 (Bedrock 9.9). Bedrock 8.8: [0, 8], a value outside is sent"
+            + " as its bound, with a report entry."), doc);
+        String wire = Encoders.component(files, "block/GlowCodec.java");
+        assertTrue(wire.contains(".clamped(\"value\", 0.0, 8.0)"), wire);
+        assertFalse(wire.contains("15.0"), "the newer window sends what the builder took: " + wire);
+    }
+
+    @Test
+    void aDefaultNeedsEveryVersionToAgreeAndTheJavadocSaysWhatEachSends() {
+        // gadget.value has no docs default: what BDS sends without it decides, unless the two windows send different things
+        for (String older : List.of("0 (byte)", "omitted")) {
+            Inputs in = inputs();
+            JsonArray windows = in.mappings().getAsJsonObject("components").getAsJsonObject("item:test:gadget").getAsJsonArray("windows");
+            windows.get(0).getAsJsonObject().getAsJsonObject("fields").getAsJsonObject("value").add("whenAbsent", json("{\"test:gadget.value\": \"" + older + "\"}"));
+            windows.get(1).getAsJsonObject().getAsJsonObject("fields").getAsJsonObject("value").add("whenAbsent", json("{\"test:gadget.on\": \"1 (byte)\"}"));
+            ApiModel.Field value = ComponentGenerator.model(in).component("item:test:gadget").root.fields.stream()
+                .filter(f -> "value".equals(f.json)).findFirst().orElseThrow();
+            assertTrue(value.nullable(), older);
+            assertEquals("Left out: Bedrock 8.8 sends " + (older.equals("omitted") ? "nothing" : "the same as <code>false</code>")
+                + "; Bedrock 9.9 sends the same as <code>true</code>.", value.leftOut);
+        }
     }
 
     // ---- Determinism ---------------------------------------------------------------------------------------------

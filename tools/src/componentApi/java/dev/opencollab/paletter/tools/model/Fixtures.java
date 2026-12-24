@@ -64,6 +64,23 @@ public final class Fixtures {
     }
 
     /**
+     * The schema of every build in {@code data/bds}, by BDS version, for the add-on's format version: a build without its own
+     * has the previous build's ({@link Schema#newest}). The component API reads each version's limits from it.
+     */
+    public Map<String, Schema> schemas() throws IOException {
+        Map<String, Schema> out = new java.util.TreeMap<>();
+        if (Files.isDirectory(bdsData)) {
+            try (java.util.stream.Stream<Path> builds = Files.list(bdsData)) {
+                for (Path build : builds.filter(Files::isDirectory).toList()) {
+                    String name = build.getFileName().toString();
+                    out.put(name, Schema.newest(bdsData, name).forFormat(formatVersion));
+                }
+            }
+        }
+        return out;
+    }
+
+    /**
      * The fixtures with the newest committed schema that is not newer than the build (any if it is null),
      * none if there is none or it cannot be read.
      */
@@ -497,7 +514,7 @@ public final class Fixtures {
         "mapValues", "mapKeys", "probeOnly", "probeValues", "sweepValues", "listNames", "boolCombinations", "unpinnedEnums", "combinations");
     private static final List<String> API_SECTIONS = List.of("rootLists", "forms", "types", "unions", "keyedExtras", "descriptors",
         "blockDescriptors", "retired", "fields", "typeNames", "standalone", "standalonePaths", "openEnums", "exclude", "handWritten", "classes",
-        "optional", "noDefaults", "enums", "renamedFields", "removedFields", "newerFormatKeys");
+        "optional", "noDefaults", "enums", "renamedFields", "removedFields", "newerFormatKeys", "shapeChanges");
 
     /**
      * The hand input entries that name no component of the model, as {@code <file> <section>: <key>}. A renamed or removed

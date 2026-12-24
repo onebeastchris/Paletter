@@ -270,7 +270,7 @@ class ApiHistoryTest {
     /** The shape check fails with the field, both shapes and the entry to edit. */
     private static void assertShapeChange(String history, String key, String was, String now) {
         GenerationException e = assertThrows(GenerationException.class, () -> ComponentGenerator.generateAll(inputs(history)));
-        assertTrue(e.getMessage().contains(key + " was " + was + ", is now " + now) && e.getMessage().contains("data/model/api-history.json fields"),
+        assertTrue(e.getMessage().contains(key + " was " + was + ", is now " + now) && e.getMessage().contains("api.json shapeChanges"),
             e.getMessage());
     }
 
@@ -310,6 +310,14 @@ class ApiHistoryTest {
         // The maintainer set the entry to the new shape: generation passes and records it
         Output out = ComponentGenerator.generateAll(inputs("{\"fields\": {\"item:test:widget:count\": {\"name\": \"count\", \"wire\": [], \"type\": \"int\"}}}"));
         assertFalse(fields(out).getAsJsonObject("item:test:widget:count").has("nullable"));
+    }
+
+    @Test
+    void aShapeChangeListedInApiJsonPassesAndIsRecorded() {
+        // api-history.json is the bot's: the maintainer lists the intended break in api.json with its evidence
+        Inputs in = inputs("{\"fields\": {\"item:test:widget:count\": {\"name\": \"count\", \"wire\": [], \"type\": \"int\", \"nullable\": true}}}");
+        in.api().add("shapeChanges", json("{\"item:test:widget:count\": \"the docs give it a default\"}"));
+        assertFalse(fields(ComponentGenerator.generateAll(in)).getAsJsonObject("item:test:widget:count").has("nullable"));
     }
 
     @Test

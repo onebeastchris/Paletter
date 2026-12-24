@@ -207,7 +207,14 @@ only direct captures; the model learns every shape from a capture.
   and `TraitStateTable`, from `data/model`. `api-history.json` locks every generated name and field shape: renames keep
   deprecated delegates, removals keep stand-ins (see [architecture.md](architecture.md#api-evolution)). Its rules:
   - defaults are the documented ones, or the schema's where it says otherwise, unless BDS sends something else for an omitted
-    field (then the encoder writes BDS's value); required fields are checked in `build()`, ranges and steps in the constructor;
+    field (then the encoder writes BDS's value); a field is primitive with a default only if every window sends the same for
+    it left out, else nullable, with Javadoc that says per version what leaving it out sends; builders keep unset fields
+    null, `build()` applies the defaults and checks required fields, and the constructor checks ranges and steps;
+  - a range is the widest any bundled version takes; a window whose BDS takes less clamps the value to its bound with a
+    report warning (`Codec#clamped`);
+  - a value form (`of(false)`) is a field: it combines with the other fields where the wire carries both, and `build()`
+    throws where it shares a leaf with them or the component is server only (`Check.oneForm`); its accessors read what is
+    sent;
   - public Javadoc names Bedrock data versions, never BDS builds or `data/bds` paths (`Docs#bedrock`);
   - a field with no rule in a protocol window is dropped there with a report warning; one with no result in the newest
     window takes its API facts from the older window and is reported;

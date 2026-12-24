@@ -222,16 +222,18 @@ final class ApiHistory {
      * nested class it uses) and whether it is nullable (a boxed or a primitive accessor, a setter that takes null, a
      * required builder value) must be the recorded ones. A change of either breaks callers without a generation failure
      * otherwise: a docs default turns {@code Integer foo()} into {@code int foo()}, a split of merged types re-points a
-     * field to another class, documented values turn a {@code String} into a value class.
+     * field to another class, documented values turn a {@code String} into a value class. An intended break is listed in
+     * api.json {@code shapeChanges} with its evidence ({@code <component>:<path>} -> why); {@link #write} records the new shape.
      *
-     * @throws GenerationException naming each changed field, both shapes and the entry to edit if the break is intended
+     * @throws GenerationException naming each changed field, both shapes and where to list it if the break is intended
      */
-    void checkShapes(ApiModel model) {
+    void checkShapes(ApiModel model, JsonObject api) {
         JsonObject fields = recorded.get("fields");
+        JsonObject intended = api.has("shapeChanges") ? api.getAsJsonObject("shapeChanges") : new JsonObject();
         List<String> changed = new ArrayList<>();
         liveFields(model).forEach((key, f) -> {
             JsonObject entry = fields.has(key) ? fields.getAsJsonObject(key) : null;
-            if (entry == null || !entry.has("type")) {
+            if (entry == null || !entry.has("type") || intended.has(key)) {
                 return;
             }
             String was = shape(entry.get("type").getAsString(), entry.has("nullable") && entry.get("nullable").getAsBoolean());
@@ -242,8 +244,8 @@ final class ApiHistory {
         });
         if (!changed.isEmpty()) {
             throw new GenerationException("the Java shape of recorded fields changed, which breaks callers: " + String.join("; ", changed)
-                + ". Keep the old shape (api.json typeNames, optional, types), or, for an intended break (a major release), set the"
-                + " entry's type and nullable in data/model/" + FILE + " fields to the new shape");
+                + ". Keep the old shape (api.json typeNames, optional, types), or, for an intended break, list the field in api.json"
+                + " shapeChanges with its evidence");
         }
     }
 

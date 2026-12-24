@@ -35,7 +35,8 @@
     },
     "block:minecraft:destructible_by_mining": {
       "boolean": {
-        "field": "enabled"
+        "field": "enabled",
+        "doc": "The boolean form: {@code false} makes the block indestructible by mining (BDS sends -1 as its seconds to destroy); {@code true} is the default."
       }
     },
     "block:minecraft:destructible_by_explosion": {
@@ -300,8 +301,12 @@
     "block:minecraft:map_color:color",
     "block:minecraft:destructible_by_mining:seconds_to_destroy",
     "block:minecraft:destructible_by_explosion:explosion_resistance",
-    "block:minecraft:destructible_by_mining:item_specific_speeds[].item"
+    "block:minecraft:collision_box:<boolean>"
   ],
+  "shapeChanges": {
+    "_comment": "Intended changes of a recorded field's Java shape (api-history.json), by <component>:<path> -> the evidence. The generator records the new shape.",
+    "block:minecraft:destructible_by_mining:item_specific_speeds[].item": "Required: BDS 1.26.36.1 to 1.26.70.26 reject an entry without item (content log: item: missing required field, b_destructible_by_mining_22); {}, [] and \"\" name nothing and send no entry."
+  },
   "newerFormatKeys": {
     "_comment": "A key a newer format of BDS's schema has for a field of the API, by <component>:<key> -> the API field's key. Read by the conformance test, which binds the add-on's variants of that format to the API and compares what BDS sent: the two keys reach the wire alike.",
     "block:minecraft:destructible_by_mining:base_time_to_destroy": "seconds_to_destroy"

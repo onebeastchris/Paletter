@@ -124,8 +124,11 @@ final class ComponentDocs {
         return releases.isEmpty() ? "some captured versions" : releases;
     }
 
-    /** The Javadoc of a field's accessor, before {@link Docs#bedrock}: its text, its default and every limit with its source. */
-    static String fieldDoc(Field f) {
+    /**
+     * The Javadoc of a field's accessor, before {@link Docs#bedrock}: its text, its default or what each version sends without
+     * it, how a value form goes with the other fields of {@code o}, and every limit with its source.
+     */
+    static String fieldDoc(Field f, ObjType o) {
         StringBuilder s = new StringBuilder();
         String doc = f.javadoc ? f.doc : Docs.escape(f.doc);
         s.append(doc.isEmpty() ? (f.json == null ? "The value." : "Add-on JSON {@code " + f.json + "}.") : doc);
@@ -138,8 +141,23 @@ final class ComponentDocs {
             s.append(" Default: ").append(Docs.literal(f.defaultValue)).append('.');
         } else if (f.nullAs != null) {
             s.append(" Optional (null: {@code ").append(Docs.escape(f.nullAs)).append("}).");
+        } else if (f.form != null) {
+            s.append(" Optional (null: the other fields decide what is sent).");
+        } else if (f.leftOut != null) {
+            s.append(' ').append(f.leftOut);
         } else {
             s.append(" Optional (null: not set).");
+        }
+        if (f.form != null && o.fields.size() > 1) {
+            s.append(f.excludes.isEmpty() ? " Sent beside the other fields as set."
+                : f.excludes.size() == o.fields.size() - 1 ? " A value form of its own: set it or the other fields, not both."
+                : " Set it or " + String.join(", ", f.excludes.stream().map(x -> "{@code " + x.java + "}").toList())
+                    + ", not both: they share a leaf. The other fields are sent beside it as set.");
+        }
+        f.implied.forEach((k, v) -> s.append(" While {@code ").append(f.impliedBy.java).append("} is {@code ").append(k).append("}: ")
+            .append(Docs.literal(v)).append(", what BDS sends."));
+        if (f.impliedBy != null && f.implied.isEmpty()) {
+            s.append(" The {@code ").append(f.impliedBy.java).append("} form does not set it.");
         }
         if (!f.reservedKeys.isEmpty()) {
             s.append(" A key that has a field of its own (").append(String.join(", ", f.reservedKeys.stream().map(k -> "{@code " + k + "}").toList()))
@@ -158,6 +176,11 @@ final class ComponentDocs {
             if (f.max != null) {
                 s.append(" At most ").append(Docs.number(f.max)).append(" (").append(f.maxSource).append(").");
             }
+        }
+        for (ApiModel.WindowLimit l : f.windowLimits.values()) {
+            s.append(' ').append(l.versions()).append(": ").append(l.min() == null ? "at most " + Docs.number(l.max())
+                    : l.max() == null ? "at least " + Docs.number(l.min()) : "[" + Docs.number(l.min()) + ", " + Docs.number(l.max()) + "]")
+                .append(", a value outside is sent as its bound, with a report entry.");
         }
         if (f.allowed != null) {
             s.append(" One of ").append(f.allowed.stream().map(Docs::number).toList()).append('.');

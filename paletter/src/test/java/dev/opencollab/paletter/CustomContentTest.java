@@ -318,10 +318,13 @@ class CustomContentTest {
 
     @Test
     void flattenedFormsAndPermutationStatesAreChecked() {
-        dev.opencollab.paletter.block.component.CollisionBox.Entry box = dev.opencollab.paletter.block.component.CollisionBox.Entry.builder().build();
+        // false is seconds to destroy -1 on the wire, so it cannot be sent beside another number
         IllegalArgumentException e = assertThrows(IllegalArgumentException.class,
-            () -> dev.opencollab.paletter.block.component.CollisionBox.builder().enabled(true).boxes(box).build());
-        assertTrue(e.getMessage().contains("CollisionBox.enabled"), e.getMessage());
+            () -> dev.opencollab.paletter.block.component.DestructibleByMining.builder().enabled(false).secondsToDestroy(5).build());
+        assertTrue(e.getMessage().contains("DestructibleByMining.enabled"), e.getMessage());
+        // enabled and the boxes are leaves of their own: both are sent
+        dev.opencollab.paletter.block.component.CollisionBox.Entry box = dev.opencollab.paletter.block.component.CollisionBox.Entry.builder().build();
+        dev.opencollab.paletter.block.component.CollisionBox.builder().enabled(false).boxes(box).build();
         assertThrows(IllegalArgumentException.class, () -> CustomBlock.builder("example:p")
             .property(BlockProperty.bool("example:on")).permutation("q.block_state('example:off')", LightEmission.of(3)).build());
         CustomBlock.builder("example:p").property(BlockProperty.bool("example:on"))

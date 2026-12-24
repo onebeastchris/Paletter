@@ -4,6 +4,7 @@ import com.google.gson.JsonObject;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.Comp;
 import dev.opencollab.paletter.tools.generate.component.ComponentGenerator.GenerationException;
 import dev.opencollab.paletter.tools.generate.component.ComponentGenerator.Inputs;
+import dev.opencollab.paletter.tools.model.Schema;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,12 +39,22 @@ final class Hand {
      * ({@code bds-feedback.json}): {@code required}, {@code range 0 15}, ... ({@link dev.opencollab.paletter.tools.model.Schema#facts}).
      */
     List<String> notes(Comp c, String path) {
+        return notes(c, path, in.schema());
+    }
+
+    /** {@link #notes(Comp, String)} with the schema of one build ({@link ComponentGenerator.Inputs#schemas}). */
+    List<String> notes(Comp c, String path, Schema schema) {
         JsonObject feedback = in.feedback().has(c.id) ? in.feedback().getAsJsonObject(c.id) : new JsonObject();
         List<String> notes = new ArrayList<>();
         if (feedback.has(path)) {
             feedback.getAsJsonArray(path).forEach(n -> notes.add(n.getAsString()));
         }
-        return in.schema().facts(c.id, path, notes);
+        return schema.facts(c.id, path, notes);
+    }
+
+    /** The schema of a build: its own, else the one the model was merged with. */
+    Schema schema(String build) {
+        return in.schemas().getOrDefault(build, in.schema());
     }
 
     String standalonePrefix(String id) {

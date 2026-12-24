@@ -367,6 +367,8 @@ public final class ApiBinder {
                         case "origin" -> HandCodecs.BOX_ORIGIN;
                         default -> HandCodecs.BOX_SIZE;
                     };
+                } else if (base == null) {
+                    base = unsetValue(builder.getClass().getEnclosingClass(), java);
                 }
                 float[] xyz = new float[3];
                 if (base instanceof Vector3f vector && !(missingAxesZero && builder.getClass().getName().contains("CollisionBox"))) {
@@ -395,6 +397,16 @@ public final class ApiBinder {
             }
         }
         throw new Unbindable("no setter " + java + " takes " + value);
+    }
+
+    /** What {@code build()} gives a field left unset (builder fields are null until then): null if nothing builds without the required fields. */
+    private static Object unsetValue(Class<?> type, String field) throws ReflectiveOperationException {
+        Object empty = type.getMethod("builder").invoke(null);
+        try {
+            return type.getMethod(field).invoke(empty.getClass().getMethod("build").invoke(empty));
+        } catch (InvocationTargetException e) {
+            return null;
+        }
     }
 
     private static final Object NO = new Object();

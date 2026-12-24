@@ -19,6 +19,23 @@ Breaking changes since `main`:
   `MapColor.TintMethod` (`stem` and `red_stone_wire` are values the component does not list), `USE_ANIMATION` a
   `UseAnimation.Value` instead of BDS's int id, and `ItemRarity` is gone for `Rarity.Value` (`RARITY`,
   `ItemValues#rarity`, which returns null where the rarity is not known).
+- Component value forms read what is sent: `enabled()` of `SelectionBox`, `InteractButton` and `DestructibleByMining` is
+  a `boolean` (default true), `InteractButton#text()` is `@NonNull` (default `"action.interact.use"`) and
+  `DestructibleByMining.ItemSpecificSpeeds#item` is required. A value form combines with the other fields where the wire
+  carries both (`CollisionBox`, `SelectionBox`, `InteractButton`); `build()` throws where it cannot (`DestructibleByMining`
+  `enabled` with `secondsToDestroy`, the server-only `Flammable`, `DestructibleByExplosion` and `MapColor`'s rgb, `Icon`).
+  Builders check the widest range any bundled version accepts; a version that takes less sends the bound with a report
+  warning.
+  ```java
+  // before
+  DestructibleByMining.of(false).secondsToDestroy();         // 0, while -1 was sent
+  CollisionBox.builder().enabled(false).boxes(box).build();  // threw
+  boolean shown = !Boolean.FALSE.equals(button.enabled());
+  // after
+  DestructibleByMining.of(false).secondsToDestroy();         // -1, as sent: indestructible
+  CollisionBox.builder().enabled(false).boxes(box).build();  // sends enabled 0 and the box
+  boolean shown = button.enabled();
+  ```
 - The item behaviour keys `ATTACK_DAMAGE`, `ARMOR_VALUE`, `TOUGHNESS`, `ENCHANT_VALUE`, `FURNACE_BURN_DURATION` and
   `FURNACE_XP_MULTIPLIER` are removed.
 - Behaviour keys an add-on component sets are named after it: `TINT_METHOD` is `MAP_COLOR_TINT_METHOD`, `STICKY_TYPE`

@@ -1,6 +1,7 @@
 package dev.opencollab.paletter.internal.component;
 
 import dev.opencollab.paletter.Paletter;
+import dev.opencollab.paletter.block.component.BlockComponent;
 import dev.opencollab.paletter.block.component.CollisionBox;
 import dev.opencollab.paletter.internal.PaletteReportBuilder;
 import org.cloudburstmc.nbt.NbtMap;
@@ -12,6 +13,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -27,12 +29,24 @@ class CollisionBoxTest {
 
     private final PaletteReportBuilder report = new PaletteReportBuilder();
 
-    private NbtMap encode(CollisionBox box, int protocol, String... toggles) {
-        WireContext ctx = WireContext.of(PREVIEWS.vanillaData(PREVIEWS.version(protocol)), report, "test").subject("test:block")
+    private WireContext context(int protocol, String... toggles) {
+        return WireContext.of(PREVIEWS.vanillaData(PREVIEWS.version(protocol)), report, "test").subject("test:block")
             .experiments(Set.of(toggles));
+    }
+
+    private NbtMap encode(CollisionBox box, int protocol, String... toggles) {
         WireNode out = new WireNode();
-        BlockWire.write(box, ctx, out);
+        BlockWire.write(box, context(protocol, toggles), out);
         return out.build().getCompound("minecraft:collision_box");
+    }
+
+    /** Decodes what the box sends and checks that the decoded box sends the same. */
+    private void roundTrips(CollisionBox box, int protocol, String... toggles) {
+        NbtMap wire = encode(box, protocol, toggles);
+        DecoderOps reader = new DecoderOps(context(protocol, toggles), NbtMap.builder().putCompound(CollisionBox.NAME, wire).build());
+        BlockComponent read = BlockWire.read(CollisionBox.NAME, reader);
+        assertNotNull(read, reader.unrecoverable().toString());
+        assertEquals(wire, encode((CollisionBox) read, protocol, toggles), box + " decodes as " + read);
     }
 
     private static List<Float> box(NbtMap collision) {
@@ -135,5 +149,29 @@ class CollisionBoxTest {
         NbtMap with = encode(CollisionBox.of(false), ComponentIndex.V26_70, "voxel_shapes");
         assertEquals((byte) 0, with.getByte("enabled"));
         assertEquals((byte) 1, with.getByte("useVoxelShapes"));
+    }
+
+    @Test
+    void enabledFalseWithBoxesSendsBoth() {
+        // each is its own leaf: the wire carries enabled 0 beside the boxes
+        CollisionBox off = CollisionBox.builder().enabled(false).boxes(CollisionBox.Entry.builder().size(1, 2, 3).build()).build();
+        NbtMap sent = encode(off, ComponentIndex.V26_60);
+        assertEquals((byte) 0, sent.getByte("enabled"));
+        assertEquals(List.of(15f, 0f, 0f, 16f, 2f, 3f), box(sent));
+        roundTrips(off, ComponentIndex.V26_60);
+    }
+
+    @Test
+    void aShapeWithBoxesSendsBothWithTheToggle() {
+        CollisionBox both = CollisionBox.builder().shape("minecraft:unit_cube").boxes(CollisionBox.Entry.builder().min(1, 2, 3).build()).build();
+        NbtMap sent = encode(both, ComponentIndex.V26_70, "voxel_shapes");
+        assertEquals("minecraft:unit_cube", sent.getString("shape"));
+        assertEquals(List.of(1f, 2f, 3f, 16f, 16f, 16f), box(sent));
+        assertEquals((byte) 1, sent.getByte("enabled"));
+        assertEquals((byte) 1, sent.getByte("useVoxelShapes"));
+        roundTrips(both, ComponentIndex.V26_70, "voxel_shapes");
+        // the box checks hold beside a shape too
+        assertTrue(encode(CollisionBox.builder().shape("minecraft:unit_cube").boxes(CollisionBox.Entry.builder().max(17, 1, 1).build()).build(),
+            ComponentIndex.V26_70, "voxel_shapes").isEmpty());
     }
 }

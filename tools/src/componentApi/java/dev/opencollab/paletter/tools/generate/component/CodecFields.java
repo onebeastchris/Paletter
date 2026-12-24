@@ -562,6 +562,14 @@ final class CodecFields {
      * enum), affix, Molang, bitset, packed bit, linear number, item descriptor; null if none.
      */
     private static CodeBlock scalar(WindowWire w, Field f, Type t, Rule r, String wire) {
+        CodeBlock codec = rule(w, f, t, r);
+        ApiModel.WindowLimit limit = codec == null || w.window() == null ? null : f.windowLimits.get(w.window().since());
+        // This version's BDS takes less than the builder checks: the bound is sent, with a report entry
+        return limit == null ? codec : CodeBlock.of("$L.clamped($S, $L, $L)", codec, f.json != null ? f.path : f.java,
+            ValueClassSource.bound(limit.min()), ValueClassSource.bound(limit.max()));
+    }
+
+    private static CodeBlock rule(WindowWire w, Field f, Type t, Rule r) {
         return switch (r) {
             case Identity i -> identity(w, t, r.nbt);
             case Affix a when "string".equals(r.nbt) -> {

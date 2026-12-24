@@ -109,6 +109,12 @@ public final class Docs {
         return known.isEmpty() ? "" : "Bedrock " + String.join(", ", known);
     }
 
+    /** @return {@link #releases}, or "BDS 1.2.3" for builds of no known data version */
+    static String bundled(ApiModel model, List<String> builds) {
+        String releases = releases(model, builds);
+        return releases.isEmpty() ? "BDS " + String.join(", ", builds) : releases;
+    }
+
     /** Escaped text, except javadoc inline tags this generator writes ({@code ...}, {@link ...}). */
     static List<String> wrap(String text) {
         List<String> lines = new ArrayList<>();

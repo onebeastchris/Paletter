@@ -115,6 +115,11 @@ public final class EncoderOps implements Ops {
     }
 
     @Override
+    public void changed(@NonNull String message) {
+        ctx.changed(component, message);
+    }
+
+    @Override
     public <T> void unknown(@NonNull String field, @Nullable T c, @NonNull Function<T, ?> key, @NonNull Set<String> known,
                             @NonNull List<String> sent, @NonNull List<String> unset) {
         Object value = c == null ? null : key.apply(c);

@@ -4,13 +4,17 @@ import com.google.gson.JsonElement;
 import dev.opencollab.paletter.block.component.CollisionBox;
 import dev.opencollab.paletter.block.component.DestructibleByMining;
 import dev.opencollab.paletter.block.component.EmbeddedVisual;
+import dev.opencollab.paletter.block.component.Flammable;
 import dev.opencollab.paletter.block.component.Friction;
 import dev.opencollab.paletter.block.component.Geometry;
+import dev.opencollab.paletter.block.component.SelectionBox;
 import dev.opencollab.paletter.block.component.UvLock;
 import dev.opencollab.paletter.block.component.ItemVisual;
 import dev.opencollab.paletter.block.component.LightEmission;
 import dev.opencollab.paletter.internal.component.ComponentIndex;
 import dev.opencollab.paletter.item.component.Durability;
+import dev.opencollab.paletter.item.component.Icon;
+import dev.opencollab.paletter.item.component.InteractButton;
 import dev.opencollab.paletter.item.component.KineticWeapon;
 import dev.opencollab.paletter.item.component.Rarity;
 import org.cloudburstmc.math.vector.Vector3f;
@@ -27,7 +31,6 @@ import java.util.Set;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
-import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
@@ -189,8 +192,9 @@ class GeneratedApiTest {
         KineticWeapon.Conditions conditions = KineticWeapon.Conditions.builder().build();
         assertEquals(0f, conditions.minSpeed());
         assertEquals(0f, conditions.minRelativeSpeed());
-        // A descriptor entry may name no item
-        assertNull(DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(1f).build().item());
+        // A descriptor entry needs an item (BDS rejects one without); "" names none, which BDS sends no entry for
+        assertThrows(IllegalStateException.class, () -> DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(1f).build());
+        assertEquals("", DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(1f).item("").build().item());
         assertEquals(Map.of("item", "item"), ComponentIndex.DESCRIPTORS.get(DestructibleByMining.ItemSpecificSpeeds.class));
         // uv_lock is a boolean or a list of bones, never both: one value of a sealed type, the last form set wins
         assertEquals(UvLock.bones(List.of("a", "b")), Geometry.builder().identifier("g").uvLock("a", "b").build().uvLock());
@@ -198,6 +202,57 @@ class GeneratedApiTest {
         assertEquals(UvLock.flag(false), EmbeddedVisual.VisualGeometry.builder().identifier("g").build().uvLock(), "the documented default");
         assertEquals(UvLock.bones(List.of("a")), Geometry.builder().identifier("g").uvLock(true).uvLock("a").build().uvLock());
         assertThrows(NullPointerException.class, () -> UvLock.bones(null));
+    }
+
+    /** A value form reads from its accessors what BDS gets; it goes with the other fields where the wire carries both. */
+    @Test
+    void aValueFormReadsWhatIsSent() {
+        assertEquals(-1f, DestructibleByMining.of(false).secondsToDestroy(), "indestructible: BDS sends -1");
+        assertEquals(DestructibleByMining.builder().build(), DestructibleByMining.of(true));
+        assertEquals("action.interact.use", InteractButton.of(false).text());
+        assertTrue(InteractButton.of("x").enabled());
+        assertEquals(Vector3f.from(-8, 0, -8), SelectionBox.of(false).origin());
+        assertFalse(SelectionBox.builder().enabled(false).origin(-4, 0, -4).build().enabled());
+        assertThrows(IllegalArgumentException.class, () -> DestructibleByMining.builder().enabled(false).secondsToDestroy(5).build());
+        assertThrows(IllegalArgumentException.class, () -> Flammable.builder().enabled(false).catchChanceModifier(1).build());
+        assertThrows(IllegalArgumentException.class, () -> Icon.builder().texture("a").textures(Map.of("b", "c")).build());
+    }
+
+    /** {@code toBuilder()} leaves a field at what {@code build()} gives it unset, so a value rebuilt is the same value. */
+    @Test
+    void everyValueRoundTripsThroughToBuilder() throws Exception {
+        Map<Class<?>, List<Object>> samples = Map.of(boolean.class, List.of(true, false), int.class, List.of(1), float.class, List.of(1f),
+            String.class, List.of("a"));
+        int checked = 0;
+        for (ApiModel.Comp c : model().components) {
+            for (ApiModel.ObjType o : types(c)) {
+                Class<?> type = recordClass(c, o);
+                List<Object> values = new ArrayList<>();
+                Object empty = builder(type);
+                try {
+                    values.add(empty.getClass().getMethod("build").invoke(empty));
+                } catch (InvocationTargetException e) {
+                    // required fields
+                }
+                for (Method of : type.getMethods()) {
+                    if (of.getName().equals("of") && of.getParameterCount() == 1) {
+                        for (Object sample : samples.getOrDefault(of.getParameterTypes()[0], List.of())) {
+                            try {
+                                values.add(of.invoke(null, sample));
+                            } catch (InvocationTargetException e) {
+                                // out of range
+                            }
+                        }
+                    }
+                }
+                for (Object value : values) {
+                    Object again = type.getMethod("toBuilder").invoke(value);
+                    assertEquals(value, again.getClass().getMethod("build").invoke(again), type.getName());
+                    checked++;
+                }
+            }
+        }
+        assertTrue(checked > 0);
     }
 
     @Test

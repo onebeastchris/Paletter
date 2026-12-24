@@ -59,21 +59,33 @@ public final class ComponentGenerator {
      * @param since the Paletter version for {@code @since}
      * @param schema BDS's schema the model was merged with: its limits and values join those of {@code feedback}, which does not
      *               repeat them ({@link Schema#facts})
+     * @param schemas the schema of every bundled build, by BDS version ({@link Fixtures#schemas}): each version's limits; a build
+     *                without one has {@code schema}'s
      */
     public record Inputs(JsonObject components, JsonObject fixtures, JsonObject feedback, JsonObject mappings, Map<String, String> transforms,
-                         JsonObject api, String since, Context context, JsonObject history, Schema schema) {
+                         JsonObject api, String since, Context context, JsonObject history, Schema schema, Map<String, Schema> schemas) {
         public Inputs(JsonObject components, JsonObject fixtures, JsonObject feedback, JsonObject mappings, Map<String, String> transforms,
                       JsonObject api, String since) {
             this(components, fixtures, feedback, mappings, transforms, api, since, Context.NONE, new JsonObject(), Schema.NONE);
         }
 
+        public Inputs(JsonObject components, JsonObject fixtures, JsonObject feedback, JsonObject mappings, Map<String, String> transforms,
+                      JsonObject api, String since, Context context, JsonObject history, Schema schema) {
+            this(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema, Map.of());
+        }
+
         public Inputs withContext(Context context) {
-            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema);
+            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema, schemas);
         }
 
         /** @param history {@code api-history.json} ({@link ApiHistory}): the names to keep */
         public Inputs withHistory(JsonObject history) {
-            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema);
+            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema, schemas);
+        }
+
+        /** @param schemas the schema of every bundled build, by BDS version */
+        public Inputs withSchemas(Map<String, Schema> schemas) {
+            return new Inputs(components, fixtures, feedback, mappings, transforms, api, since, context, history, schema, schemas);
         }
     }
 
@@ -107,8 +119,8 @@ public final class ComponentGenerator {
         this.in = in;
         this.hand = new Hand(in);
         this.modelFields = new ModelFields(hand);
-        this.defaults = new Defaults(hand);
-        Limits limits = new Limits(hand);
+        this.defaults = new Defaults(hand, model);
+        Limits limits = new Limits(hand, model);
         this.formBuilder = new Forms(hand, new TypeBuilder(hand, model, limits), limits);
     }
 
@@ -120,7 +132,8 @@ public final class ComponentGenerator {
         Fixtures fixtures = Fixtures.read(modelDir);
         JsonObject components = Model.GSON.toJsonTree(fixtures.apply(Model.read(modelDir.resolve("components.json")))).getAsJsonObject();
         return new Inputs(components, fixtures.json, fixtures.feedback, json(modelDir.resolve("mappings.json")),
-            HandTransforms.BY_PATH, json(modelDir.resolve(API_FILE)), since, context, json(modelDir.resolve(ApiHistory.FILE)), fixtures.schema());
+            HandTransforms.BY_PATH, json(modelDir.resolve(API_FILE)), since, context, json(modelDir.resolve(ApiHistory.FILE)), fixtures.schema(),
+            fixtures.schemas());
     }
 
     private static JsonObject json(Path file) throws IOException {
@@ -138,7 +151,7 @@ public final class ComponentGenerator {
     public static Output generateAll(Inputs in) {
         ComponentGenerator generator = new ComponentGenerator(in);
         generator.build();
-        generator.hand.history.checkShapes(generator.model);
+        generator.hand.history.checkShapes(generator.model, in.api());
         generator.model.renames.addAll(generator.hand.history.renames(generator.model, in.api()));
         StandIns.apply(generator.model, generator.hand.history, in.context().reserved());
         Map<String, String> out = new TreeMap<>();
@@ -317,6 +330,7 @@ public final class ComponentGenerator {
         TypeMerge.dedupe(model, c);
         ModelChecks.checkConflicts(c);
         defaults.apply(c, c.root);
+        defaults.forms(c);
         return c;
     }
 }

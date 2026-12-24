@@ -1,5 +1,6 @@
 package dev.opencollab.paletter.tools.generate.component;
 
+import com.google.gson.JsonElement;
 import com.palantir.javapoet.ClassName;
 import com.palantir.javapoet.CodeBlock;
 import com.palantir.javapoet.FieldSpec;
@@ -9,10 +10,12 @@ import com.palantir.javapoet.TypeSpec;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.Comp;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.Field;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.ListOf;
+import dev.opencollab.paletter.tools.generate.component.ApiModel.MapOf;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.ObjRef;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.ObjType;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.Scalar;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.ScalarKind;
+import dev.opencollab.paletter.tools.generate.component.ApiModel.States;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.Type;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.UnionRef;
 import dev.opencollab.paletter.tools.generate.component.ApiModel.UnionType;
@@ -21,8 +24,10 @@ import dev.opencollab.paletter.tools.generate.component.ApiModel.Vec3;
 
 import javax.lang.model.element.Modifier;
 import java.util.ArrayList;
+import java.util.Map;
 
 import static dev.opencollab.paletter.tools.generate.component.ApiSource.BLOCK_TYPE;
+import static dev.opencollab.paletter.tools.generate.component.ApiSource.CHECK;
 import static dev.opencollab.paletter.tools.generate.component.ApiSource.FOR_REMOVAL;
 import static dev.opencollab.paletter.tools.generate.component.ApiSource.ITEM_TYPE;
 import static dev.opencollab.paletter.tools.generate.component.ApiSource.LIST;
@@ -61,12 +66,9 @@ final class BuilderSource {
         ClassName builder = self.nestedClass("Builder");
         TypeSpec.Builder type = TypeSpec.classBuilder(builder).addModifiers(Modifier.PUBLIC, Modifier.STATIC, Modifier.FINAL)
             .addJavadoc("Builds {@link $T}: defaults applied, required fields and ranges checked by {@link #build()}.\n", self);
+        // Unset fields stay null until build() applies the defaults, so that build() can tell a value form set from one left out
         for (Field f : allFields(o)) {
-            FieldSpec.Builder field = FieldSpec.builder(nullable(typeName(f.type, true)), f.java, Modifier.PRIVATE);
-            if (f.defaultValue != null) {
-                field.initializer(ApiSource.literal(c, f.type, f.defaultValue));
-            }
-            type.addField(field.build());
+            type.addField(FieldSpec.builder(nullable(typeName(f.type, true)), f.java, Modifier.PRIVATE).build());
         }
         type.addMethod(MethodSpec.constructorBuilder().addModifiers(Modifier.PRIVATE).build());
         for (Field f : allFields(o)) {
@@ -87,7 +89,8 @@ final class BuilderSource {
                 .addStatement("return this").build());
         }
         MethodSpec.Builder build = MethodSpec.methodBuilder("build").addModifiers(Modifier.PUBLIC).returns(nonNull(self))
-            .addJavadoc("Builds the value from the fields set and the defaults.\n\n@return the value\n@throws IllegalStateException if a required field is not set\n@throws IllegalArgumentException if a value is out of range\n");
+            .addJavadoc("Builds the value from the fields set and the defaults.\n\n@return the value\n@throws IllegalStateException if a required field is not set\n@throws IllegalArgumentException if a value is out of range$L\n",
+                allFields(o).stream().anyMatch(f -> !f.excludes.isEmpty()) ? ", or a value form is set with a field it excludes" : "");
         String owner = c.className + (o == c.root ? "" : "." + o.name);
         for (Field f : allFields(o)) {
             if (f.required) {
@@ -95,9 +98,35 @@ final class BuilderSource {
                     .addStatement("throw new $T($S)", IllegalStateException.class, owner + "." + f.java + " is required").endControlFlow();
             }
         }
-        build.addStatement("return new $T($L)", self, String.join(", ", allFields(o).stream().map(f -> f.java).toList()));
+        for (Field form : allFields(o)) {
+            if (!form.excludes.isEmpty()) {
+                build.addStatement("$T.oneForm($S, $S, $L, $L)", CHECK, owner, form.java, isSet(form),
+                    String.join(" || ", form.excludes.stream().map(BuilderSource::isSet).toList()));
+            }
+        }
+        build.addStatement("return new $T($L)", self, CodeBlock.join(allFields(o).stream().map(f -> f.defaultValue == null
+            ? CodeBlock.of("$N", f.java) : CodeBlock.of("$N != null ? $N : $L", f.java, f.java, unsetValue(c, f))).toList(), ", "));
         type.addMethod(build.build());
         return type.build();
+    }
+
+    /** Whether a builder field is set: not null, and a list or map not empty (empty is what the encoder sends for unset). */
+    private static String isSet(Field f) {
+        boolean container = f.type instanceof ListOf || f.type instanceof MapOf || f.type instanceof States;
+        return container ? "(" + f.java + " != null && !" + f.java + ".isEmpty())" : f.java + " != null";
+    }
+
+    /**
+     * What {@code build()} gives a defaulted field left unset: its default, or what its boolean form implies ({@code
+     * Boolean.FALSE.equals(enabled) ? -1.0f : 0.0f}). {@code toBuilder()} compares with it, so the two cannot drift.
+     */
+    static CodeBlock unsetValue(Comp c, Field f) {
+        CodeBlock value = ApiSource.literal(c, f.type, f.defaultValue);
+        for (Map.Entry<Boolean, JsonElement> e : f.implied.entrySet()) {
+            value = CodeBlock.of("$T.$L.equals($N) ? $L : $L", Boolean.class, e.getKey() ? "TRUE" : "FALSE", f.impliedBy.java,
+                ApiSource.literal(c, f.type, e.getValue()), value);
+        }
+        return value;
     }
 
     private void setters(TypeSpec.Builder type, ClassName builder, Field f) {

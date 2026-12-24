@@ -70,7 +70,8 @@ Bedrock update costs users deprecation warnings, not compile errors.
 - Generated names are locked by `data/model/api-history.json` and `constants-history.json`; renames keep `@Deprecated`
   delegates, removals keep `@Deprecated(forRemoval = true)` stand-ins until a major release.
 - Builders: a `@NonNull` setter throws on null, a `@Nullable` one unsets, `setter(null)` never needs a cast; `build()` throws
-  `IllegalStateException` for a missing required field. List fields have a `List` and a varargs setter.
+  `IllegalStateException` for a missing required field. List fields have a `List` and a varargs setter. Component
+  builders keep unset fields null until `build()` applies the defaults; `toBuilder()` sets only what differs from them.
 - Content lifecycle: preview `@SincePreview`; release `@BedrockSince`; removed or renamed `@Deprecated` and
   `@BedrockUntil`, older palettes still serve it; out of the model a stand-in; retired by hand `forRemoval`; removed in
   the next major.

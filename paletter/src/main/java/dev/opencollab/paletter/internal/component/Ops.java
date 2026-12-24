@@ -80,6 +80,12 @@ public interface Ops {
      */
     void drop(@NonNull String message);
 
+    /**
+     * Reports a value this version sends otherwise than it was given ({@link WireContext#changed}) for the component of the
+     * ops; decoding has nothing to report.
+     */
+    void changed(@NonNull String message);
+
     /** @return the value: encoding the one given, decoding the builder's, or null if it does not build */
     <T> @Nullable T build(@Nullable T c, @NonNull Supplier<T> build);
 

@@ -12,7 +12,6 @@ import dev.opencollab.paletter.item.component.Shooter;
 import dev.opencollab.paletter.item.component.UseAnimation;
 import org.checkerframework.checker.nullness.qual.NonNull;
 import org.checkerframework.checker.nullness.qual.Nullable;
-import org.cloudburstmc.math.vector.Vector3f;
 import org.cloudburstmc.nbt.NbtMap;
 import org.cloudburstmc.nbt.NbtMapBuilder;
 
@@ -226,23 +225,15 @@ public final class LookupCodecs {
     }
 
     /**
-     * {@code minecraft:selection_box}: {@code enabled} and the box as origin/size in JSON units, always all three; the
-     * false form keeps the full cube. BDS validates the box against the block bounds and rejected every origin variant of
-     * the captures, so {@code origin} has no inferred rule. Decoding gives the false form for enabled 0, else the box.
+     * {@code minecraft:selection_box}: {@code enabled} and the box as origin/size in JSON units, always all three, each from
+     * its field (the false form keeps the full cube; {@code enabled(false)} with a box sends both). BDS validates the box
+     * against the block bounds and rejected every origin variant of the captures, so {@code origin} has no inferred rule.
+     * Decoding gives each field back.
      */
     public static void selectionBox(@NonNull Ops ops, @Nullable SelectionBox c, SelectionBox.@NonNull Builder b) {
-        Boolean[] enabled = {null};
-        ops.field("minecraft:selection_box.enabled", Codec.BOOL, c, x -> x.enabled() == null || x.enabled(), v -> enabled[0] = v);
-        Vector3f[] box = {null, null};
-        ops.field("minecraft:selection_box.origin", Codec.VEC3, c, x -> x.origin() == null ? Vector3f.from(-8, 0, -8) : x.origin(), v -> box[0] = v);
-        ops.field("minecraft:selection_box.size", Codec.VEC3, c, x -> x.size() == null ? Vector3f.from(16, 16, 16) : x.size(), v -> box[1] = v);
-        if (ops.decoding()) {
-            if (Boolean.FALSE.equals(enabled[0])) {
-                b.enabled(false);
-            } else if (box[0] != null && box[1] != null) {
-                b.origin(box[0]).size(box[1]);
-            }
-        }
+        ops.field("minecraft:selection_box.enabled", Codec.BOOL, c, SelectionBox::enabled, b::enabled);
+        ops.field("minecraft:selection_box.origin", Codec.VEC3, c, SelectionBox::origin, b::origin);
+        ops.field("minecraft:selection_box.size", Codec.VEC3, c, SelectionBox::size, b::size);
     }
 
     /**

@@ -142,15 +142,20 @@ final class ValueClassSource {
         ClassName builder = self.nestedClass("Builder");
         type.addMethod(MethodSpec.methodBuilder("builder").addModifiers(Modifier.PUBLIC, Modifier.STATIC)
             .addJavadoc(allFields(o).stream().anyMatch(f -> f.required)
-                ? "Creates a builder with every optional field at its default; required fields must be set before\n"
-                    + "{@code build()}.\n\n@return a builder with the defaults applied\n"
-                : "Creates a builder with every field at its default.\n\n@return a builder with the defaults applied\n")
+                ? "Creates a builder with every field unset: the required fields must be set before {@code build()}, which\n"
+                    + "applies the defaults.\n\n@return a new builder\n"
+                : "Creates a builder with every field unset: {@code build()} applies the defaults.\n\n@return a new builder\n")
             .returns(nonNull(builder)).addStatement("return new Builder()").build());
         MethodSpec.Builder toBuilder = MethodSpec.methodBuilder("toBuilder").addModifiers(Modifier.PUBLIC)
-            .addJavadoc("Creates a builder holding this value's fields, to change some of them.\n\n@return a builder with this value's fields\n").returns(nonNull(builder))
-            .addStatement("Builder builder = new Builder()");
+            .addJavadoc("Creates a builder holding this value's fields, to change some of them. A field at what {@code build()} gives\n"
+                + "it unset stays unset, so that setting a value form excludes no default.\n\n@return a builder with this value's fields\n")
+            .returns(nonNull(builder)).addStatement("Builder builder = new Builder()");
         for (Field f : allFields(o)) {
-            toBuilder.addStatement("builder.$N = $N", f.java, f.java);
+            if (f.defaultValue == null) {
+                toBuilder.addStatement("builder.$N = $N", f.java, f.java);
+            } else {
+                toBuilder.beginControlFlow("if ($L)", differsFromUnset(f)).addStatement("builder.$N = $N", f.java, f.java).endControlFlow();
+            }
         }
         type.addMethod(toBuilder.addStatement("return builder").build());
         type.addType(new BuilderSource(c, model).builder(o, self));
@@ -195,7 +200,7 @@ final class ValueClassSource {
     private void accessors(TypeSpec.Builder type, ObjType o) {
         for (Field f : allFields(o)) {
             MethodSpec.Builder accessor = MethodSpec.methodBuilder(f.java).addModifiers(Modifier.PUBLIC).returns(recordType(f))
-                .addJavadoc("$L\n@return the value\n", ComponentDocs.lines(Docs.bedrock(model, ComponentDocs.fieldDoc(f)))).addStatement("return $N", f.java);
+                .addJavadoc("$L\n@return the value\n", ComponentDocs.lines(Docs.bedrock(model, ComponentDocs.fieldDoc(f, o)))).addStatement("return $N", f.java);
             if (f.minFormat != null) {
                 accessor.addAnnotation(AnnotationSpec.builder(BEDROCK_FORMAT).addMember("value", "$S", f.minFormat).build());
             }
@@ -251,6 +256,21 @@ final class ValueClassSource {
             }
         }
         return out;
+    }
+
+    /** Whether a defaulted field of the value differs from what {@code build()} gives it unset ({@link BuilderSource#unsetValue}). */
+    private CodeBlock differsFromUnset(Field f) {
+        CodeBlock unset = BuilderSource.unsetValue(c, f);
+        if (!primitive(f)) {
+            return CodeBlock.of("!$T.equals($N, $L)", OBJECTS, f.java, unset);
+        }
+        if (((Scalar) f.type).kind() == ScalarKind.FLOAT) {
+            return CodeBlock.of("$T.compare($N, $L) != 0", Float.class, f.java, unset);
+        }
+        if (f.implied.isEmpty() && ((Scalar) f.type).kind() == ScalarKind.BOOL) {
+            return CodeBlock.of(f.defaultValue.getAsBoolean() ? "!$N" : "$N", f.java);
+        }
+        return CodeBlock.of(f.implied.isEmpty() ? "$N != $L" : "$N != ($L)", f.java, unset);
     }
 
     /** The type of a removed field's stand-in: the field's own, nullable where it had neither a default nor a primitive type. */
@@ -352,37 +372,22 @@ final class ValueClassSource {
             if (f.type instanceof UnionRef && (f.min != null || f.max != null || f.multipleOf != null || f.allowed != null)) {
                 throw new GenerationException(name + " is a union with a limit; a limit of one form needs a check of that variant");
             }
+            // A value its boolean form implies (destructible_by_mining false: -1) is what BDS sends, outside the range or not
+            List<String> guards = new ArrayList<>(nullable ? List.of(f.java + " != null") : List.of());
+            f.implied.keySet().forEach(k -> guards.add("!Boolean." + (k ? "TRUE" : "FALSE") + ".equals(" + f.impliedBy.java + ")"));
+            String guard = String.join(" && ", guards);
             if (f.min != null || f.max != null) {
-                if (nullable) {
-                    body.beginControlFlow("if ($N != null)", f.java);
-                }
-                body.addStatement("$T.range($S, $N, $L, $L)", CHECK, name, f.java, bound(f.min), bound(f.max));
-                if (nullable) {
-                    body.endControlFlow();
-                }
+                guarded(body, guard, CodeBlock.of("$T.range($S, $N, $L, $L)", CHECK, name, f.java, bound(f.min), bound(f.max)));
             }
             if (f.multipleOf != null) {
-                if (nullable) {
-                    body.beginControlFlow("if ($N != null)", f.java);
-                }
                 List<CodeBlock> values = f.type instanceof Vec3
                     ? List.of(CodeBlock.of("$N.getX()", f.java), CodeBlock.of("$N.getY()", f.java), CodeBlock.of("$N.getZ()", f.java))
                     : List.of(CodeBlock.of("$N", f.java));
-                for (CodeBlock value : values) {
-                    body.addStatement("$T.multipleOf($S, $L, $L)", CHECK, name, value, bound(f.multipleOf));
-                }
-                if (nullable) {
-                    body.endControlFlow();
-                }
+                guarded(body, guard, values.stream().map(value -> CodeBlock.of("$T.multipleOf($S, $L, $L)", CHECK, name, value, bound(f.multipleOf)))
+                    .toArray(CodeBlock[]::new));
             }
             if (f.allowed != null) {
-                if (nullable) {
-                    body.beginControlFlow("if ($N != null)", f.java);
-                }
-                body.addStatement("$T.oneOf($S, $N, $L)", CHECK, name, f.java, String.join(", ", f.allowed.stream().map(Docs::number).toList()));
-                if (nullable) {
-                    body.endControlFlow();
-                }
+                guarded(body, guard, CodeBlock.of("$T.oneOf($S, $N, $L)", CHECK, name, f.java, String.join(", ", f.allowed.stream().map(Docs::number).toList())));
             }
             if (f.notBelow != null) {
                 List<String> unset = new ArrayList<>();
@@ -404,9 +409,6 @@ final class ValueClassSource {
                     (nullable ? f.java + " != null && " : "") + "!" + f.java + ".isEmpty()", f.conflictsWith.java, f.conflictsWith.java, f.conflictValue);
             }
         }
-        if (o == c.root) {
-            oneForm(body, owner, o);
-        }
         if (o.forms.size() == 2 && o.forms.stream().flatMap(List::stream).allMatch(ApiSource::nullable)) {
             List<String> names = new ArrayList<>();
             List<String> used = new ArrayList<>();
@@ -419,37 +421,20 @@ final class ValueClassSource {
         return body.build();
     }
 
-    /**
-     * A value form flattened into the component as a field of its own ({@code CollisionBox.enabled}) excludes the other
-     * fields: add-on JSON has one value, and the encoder would write one form and drop the other. A field whose being set
-     * cannot be told (a primitive with a default, a list with a default that is not empty) is not checked.
-     */
-    private void oneForm(CodeBlock.Builder body, String owner, ObjType o) {
-        for (Field form : o.fields) {
-            if (form.form == null || !nullable(form) || !(form.type instanceof Scalar)) {
-                continue;
-            }
-            List<String> others = new ArrayList<>();
-            for (Field other : o.fields) {
-                if (other == form) {
-                    continue;
-                }
-                boolean container = other.type instanceof ListOf || other.type instanceof MapOf || other.type instanceof States;
-                if (nullable(other)) {
-                    others.add(other.java + " != null" + (container ? " && !" + other.java + ".isEmpty()" : ""));
-                } else if (container && (other.defaultValue == null || other.defaultValue.isJsonArray() && other.defaultValue.getAsJsonArray().isEmpty()
-                    || other.defaultValue.isJsonObject() && other.defaultValue.getAsJsonObject().isEmpty())) {
-                    others.add("!" + other.java + ".isEmpty()");
-                }
-            }
-            if (!others.isEmpty()) {
-                body.addStatement("$T.oneForm($S, $S, $N != null, $L)", CHECK, owner, form.java, form.java,
-                    others.size() == 1 ? others.getFirst() : "(" + String.join(") || (", others) + ")");
-            }
+    /** Statements, inside {@code if (guard)} unless the guard is empty. */
+    private static void guarded(CodeBlock.Builder body, String guard, CodeBlock... statements) {
+        if (!guard.isEmpty()) {
+            body.beginControlFlow("if ($L)", guard);
+        }
+        for (CodeBlock statement : statements) {
+            body.addStatement("$L", statement);
+        }
+        if (!guard.isEmpty()) {
+            body.endControlFlow();
         }
     }
 
-    private static String bound(Double d) {
+    static String bound(Double d) {
         return d == null ? "null" : Docs.number(d) + (d == Math.rint(d) ? ".0" : "");
     }
 
@@ -559,9 +544,16 @@ final class ValueClassSource {
         if (!signatures.add(param.toString())) {
             return;
         }
+        StringBuilder implied = new StringBuilder();
+        for (Field g : o.fields) {
+            if (g.impliedBy == target) {
+                g.implied.forEach((k, v) -> implied.append("\n{@code ").append(k).append("} also gives {@code ").append(g.java).append("} ")
+                    .append(Docs.literal(v)).append(", what BDS sends."));
+            }
+        }
         type.addMethod(MethodSpec.methodBuilder("of").addModifiers(Modifier.PUBLIC, Modifier.STATIC)
-            .addJavadoc("The $L shorthand: sets {@code $L}.\n\n@param value the value of that field\n@return the value with everything else at its default\n", jsonType,
-                target.json == null ? target.java : target.json)
+            .addJavadoc("The $L shorthand: sets {@code $L}.$L\n\n@param value the value of that field\n@return the value with everything else at its default\n", jsonType,
+                target.json == null ? target.java : target.json, implied)
             .addParameter(param.isPrimitive() ? param : nonNull(param), "value").returns(nonNull(name(o)))
             .addStatement("return builder().$N($L).build()", target.java, value).build());
     }

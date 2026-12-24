@@ -117,7 +117,8 @@ After a change to the model, fixtures, `bds-feedback.json` or the add-on generat
    `internal/component/HandCodecs.java`, `VisualCodecs.java` or `LookupCodecs.java`, named in `HandTransforms.java`
    (tools, `BY_PATH` and `CODECS`); its Javadoc must say why no rule fits and what evidence backs it.
 3. `data/model/api.json` (hand) names the Java shape only: names, unions, value forms, open enums. A union field also needs
-   a hand transform.
+   a hand transform. An intended change of a field's shape (nullable to required) goes in `shapeChanges` with the
+   evidence; `api-history.json` refuses it otherwise.
 4. `verify mappings --strict` (`checkMappings`) fails on integer bits no field explains, unmapped wire paths and `linked`
    fields. Capture again so the generator links them; if that is done, add a rule or hand transform.
 5. `generate components`; commit `data/model/api-history.json` with the sources. A `warning:` line means a component or

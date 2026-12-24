@@ -80,7 +80,7 @@ public final class HandCodecs {
      * {@code minecraft:collision_box}, every form: no inferred rule fits, as each box leaf depends on two fields of a box (and
      * BDS orders min and max per axis), and the forms follow experiments rather than values.
      * <ul>
-     *   <li>Boolean: {@code enabled}, no boxes.</li>
+     *   <li>Boolean: {@code enabled}, 1 unless it is false.</li>
      *   <li>Boxes of {@code origin} and {@code size}: y is {@code origin.y} to {@code origin.y + size.y}, z {@code 8 + origin.z}
      *   to that plus {@code size.z}. x runs like z in the captures of BDS 1.26.36.1 to 1.26.52.3; from 1.26.63.1 BDS mirrors
      *   it: {@code minX = 8 - origin.x - size.x}, {@code maxX = 8 - origin.x}. Unset, origin is {@link #BOX_ORIGIN} and size
@@ -93,7 +93,7 @@ public final class HandCodecs {
      *   without experiments. A palette without them leaves the component out. One box has one of the two forms (BDS
      *   1.26.63.1: "origin"/"size" cannot be combined with "min"/"max"; the generated Entry checks it); boxes of both forms in
      *   one list are each written as the leaves they are.</li>
-     *   <li>A voxel shape name (format 1.26.70): {@code shape} is the name, no boxes, {@code enabled} 1. BDS 1.26.70.26 rejects it
+     *   <li>A voxel shape name (format 1.26.70): {@code shape} is the name. BDS 1.26.70.26 rejects it
      *   without the experiment ("Voxel Shapes experiment is required to use voxel shape identifiers"), and a name its regex
      *   does not match ({@link #VOXEL_SHAPE_NAME}); the component is left out then.</li>
      * </ul>
@@ -105,8 +105,13 @@ public final class HandCodecs {
      * BDS sends it with the experiment.
      * <p>
      * The boxes are six bounds each, an affine map of origin and size that BDS mirrors on x from 26.60 on ({@link #bounds});
-     * reading gives origin and size back, which a box of min and max writes alike from 26.60 on. The form is the wire's: a
-     * shape, the boolean (no boxes), or the boxes.
+     * reading gives origin and size back, which a box of min and max writes alike from 26.60 on.
+     * <p>
+     * {@code enabled}, the boxes and the shape are each their own leaf, so they may be combined and each is sent as set
+     * ({@code enabled(false)} with boxes sends enabled 0 and the boxes). {@code enabled} stays nullable (api.json
+     * {@code optional}): unset (the empty list) and {@code true} send the same leaves, except {@code useVoxelShapes} under
+     * {@link #VOXEL_SHAPES}, which {@code mappings.json} does not show. Reading gives the shape and the boxes the wire has,
+     * and {@code enabled} where it is 0 or nothing else tells it from the empty list.
      */
     public static void collisionBox(@NonNull Ops ops, @Nullable CollisionBox c, CollisionBox.@NonNull Builder b) {
         boolean voxelShapes = WITH_VOXEL_SHAPES.test(ops);
@@ -114,23 +119,27 @@ public final class HandCodecs {
         if (!ops.decoding() && !sendable(ops.ctx(), c, VOXEL_FORM.test(ops), voxelShapes)) {
             return;
         }
-        // Decoding collects the wire and picks the form at the end
+        // Decoding collects the wire and picks the fields at the end
         Boolean[] enabled = {null};
         List<CollisionBox.Entry> boxes = new ArrayList<>();
         String[] shape = {null};
         Boolean[] useVoxelShapes = {null};
-        ops.list(BOX + "boxes", c, x -> x.enabled() == null ? x.boxes() : List.of(), boxes::addAll, (e, box) -> box(e, box, mirrorX));
+        ops.list(BOX + "boxes", c, CollisionBox::boxes, boxes::addAll, (e, box) -> box(e, box, mirrorX));
         ops.field(BOX + "enabled", Codec.BOOL, c, x -> x.enabled() == null || x.enabled(), v -> enabled[0] = v);
         ops.when(VOXEL_FORM, () -> ops.field(BOX + "shape", Codec.STRING, c, x -> x.shape() == null ? "" : x.shape(), v -> shape[0] = v));
         ops.when(VOXEL_FORM, () -> ops.field(BOX + "useVoxelShapes", Codec.BOOL, c, x -> x.shape() != null || voxelShapes && !(x.enabled() == null && x.boxes().isEmpty()),
             v -> useVoxelShapes[0] = v));
         if (ops.decoding()) {
-            if (shape[0] != null && !shape[0].isEmpty()) {
+            boolean shaped = shape[0] != null && !shape[0].isEmpty();
+            if (shaped) {
                 b.shape(shape[0]);
-            } else if (!boxes.isEmpty()) {
+            }
+            if (!boxes.isEmpty()) {
                 b.boxes(boxes);
-            } else if (!(Boolean.TRUE.equals(enabled[0]) && voxelShapes && Boolean.FALSE.equals(useVoxelShapes[0]))) {
-                // the empty list writes enabled 1 without boxes too, and only it keeps useVoxelShapes 0 under the experiment
+            }
+            // the empty list writes enabled 1 without boxes too, and only it keeps useVoxelShapes 0 under the experiment
+            boolean emptyList = Boolean.TRUE.equals(enabled[0]) && voxelShapes && Boolean.FALSE.equals(useVoxelShapes[0]);
+            if (Boolean.FALSE.equals(enabled[0]) || !shaped && boxes.isEmpty() && !emptyList) {
                 b.enabled(enabled[0]);
             }
         }
@@ -195,7 +204,6 @@ public final class HandCodecs {
                 ctx.drop(CollisionBox.NAME, "shape " + c.shape() + " is no voxel shape name BDS takes (" + VOXEL_SHAPE_NAME.pattern() + ")");
                 return false;
             }
-            return true;
         }
         List<CollisionBox.Entry> corners = c.boxes().stream().filter(box -> box.min() != null || box.max() != null).toList();
         if (corners.isEmpty()) {
@@ -224,18 +232,19 @@ public final class HandCodecs {
     // ---- destructible_by_mining --------------------------------------------------------------------------------------
 
     /**
-     * {@code minecraft:destructible_by_mining}: {@code value} is seconds_to_destroy (0 by default, -1 for the false form);
-     * item specific speeds in the legacy {@code {Name, Aux}} item descriptor shape, only when the list is not empty (a list
-     * of entries without item is sent empty, as BDS does for {@code "item": []}). The captures rejected the base, and
-     * fitting one field at a time gave conflicting count and table rules for {@code value}.
+     * {@code minecraft:destructible_by_mining}: {@code value} is seconds_to_destroy (0 by default; the false form's is -1,
+     * as BDS sends it); item specific speeds in the legacy {@code {Name, Aux}} item descriptor shape, only when the list is
+     * not empty (a list of entries that name no item BDS knows is sent empty, as BDS does for {@code "item": []} and
+     * {@code ""}). The captures rejected the base, and fitting one field at a time gave conflicting count and table rules
+     * for {@code value}.
      * <p>
      * The add-on key is {@code seconds_to_destroy} at format 1.26.60 and
      * {@code base_time_to_destroy} at 1.26.70 (api.json {@code newerFormatKeys}): both are the API's field, the wire does
-     * not see the rename. Writing leaves out an entry without an item BDS knows, so reading gives the kept entries.
+     * not see the rename. Writing leaves out an entry without an item BDS knows, so reading gives the kept entries; -1
+     * reads as the false form.
      */
     public static void destructibleByMining(@NonNull Ops ops, @Nullable DestructibleByMining c, DestructibleByMining.@NonNull Builder b) {
-        ops.field("minecraft:destructible_by_mining.value", Codec.FLOAT, c,
-            x -> Boolean.FALSE.equals(x.enabled()) ? -1f : Boolean.TRUE.equals(x.enabled()) ? 0f : x.secondsToDestroy(),
+        ops.field("minecraft:destructible_by_mining.value", Codec.FLOAT, c, DestructibleByMining::secondsToDestroy,
             v -> {
                 if (v == -1f) {
                     b.enabled(false);
@@ -249,9 +258,12 @@ public final class HandCodecs {
         }
     }
 
-    /** BDS keeps the list but drops an entry that names no item or a vanilla item it does not have; a custom item may come later. */
+    /**
+     * BDS keeps the list but drops an entry that names no item ({@code ""} is {@code minecraft:}) or a vanilla item it does not
+     * have; a custom item may come later.
+     */
     private static List<DestructibleByMining.ItemSpecificSpeeds> knownItems(WireContext ctx, List<DestructibleByMining.ItemSpecificSpeeds> speeds) {
-        return speeds.stream().filter(s -> s.item() != null && !(Wire.namespaced(s.item()).startsWith("minecraft:") && !ctx.registry().itemExists(s.item()))).toList();
+        return speeds.stream().filter(s -> !(Wire.namespaced(s.item()).startsWith("minecraft:") && !ctx.registry().itemExists(s.item()))).toList();
     }
 
     private static DestructibleByMining.ItemSpecificSpeeds itemSpecificSpeed(Ops ops, DestructibleByMining.@Nullable ItemSpecificSpeeds s) {

@@ -66,6 +66,17 @@ final class ApiModel {
         return components.stream().filter(c -> c.id.equals(id)).findFirst().orElse(null);
     }
 
+    /** @return the captured BDS builds of a window's protocols, oldest first */
+    List<String> builds(Window w) {
+        List<String> out = new ArrayList<>();
+        windowProtocols.forEach((build, protocol) -> {
+            if (w.mapping().getAsJsonArray("protocols").contains(new com.google.gson.JsonPrimitive(protocol))) {
+                out.add(build);
+            }
+        });
+        return out;
+    }
+
     /** The first protocol of the window of every capture, by BDS version, oldest first (the bounds hand transforms check). */
     final Map<String, Integer> windowProtocols = new LinkedHashMap<>();
     /** The window protocol of every release capture, and of every preview capture with the preview's version name. */
@@ -435,9 +446,15 @@ final class ApiModel {
         String defaultNote;
         Double min;
         Double max;
-        /** Where each limit comes from: {@code docs} or {@code BDS <build>}. */
+        /** Where each limit comes from: {@code docs}, {@code every bundled version} or the versions whose BDS states it. */
         String minSource;
         String maxSource;
+        /**
+         * The limits of the protocol windows whose BDS takes less than {@link #min}/{@link #max} (the widest of every bundled
+         * version, which the builder checks), by window start: their encoders send a value outside as its bound, with a
+         * report entry ({@code Codec.clamped}). Empty for most.
+         */
+        final Map<Integer, WindowLimit> windowLimits = new TreeMap<>();
         /** The number field of the same object this one must not be below (BDS: "max value cannot be lower than min value"). */
         Field notBelow;
         String notBelowSource;
@@ -475,9 +492,28 @@ final class ApiModel {
         String mappingKey;
         /** The documented value that null stands for, written in its place (api.json externalEnums nullAs), or null. */
         String nullAs;
+        /**
+         * The fields a value form cannot be set with ({@link Defaults#forms}): every other field where add-on JSON has one value
+         * (server only), else those writing a wire leaf the form writes ({@code destructible_by_mining}'s {@code false} is
+         * seconds to destroy -1). {@code build()} refuses the form with any of them; empty for most.
+         */
+        final List<Field> excludes = new ArrayList<>();
+        /**
+         * The exclusive boolean form that decides this field's value ({@link #implied}), or, where nothing is sent, leaves it
+         * at its default; null for most.
+         */
+        Field impliedBy;
+        /** This field's value by value of {@link #impliedBy}, where it is not the default: what BDS sends then. */
+        final Map<Boolean, JsonElement> implied = new TreeMap<>();
+        /** What each bundled version sends for this nullable field left out ({@link Defaults}), or null if no capture shows it. */
+        String leftOut;
 
         boolean nullable() {
             return !required && defaultValue == null;
         }
+    }
+
+    /** A field's limits in a protocol window whose BDS takes less than the builder; {@code versions} names the window's versions. */
+    record WindowLimit(Double min, Double max, String versions) {
     }
 }

@@ -25,6 +25,7 @@ import dev.opencollab.paletter.item.component.ItemComponent;
 import dev.opencollab.paletter.item.component.ItemsOrTags;
 import dev.opencollab.paletter.item.component.HoverTextColor;
 import dev.opencollab.paletter.item.component.Icon;
+import dev.opencollab.paletter.item.component.InteractButton;
 import dev.opencollab.paletter.item.component.RepairAmount;
 import dev.opencollab.paletter.item.component.Repairable;
 import dev.opencollab.paletter.item.component.Shooter;
@@ -503,12 +504,26 @@ class HandCodecsTest {
         assertFalse(minable.containsKey("item_specific_speeds"));
         roundTrips(mining, ctx);
         DestructibleByMining indestructible = DestructibleByMining.of(false);
+        assertEquals(-1f, indestructible.secondsToDestroy(), "the accessor reads what BDS sends");
         assertEquals(-1f, write(indestructible, ctx).getCompound("minecraft:destructible_by_mining").getFloat("value"));
         roundTrips(indestructible, ctx);
 
         SelectionBox noSelection = SelectionBox.of(false);
         assertEquals((byte) 0, write(noSelection, ctx).getCompound("minecraft:selection_box").getByte("enabled"));
         roundTrips(noSelection, ctx);
+        // enabled is its own leaf beside the box: both are sent as set
+        SelectionBox offWithBox = SelectionBox.builder().enabled(false).origin(-4, 0, -4).size(8, 8, 8).build();
+        NbtMap selection = write(offWithBox, ctx).getCompound("minecraft:selection_box");
+        assertEquals((byte) 0, selection.getByte("enabled"));
+        assertEquals(List.of(-4f, 0f, -4f), selection.getList("origin", NbtType.FLOAT));
+        assertEquals(List.of(8f, 8f, 8f), selection.getList("size", NbtType.FLOAT));
+        roundTrips(offWithBox, ctx);
+
+        InteractButton offWithText = InteractButton.builder().enabled(false).text("x").build();
+        NbtMap button = write(offWithText, ctx).getCompound("minecraft:interact_button");
+        assertEquals((byte) 0, button.getByte("requires_interact"));
+        assertEquals("x", button.getString("interact_text"));
+        roundTrips(offWithText, ctx);
 
         UseAnimation spear = UseAnimation.of(UseAnimation.Value.of("spear"));
         NbtMap animation = write(spear, ctx);
@@ -561,15 +576,15 @@ class HandCodecsTest {
     }
 
     @Test
-    void anItemSpecificSpeedWithoutAnItemKeepsTheListAndSendsNoEntry() {
+    void anItemSpecificSpeedThatNamesNoItemKeepsTheListAndSendsNoEntry() {
         NbtMap wire = write(DestructibleByMining.builder().itemSpecificSpeeds(
-            DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(1.5f).build()).build(), ctx).getCompound("minecraft:destructible_by_mining");
+            DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(1.5f).item("").build()).build(), ctx).getCompound("minecraft:destructible_by_mining");
         assertTrue(wire.containsKey("item_specific_speeds"));
         assertTrue(wire.getList("item_specific_speeds", NbtType.COMPOUND).isEmpty());
 
         List<NbtMap> speeds = write(DestructibleByMining.builder().itemSpecificSpeeds(
             DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(1.5f).item("minecraft:stick").build(),
-            DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(2f).build()).build(), ctx)
+            DestructibleByMining.ItemSpecificSpeeds.builder().destroySpeed(2f).item("").build()).build(), ctx)
             .getCompound("minecraft:destructible_by_mining").getList("item_specific_speeds", NbtType.COMPOUND);
         assertEquals(1, speeds.size());
         assertEquals("minecraft:stick", speeds.getFirst().getCompound("item").getString("Name"));

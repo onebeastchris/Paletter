@@ -14,7 +14,7 @@ import java.util.Objects;
 import java.util.function.Function;
 
 /**
- * Validation the generated component classes run in their constructors.
+ * Validation the generated component classes run in their constructors and builders.
  */
 public final class Check {
     private Check() {
@@ -60,8 +60,9 @@ public final class Check {
     }
 
     /**
-     * A value form of the component (add-on JSON {@code "minecraft:collision_box": true}) set together with the fields of
-     * another form: add-on JSON has one value, so one of them would be dropped.
+     * A value form of the component (add-on JSON {@code "minecraft:destructible_by_mining": false}) set together with other
+     * fields where they cannot both be sent: BDS takes the two on one leaf ({@code false} is seconds to destroy -1), or never
+     * sends the component, so add-on JSON's one value decides. Forms the wire carries beside the fields are not checked.
      */
     public static void oneForm(@NonNull String owner, @NonNull String form, boolean used, boolean othersUsed) {
         if (used && othersUsed) {
@@ -109,7 +110,7 @@ public final class Check {
         }
     }
 
-    private static String format(@Nullable Double d, String absent) {
+    static String format(@Nullable Double d, String absent) {
         if (d == null) {
             return absent;
         }
